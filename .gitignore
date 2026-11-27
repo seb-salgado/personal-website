@@ -21,3 +21,7 @@ out/
 .superpowers/
 docs/superpowers/
 *.tsbuildinfo
+
+# case study working material (repo is public)
+private/
+tipple-case-study-brief.md

@@ -1,0 +1,199 @@
+"use client"
+
+import useMeasure from "react-use-measure"
+
+// v5 — v4 with days numbered 1–42 instead of 0–41, so settlement days read as
+// 7, 14, 21, 28, 35, 42. Only the printed numbers change: internally days are
+// still indexed 0–41, and the drawing is identical to v4.
+//
+// Every day 0–41 is a tick; check-ins sit on the tick, and every loop opens and
+// closes on a tick. All loops open on day 0 (their first legs overlap there).
+// Weekly settlements land on days 6, 13, 20, 27, 34 and 41, and the next week opens
+// on the same day, so weeks chain without a gap. No fading, one arrowhead size.
+
+const LAST_DAY = 41
+const SETTLEMENT_DAYS = [6, 13, 20, 27, 34, 41]
+const DAY_LABELS = [0, ...SETTLEMENT_DAYS]
+
+type Loop = {
+  id: string
+  label: [string, string?]
+  color: string
+  segments: Array<[number, number]> // [opens on day, closes on day]
+  rise: number
+}
+
+const CHECK_IN = { id: "check-in", label: ["Daily", "check-in"] as [string, string], color: "#E5A019" }
+
+const LOOPS: Loop[] = [
+  {
+    id: "intention",
+    label: ["Intention"],
+    color: "#3DAA6A",
+    segments: Array.from({ length: LAST_DAY }, (_, d) => [d, d + 1] as [number, number]),
+    rise: 16,
+  },
+  {
+    id: "settlement",
+    label: ["Weekly", "settlement"],
+    color: "#3A8DEB",
+    segments: SETTLEMENT_DAYS.map((end, i) => [i === 0 ? 0 : SETTLEMENT_DAYS[i - 1], end] as [number, number]),
+    rise: 38,
+  },
+  { id: "plan", label: ["6-week", "plan"], color: "#C060D8", segments: [[0, LAST_DAY]], rise: 60 },
+]
+
+const LEGEND: Array<{ id: string; label: [string, string?]; color: string }> = [CHECK_IN, ...LOOPS]
+
+const FALLBACK_WIDTH = 840
+const COMPACT_BELOW = 600
+
+function getLayout(width: number) {
+  const compact = width < COMPACT_BELOW
+  const padX = compact ? 20 : 32
+  const padTop = compact ? 24 : 40
+  const x0 = padX + 2
+  const x1 = width - padX - 6 // room for the centred "41"
+  const step = (x1 - x0) / LAST_DAY
+  const base = padTop + Math.max(...LOOPS.map((l) => l.rise)) + 2
+  const height = base + 6 + 22 + (compact ? 4 : 8)
+  // Day → px, snapped so 1px verticals stay crisp. Ticks, dots, legs, arrow tips and
+  // day numbers all use this one function, so they line up exactly.
+  const x = (day: number) => Math.round(x0 + day * step) + 0.5
+  const dotR = compact ? 2 : 2.5
+  const arrow = compact ? 3.5 : 4.5 // one arrowhead size for every loop
+  return { compact, padX, padTop, step, base, height, x, dotR, arrow }
+}
+
+function bracketPath(xs: number, xe: number, base: number, rise: number, end: number) {
+  const r = Math.min(6, (xe - xs) / 2, rise)
+  const top = base - rise
+  return [
+    `M ${xs} ${base}`,
+    `V ${top + r}`,
+    `A ${r} ${r} 0 0 1 ${xs + r} ${top}`,
+    `H ${xe - r}`,
+    `A ${r} ${r} 0 0 1 ${xe} ${top + r}`,
+    `V ${end}`,
+  ].join(" ")
+}
+
+export function EngagementLoopsV5({ className }: { className?: string }) {
+  const [ref, bounds] = useMeasure()
+  const width = bounds.width || FALLBACK_WIDTH
+  const L = getLayout(width)
+  const labelSize = L.compact ? 10 : 11
+
+  // Every loop closes on a day, and every day has a check-in dot, so arrows stop
+  // with their tip just touching the top of that dot.
+  const tipY = L.base - L.dotR - 0.5
+  const strokeEnd = tipY - L.arrow
+
+  const longestFirst = [...LOOPS].reverse()
+
+  return (
+    <figure
+      ref={ref}
+      className={`w-full rounded-lg bg-[var(--surface-1)] overflow-hidden ${className ?? ""}`}
+      style={{ boxShadow: "var(--shadow-1)" }}
+    >
+      <svg
+        role="img"
+        aria-label="Tipple's four engagement loops running at the same time on one timeline, day 1 to day 42: a check-in every day; an intention running from each day to the next; a weekly settlement on days 7, 14, 21, 28, 35 and 42, with the next week opening the same day; and the 6-week plan spanning day 1 to day 42. All four open on day 1."
+        width="100%"
+        height={L.height}
+        viewBox={`0 0 ${width} ${L.height}`}
+        style={
+          {
+            display: "block",
+            "--tl-line": "color-mix(in oklab, var(--color-fg) 30%, transparent)",
+            "--tl-line-strong": "color-mix(in oklab, var(--color-fg) 55%, transparent)",
+            "--tl-grid": "color-mix(in oklab, var(--color-fg) 12%, transparent)",
+          } as React.CSSProperties
+        }
+      >
+        {SETTLEMENT_DAYS.slice(0, -1).map((d) => (
+          <line key={d} x1={L.x(d)} x2={L.x(d)} y1={L.padTop - 8} y2={L.base} stroke="var(--tl-grid)" strokeDasharray="2 3" />
+        ))}
+
+        {/* The day axis every loop sits on. */}
+        <line x1={L.x(0)} x2={L.x(LAST_DAY)} y1={L.base + 0.5} y2={L.base + 0.5} stroke="var(--tl-line)" />
+        {Array.from({ length: LAST_DAY + 1 }, (_, d) => {
+          const major = DAY_LABELS.includes(d)
+          return (
+            <line
+              key={d}
+              x1={L.x(d)}
+              x2={L.x(d)}
+              y1={L.base}
+              y2={L.base + (major ? 6 : 3)}
+              stroke={major ? "var(--tl-line-strong)" : "var(--tl-line)"}
+            />
+          )
+        })}
+
+        {/* Strokes, longest first: where legs share day 0, the shorter loop's leg
+            stays visible at the bottom and each longer one shows above it. */}
+        {longestFirst.map((loop) => (
+          <g key={loop.id} fill="none" stroke={loop.color} strokeWidth={1.25}>
+            {loop.segments.map(([a, b]) => (
+              <path key={a} d={bracketPath(L.x(a), L.x(b), L.base, loop.rise, strokeEnd)} />
+            ))}
+          </g>
+        ))}
+
+        {/* Arrowheads, longest last: where loops close on the same day (a week and
+            the intention, day 41 for all three), the longer loop's arrow shows. */}
+        {LOOPS.map((loop) => (
+          <g key={loop.id} fill={loop.color}>
+            {loop.segments.map(([, b]) => {
+              const xe = L.x(b)
+              return (
+                <path
+                  key={b}
+                  d={`M ${xe - L.arrow * 0.75} ${strokeEnd} L ${xe + L.arrow * 0.75} ${strokeEnd} L ${xe} ${tipY} Z`}
+                />
+              )
+            })}
+          </g>
+        ))}
+
+        {/* Check-ins: on the axis, on every day. */}
+        <g fill={CHECK_IN.color}>
+          {Array.from({ length: LAST_DAY + 1 }, (_, d) => (
+            <circle key={d} cx={L.x(d)} cy={L.base + 0.5} r={L.dotR} />
+          ))}
+        </g>
+
+        {DAY_LABELS.map((d) => (
+          <text
+            key={d}
+            x={L.x(d)}
+            y={L.base + 18}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontFamily="var(--font-mono)"
+            fontSize={labelSize}
+            fill="var(--color-fg-muted)"
+            style={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            {d + 1}
+          </text>
+        ))}
+      </svg>
+
+      <figcaption
+        className="flex flex-wrap gap-x-6 gap-y-2 pt-2 pb-6 md:pb-7 font-mono uppercase tracking-[0.06em]"
+        style={{ paddingInline: L.padX, fontSize: labelSize }}
+      >
+        {LEGEND.map((item) => (
+          <span key={item.id} className="inline-flex items-center gap-2">
+            <span className="size-[7px] rounded-full shrink-0" style={{ background: item.color }} aria-hidden="true" />
+            <span className="text-[var(--color-fg)]">{item.label[0]}</span>
+            {item.label[1] && <span className="-ml-1 text-[var(--color-fg-muted)]">{item.label[1]}</span>}
+          </span>
+        ))}
+      </figcaption>
+    </figure>
+  )
+}
