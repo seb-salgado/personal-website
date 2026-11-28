@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ENGAGEMENT_LOOP_VERSIONS } from "@/components/tipple-engagement-loops"
+import { ColorTuner } from "./color-tuner"
 
 // Dev-only scratch page for iterating on the Tipple engagement-loops diagram
 // outside the password-gated case study. ?v=<id> picks a version; the latest is the default.
@@ -19,11 +20,11 @@ export default async function EngagementLoopsPreview({
 
   return (
     <>
-      {/* Leaves room for the site's theme toggle top-right; scrolls sideways when the
-          versions outgrow a narrow screen. */}
-      <nav className="fixed top-4 left-4 z-10 max-w-[calc(100vw-80px)] overflow-x-auto rounded-lg">
+      {/* Leaves room for the site's theme toggle top-right; wraps onto more rows when
+          the versions outgrow the width. */}
+      <nav className="fixed top-4 left-4 z-10 max-w-[calc(100vw-80px)]">
         <div
-          className="flex gap-0.5 p-0.5 rounded-lg bg-[var(--surface-1)] w-fit"
+          className="flex flex-wrap gap-0.5 p-0.5 rounded-lg bg-[var(--surface-1)] w-fit"
           style={{ boxShadow: "var(--shadow-2)" }}
         >
           {ENGAGEMENT_LOOP_VERSIONS.map((version) => {
@@ -50,7 +51,9 @@ export default async function EngagementLoopsPreview({
 
       <main className="min-h-screen flex items-center justify-center px-6 py-20">
         <div className="w-full max-w-[840px]">
-          <Component key={current.id} />
+          <ColorTuner supported={Number.parseInt(current.id, 10) >= 28}>
+            <Component key={current.id} />
+          </ColorTuner>
         </div>
       </main>
     </>

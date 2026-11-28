@@ -19,6 +19,31 @@ import { EngagementLoopsV17a, EngagementLoopsV17b, EngagementLoopsV17c } from ".
 import { EngagementLoopsV18 } from "./v18"
 import { EngagementLoopsV19 } from "./v19"
 import { EngagementLoopsV20 } from "./v20"
+import { EngagementLoopsV21 } from "./v21"
+import { EngagementLoopsV22a, EngagementLoopsV22b, EngagementLoopsV22c } from "./v22"
+import { EngagementLoopsV23a, EngagementLoopsV23b, EngagementLoopsV23c } from "./v23"
+import { EngagementLoopsV24 } from "./v24"
+import { EngagementLoopsV25 } from "./v25"
+import { EngagementLoopsV26 } from "./v26"
+import { EngagementLoopsV27 } from "./v27"
+import { EngagementLoopsV28 } from "./v28"
+import { EngagementLoopsV29 } from "./v29"
+import { EngagementLoopsV30 } from "./v30"
+import { EngagementLoopsV31 } from "./v31"
+import { EngagementLoopsV32 } from "./v32"
+import { EngagementLoopsV33 } from "./v33"
+import { EngagementLoopsV34 } from "./v34"
+import { EngagementLoopsV35 } from "./v35"
+import { EngagementLoopsV36 } from "./v36"
+import { EngagementLoopsV37 } from "./v37"
+import { EngagementLoopsV38 } from "./v38"
+import { EngagementLoopsV39 } from "./v39"
+import { EngagementLoopsV40 } from "./v40"
+import { EngagementLoopsV41 } from "./v41"
+import { EngagementLoopsV42 } from "./v42"
+import { EngagementLoopsV43 } from "./v43"
+import { EngagementLoopsV44 } from "./v44"
+import { EngagementLoopsV45 } from "./v45"
 
 // Every iteration of the diagram is kept as its own file. New versions are added
 // as copies; earlier ones are never edited or removed.
@@ -49,6 +74,35 @@ export const ENGAGEMENT_LOOP_VERSIONS: Array<{
   { id: "18", note: "v17a with dark-mode colours, smaller mobile arrowheads, 16px mobile side margin", Component: EngagementLoopsV18 },
   { id: "19", note: "v18 with day numbers in a tertiary text colour", Component: EngagementLoopsV19 },
   { id: "20", note: "v19 using the site's --color-fg-tertiary token", Component: EngagementLoopsV20 },
+  { id: "21", note: "v20 without the legend: names sit next to their strokes", Component: EngagementLoopsV21 },
+  { id: "22a", note: "Arc-diagram direction: semicircles, one line colour, accent dot on day 1", Component: EngagementLoopsV22a },
+  { id: "22b", note: "Arc-diagram direction: full loops, solid above the axis and dotted below", Component: EngagementLoopsV22b },
+  { id: "22c", note: "Arc-diagram direction: colour, first occurrence solid, repeats dotted", Component: EngagementLoopsV22c },
+  { id: "23a", note: "22a with Daily Check-in read first, naming the axis from its left end", Component: EngagementLoopsV23a },
+  { id: "23b", note: "22b with Daily Check-in read first, naming the axis from its left end", Component: EngagementLoopsV23b },
+  { id: "23c", note: "22c with Daily Check-in read first, naming the axis from its left end", Component: EngagementLoopsV23c },
+  { id: "24", note: "Linear-style flowchart: pills out to calendar cards and back, loops nested", Component: EngagementLoopsV24 },
+  { id: "25", note: "v20 with circular strokes: half circles, the plan a half ellipse", Component: EngagementLoopsV25 },
+  { id: "26", note: "22a with Daily Check-in named above the day-1 check-in, like the other names", Component: EngagementLoopsV26 },
+  { id: "27", note: "v26 with every line and dot in one solid, subtler grey; no accent dot", Component: EngagementLoopsV27 },
+  { id: "28", note: "v27 with colours you can tune from the picker (bottom-left)", Component: EngagementLoopsV28 },
+  { id: "29", note: "v28 with taller intentions: a straight leg under each half circle", Component: EngagementLoopsV29 },
+  { id: "30", note: "v29 with the straight leg on every loop, weeks and plan too", Component: EngagementLoopsV30 },
+  { id: "31", note: "v30 with the horizontal timeline colour tunable on its own", Component: EngagementLoopsV31 },
+  { id: "32", note: "v31 with every dashed week line the same height, up to the weekly arcs' top", Component: EngagementLoopsV32 },
+  { id: "33", note: "v32 with every dashed week line as tall as v31's day-21 line", Component: EngagementLoopsV33 },
+  { id: "34", note: "v33 with dashed lines at day 1 and day 42 too", Component: EngagementLoopsV34 },
+  { id: "35", note: "v34 with the dashed lines rising to the top of the 6-Week Plan name", Component: EngagementLoopsV35 },
+  { id: "36", note: "v35 with Daily Check-in left-aligned to day 1 instead of centred on it", Component: EngagementLoopsV36 },
+  { id: "37", note: "v36 with the colours picked in the panel as its defaults", Component: EngagementLoopsV37 },
+  { id: "38", note: "v37 with each name's own mark drawn in the name's colour", Component: EngagementLoopsV38 },
+  { id: "39", note: "v38 with Daily Check-in below the axis on an L-shaped leader; Intention back in week 1", Component: EngagementLoopsV39 },
+  { id: "40", note: "v39 with the highlights spread apart (weeks 1, 2, 3, plan) and a straight pin for Daily Check-in", Component: EngagementLoopsV40 },
+  { id: "41", note: "v40 without the dashed week lines; Daily Check-in's pin is dashed instead", Component: EngagementLoopsV41 },
+  { id: "42", note: "v41 highlighting one moment, day 11: its check-in, intention, week and the plan, names in one column", Component: EngagementLoopsV42 },
+  { id: "43", note: "New approach from the wireframe: nested circles on a time arrow, name above and length below in each band", Component: EngagementLoopsV43 },
+  { id: "44", note: "v43 with the circles flattened into half-height ellipses", Component: EngagementLoopsV44 },
+  { id: "45", note: "v43 capped at 560px wide and centred, every name on one line", Component: EngagementLoopsV45 },
 ]
 
-export { EngagementLoopsV1, EngagementLoopsV2, EngagementLoopsV3, EngagementLoopsV4, EngagementLoopsV5, EngagementLoopsV6, EngagementLoopsV7, EngagementLoopsV8, EngagementLoopsV9, EngagementLoopsV10, EngagementLoopsV11, EngagementLoopsV12, EngagementLoopsV13, EngagementLoopsV14, EngagementLoopsV15, EngagementLoopsV16, EngagementLoopsV17a, EngagementLoopsV17b, EngagementLoopsV17c, EngagementLoopsV18, EngagementLoopsV19, EngagementLoopsV20 }
+export { EngagementLoopsV1, EngagementLoopsV2, EngagementLoopsV3, EngagementLoopsV4, EngagementLoopsV5, EngagementLoopsV6, EngagementLoopsV7, EngagementLoopsV8, EngagementLoopsV9, EngagementLoopsV10, EngagementLoopsV11, EngagementLoopsV12, EngagementLoopsV13, EngagementLoopsV14, EngagementLoopsV15, EngagementLoopsV16, EngagementLoopsV17a, EngagementLoopsV17b, EngagementLoopsV17c, EngagementLoopsV18, EngagementLoopsV19, EngagementLoopsV20, EngagementLoopsV21, EngagementLoopsV22a, EngagementLoopsV22b, EngagementLoopsV22c, EngagementLoopsV23a, EngagementLoopsV23b, EngagementLoopsV23c, EngagementLoopsV24, EngagementLoopsV25, EngagementLoopsV26, EngagementLoopsV27, EngagementLoopsV28, EngagementLoopsV29, EngagementLoopsV30, EngagementLoopsV31, EngagementLoopsV32, EngagementLoopsV33, EngagementLoopsV34, EngagementLoopsV35, EngagementLoopsV36, EngagementLoopsV37, EngagementLoopsV38, EngagementLoopsV39, EngagementLoopsV40, EngagementLoopsV41, EngagementLoopsV42, EngagementLoopsV43, EngagementLoopsV44, EngagementLoopsV45 }
