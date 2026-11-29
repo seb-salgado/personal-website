@@ -51,7 +51,11 @@ export default async function EngagementLoopsPreview({
 
       <main className="min-h-screen flex items-center justify-center px-6 py-20">
         <div className="w-full max-w-[840px]">
-          <ColorTuner supported={Number.parseInt(current.id, 10) >= 28}>
+          <ColorTuner
+            supported={Number.parseInt(current.id, 10) >= 28}
+            shape={Number.parseInt(current.id, 10) >= 48}
+            version={current.id}
+          >
             <Component key={current.id} />
           </ColorTuner>
         </div>

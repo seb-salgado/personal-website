@@ -44,6 +44,18 @@ import { EngagementLoopsV42 } from "./v42"
 import { EngagementLoopsV43 } from "./v43"
 import { EngagementLoopsV44 } from "./v44"
 import { EngagementLoopsV45 } from "./v45"
+import { EngagementLoopsV46 } from "./v46"
+import { EngagementLoopsV47 } from "./v47"
+import { EngagementLoopsV48 } from "./v48"
+import { EngagementLoopsV49 } from "./v49"
+import { EngagementLoopsV50 } from "./v50"
+import { EngagementLoopsV51 } from "./v51"
+import { EngagementLoopsV52 } from "./v52"
+import { EngagementLoopsV53 } from "./v53"
+import { EngagementLoopsV54 } from "./v54"
+import { EngagementLoopsV55 } from "./v55"
+import { EngagementLoopsV56 } from "./v56"
+import { EngagementLoopsV57 } from "./v57"
 
 // Every iteration of the diagram is kept as its own file. New versions are added
 // as copies; earlier ones are never edited or removed.
@@ -103,6 +115,18 @@ export const ENGAGEMENT_LOOP_VERSIONS: Array<{
   { id: "43", note: "New approach from the wireframe: nested circles on a time arrow, name above and length below in each band", Component: EngagementLoopsV43 },
   { id: "44", note: "v43 with the circles flattened into half-height ellipses", Component: EngagementLoopsV44 },
   { id: "45", note: "v43 capped at 560px wide and centred, every name on one line", Component: EngagementLoopsV45 },
+  { id: "46", note: "v45 with every name on one baseline (wrapping together when tight) and dashed rings", Component: EngagementLoopsV46 },
+  { id: "47", note: "v46 with an equal 12px gap from the arrow to the names above and the lengths below", Component: EngagementLoopsV47 },
+  { id: "48", note: "v47 with ellipses whose height you set from the Shape slider (bottom-left)", Component: EngagementLoopsV48 },
+  { id: "49", note: "v48 at up to 792px wide", Component: EngagementLoopsV49 },
+  { id: "50", note: "v49 with semibold names and a tick mark on the arrow under each name", Component: EngagementLoopsV50 },
+  { id: "51", note: "v50 with 16px between the arrow and the labels either side", Component: EngagementLoopsV51 },
+  { id: "52", note: "v51 with the panel picks as defaults: grey rings, dark arrow and names, 56% tall ellipses", Component: EngagementLoopsV52 },
+  { id: "53", note: "v52 with the arrow running 24px past the largest ellipse", Component: EngagementLoopsV53 },
+  { id: "54", note: "v53 with the arrow running 16px past the largest ellipse on mobile", Component: EngagementLoopsV54 },
+  { id: "55", note: "v54 with perfect circles on mobile", Component: EngagementLoopsV55 },
+  { id: "56", note: "v55 with 50% tall ellipses on desktop, circles on mobile", Component: EngagementLoopsV56 },
+  { id: "57", note: "v56 with 65% tall ellipses on desktop, circles on mobile", Component: EngagementLoopsV57 },
 ]
 
-export { EngagementLoopsV1, EngagementLoopsV2, EngagementLoopsV3, EngagementLoopsV4, EngagementLoopsV5, EngagementLoopsV6, EngagementLoopsV7, EngagementLoopsV8, EngagementLoopsV9, EngagementLoopsV10, EngagementLoopsV11, EngagementLoopsV12, EngagementLoopsV13, EngagementLoopsV14, EngagementLoopsV15, EngagementLoopsV16, EngagementLoopsV17a, EngagementLoopsV17b, EngagementLoopsV17c, EngagementLoopsV18, EngagementLoopsV19, EngagementLoopsV20, EngagementLoopsV21, EngagementLoopsV22a, EngagementLoopsV22b, EngagementLoopsV22c, EngagementLoopsV23a, EngagementLoopsV23b, EngagementLoopsV23c, EngagementLoopsV24, EngagementLoopsV25, EngagementLoopsV26, EngagementLoopsV27, EngagementLoopsV28, EngagementLoopsV29, EngagementLoopsV30, EngagementLoopsV31, EngagementLoopsV32, EngagementLoopsV33, EngagementLoopsV34, EngagementLoopsV35, EngagementLoopsV36, EngagementLoopsV37, EngagementLoopsV38, EngagementLoopsV39, EngagementLoopsV40, EngagementLoopsV41, EngagementLoopsV42, EngagementLoopsV43, EngagementLoopsV44, EngagementLoopsV45 }
+export { EngagementLoopsV1, EngagementLoopsV2, EngagementLoopsV3, EngagementLoopsV4, EngagementLoopsV5, EngagementLoopsV6, EngagementLoopsV7, EngagementLoopsV8, EngagementLoopsV9, EngagementLoopsV10, EngagementLoopsV11, EngagementLoopsV12, EngagementLoopsV13, EngagementLoopsV14, EngagementLoopsV15, EngagementLoopsV16, EngagementLoopsV17a, EngagementLoopsV17b, EngagementLoopsV17c, EngagementLoopsV18, EngagementLoopsV19, EngagementLoopsV20, EngagementLoopsV21, EngagementLoopsV22a, EngagementLoopsV22b, EngagementLoopsV22c, EngagementLoopsV23a, EngagementLoopsV23b, EngagementLoopsV23c, EngagementLoopsV24, EngagementLoopsV25, EngagementLoopsV26, EngagementLoopsV27, EngagementLoopsV28, EngagementLoopsV29, EngagementLoopsV30, EngagementLoopsV31, EngagementLoopsV32, EngagementLoopsV33, EngagementLoopsV34, EngagementLoopsV35, EngagementLoopsV36, EngagementLoopsV37, EngagementLoopsV38, EngagementLoopsV39, EngagementLoopsV40, EngagementLoopsV41, EngagementLoopsV42, EngagementLoopsV43, EngagementLoopsV44, EngagementLoopsV45, EngagementLoopsV46, EngagementLoopsV47, EngagementLoopsV48, EngagementLoopsV49, EngagementLoopsV50, EngagementLoopsV51, EngagementLoopsV52, EngagementLoopsV53, EngagementLoopsV54, EngagementLoopsV55, EngagementLoopsV56, EngagementLoopsV57 }
