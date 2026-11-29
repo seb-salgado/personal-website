@@ -22,10 +22,12 @@ export default async function EngagementLoopsAnimationPreview({
 
   return (
     <>
-      <nav aria-label="Animation versions" className="fixed top-4 left-4 z-10">
+      {/* Leaves room for the site's theme toggle top-right; wraps onto more rows when
+          the versions outgrow the width. */}
+      <nav aria-label="Animation versions" className="fixed top-4 left-4 z-10 max-w-[calc(100vw-80px)]">
         <div
           role="group"
-          className="flex gap-0.5 p-0.5 rounded-lg bg-[var(--surface-1)] w-fit"
+          className="flex flex-wrap gap-0.5 p-0.5 rounded-lg bg-[var(--surface-1)] w-fit"
           style={{ boxShadow: "var(--shadow-2)" }}
         >
           {ENGAGEMENT_LOOP_ANIMATIONS.map((version) => {

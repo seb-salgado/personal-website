@@ -9,6 +9,10 @@ import { EngagementLoopsAnimatedA7 } from "./animated-a7"
 import { EngagementLoopsAnimatedA8 } from "./animated-a8"
 import { EngagementLoopsAnimatedA9 } from "./animated-a9"
 import { EngagementLoopsAnimatedA10 } from "./animated-a10"
+import { EngagementLoopsAnimatedA11 } from "./animated-a11"
+import { EngagementLoopsAnimatedA12 } from "./animated-a12"
+import { EngagementLoopsAnimatedA13 } from "./animated-a13"
+import { EngagementLoopsAnimatedA14 } from "./animated-a14"
 
 // Every animated iteration of the diagram (built on static v57) is its own file.
 // New versions are added as copies; earlier ones are never edited or removed.
@@ -27,4 +31,8 @@ export const ENGAGEMENT_LOOP_ANIMATIONS: Array<{
   { id: "A8", note: "A7 with \"Check-in\" in place of \"Daily Check-in\"", Component: EngagementLoopsAnimatedA8 },
   { id: "A9", note: "A8 with the timeline ending in the loops' filled triangle", Component: EngagementLoopsAnimatedA9 },
   { id: "A10", note: "A9 with the timeline running 16px past the largest ellipse on every screen", Component: EngagementLoopsAnimatedA10 },
+  { id: "A11", note: "A10 with square tick ends, the timeline over the loops, and dashes centred where the loops cross it", Component: EngagementLoopsAnimatedA11 },
+  { id: "A12", note: "A11 with 8px ticks, twice the length of a dash", Component: EngagementLoopsAnimatedA12 },
+  { id: "A13", note: "A12 without the tick marks", Component: EngagementLoopsAnimatedA13 },
+  { id: "A14", note: "A13 with 12px between the timeline and the labels either side", Component: EngagementLoopsAnimatedA14 },
 ]
