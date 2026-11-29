@@ -13,6 +13,15 @@ import { EngagementLoopsAnimatedA11 } from "./animated-a11"
 import { EngagementLoopsAnimatedA12 } from "./animated-a12"
 import { EngagementLoopsAnimatedA13 } from "./animated-a13"
 import { EngagementLoopsAnimatedA14 } from "./animated-a14"
+import { EngagementLoopsAnimatedA15 } from "./animated-a15"
+import { EngagementLoopsAnimatedA16 } from "./animated-a16"
+import { EngagementLoopsAnimatedA17 } from "./animated-a17"
+import { EngagementLoopsAnimatedA18 } from "./animated-a18"
+import { EngagementLoopsAnimatedA19 } from "./animated-a19"
+import { EngagementLoopsAnimatedA20 } from "./animated-a20"
+import { EngagementLoopsAnimatedA21 } from "./animated-a21"
+import { EngagementLoopsAnimatedA22 } from "./animated-a22"
+import { EngagementLoopsAnimatedA23 } from "./animated-a23"
 
 // Every animated iteration of the diagram (built on static v57) is its own file.
 // New versions are added as copies; earlier ones are never edited or removed.
@@ -35,4 +44,13 @@ export const ENGAGEMENT_LOOP_ANIMATIONS: Array<{
   { id: "A12", note: "A11 with 8px ticks, twice the length of a dash", Component: EngagementLoopsAnimatedA12 },
   { id: "A13", note: "A12 without the tick marks", Component: EngagementLoopsAnimatedA13 },
   { id: "A14", note: "A13 with 12px between the timeline and the labels either side", Component: EngagementLoopsAnimatedA14 },
+  { id: "A15", note: "A14 with a day strip: the current day fills over the day and stays at the left as the strip slides", Component: EngagementLoopsAnimatedA15 },
+  { id: "A16", note: "A15 with the strip still: the fill moves from day to day and the strip scrolls only at its edge", Component: EngagementLoopsAnimatedA16 },
+  { id: "A17", note: "A15 with the current day kept in the middle of the strip as it slides", Component: EngagementLoopsAnimatedA17 },
+  { id: "A18", note: "Day control as a dash track: one dash per day; the current day opens into its label", Component: EngagementLoopsAnimatedA18 },
+  { id: "A19", note: "Day control as a counter wheel: \"Day\" once, numbers on a short wheel fading to the right", Component: EngagementLoopsAnimatedA19 },
+  { id: "A20", note: "Day control as stroke-only \"Day n\" pills; the current one fills a little across the day", Component: EngagementLoopsAnimatedA20 },
+  { id: "A21", note: "Quieter A20: plain \"Day n\" text, only the current day in a stroke-only pill that fills a little", Component: EngagementLoopsAnimatedA21 },
+  { id: "A22", note: "A21 with a subtler pill, exactly 42 days, and the current day centred except near the ends", Component: EngagementLoopsAnimatedA22 },
+  { id: "A23", note: "A22 with a fainter pill fill (4% instead of 8%)", Component: EngagementLoopsAnimatedA23 },
 ]
