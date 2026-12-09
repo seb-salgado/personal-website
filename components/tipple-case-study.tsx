@@ -6,7 +6,7 @@ import { CaseStudyLayout } from "@/components/case-study-layout"
 import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import { Reveal, TextSection, ImageBlock, MetadataRow } from "@/components/case-study-primitives"
 import { PTable1 } from "@/components/ui/p-table-1"
-import { EngagementLoopsAnimatedA23 } from "@/components/tipple-engagement-loops/animated-a23"
+import { EngagementLoopsAnimatedA14 } from "@/components/tipple-engagement-loops/animated-a14"
 
 const socials = [
   { label: "X/Twitter", href: "https://x.com/sebsalgado2" },
@@ -124,7 +124,7 @@ export function TippleCaseStudy() {
       </Reveal>
 
       <Reveal index={8}>
-        <EngagementLoopsAnimatedA23 />
+        <EngagementLoopsAnimatedA14 />
       </Reveal>
 
       <Reveal index={9}>
