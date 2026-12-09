@@ -98,8 +98,12 @@ export function TippleCaseStudy() {
         </Reveal>
       </div>
 
+      <Reveal index={7}>
+        <MediaPlaceholder name="outcomes-image" />
+      </Reveal>
+
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={7}>
+        <Reveal index={8}>
           <TextSection heading="Designing Engagement Loops">
             <p>
               Changing drinking habits takes time, but staying committed requires daily effort. We structured Tipple’s core experience around four engagement loops, each operating on a different
@@ -124,23 +128,23 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={8}>
+        <Reveal index={9}>
           <EngagementLoopsAnimatedA14 />
         </Reveal>
       </div>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={9}>
+        <Reveal index={10}>
           <TextSection heading="Check-in">
             <p>The daily check-in consists of three steps: logging drinks, spinning the reward wheel and chatting with Tipple.</p>
           </TextSection>
         </Reveal>
 
-        <Reveal index={10}>
+        <Reveal index={11}>
           <MediaPlaceholder name="report-image" />
         </Reveal>
 
-        <Reveal index={11}>
+        <Reveal index={12}>
           <Prose>
             <p>
               To encourage accountability without guilt, we reward participation rather than performance. Regardless of how many drinks they log, users get to spin the wheel and win an accessory for
@@ -149,13 +153,13 @@ export function TippleCaseStudy() {
           </Prose>
         </Reveal>
 
-        <Reveal index={12}>
+        <Reveal index={13}>
           <MediaPlaceholder name="spinning-wheel-image" />
         </Reveal>
       </div>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={13}>
+        <Reveal index={14}>
           <TextSection heading="Introducing Chat">
             <p>Around six weeks after launch, we introduced chat. Four in five subscribers used it in their first week, and day 6 retention more than doubled in July, the month of its launch.</p>
             <p>
@@ -185,13 +189,13 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={14}>
+        <Reveal index={15}>
           <MediaPlaceholder name="chat-image" />
         </Reveal>
       </div>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={15}>
+        <Reveal index={16}>
           <TextSection heading="Intention">
             <p>
               While the check-in rewards showing up, the intention rewards sticking to a personal commitment. After launch, four in five subscribers set one in their first week, and more than half did
@@ -217,11 +221,11 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={16}>
+        <Reveal index={17}>
           <MediaPlaceholder name="intention-image" />
         </Reveal>
 
-        <Reveal index={17}>
+        <Reveal index={18}>
           <Prose>
             <p>
               Users spend the coins repairing and upgrading Tipple’s scene. Once the scene is fully upgraded, users unlock a new scene. This connects daily drinking decisions with progression through
@@ -232,7 +236,7 @@ export function TippleCaseStudy() {
       </div>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={18}>
+        <Reveal index={19}>
           <TextSection heading="Weekly settlement">
             <p>
               At the end of each week, users get a report of their week, making the benefits of drinking less tangible. After launch, four in five paying subscribers who finished their first week came
@@ -266,23 +270,23 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={19}>
+        <Reveal index={20}>
           <MediaPlaceholder name="weekly-recap-image" />
         </Reveal>
 
-        <Reveal index={20}>
+        <Reveal index={21}>
           <Prose>
             <p>Then, if the week earned it, they tap open a chest of coins. The better the week, the more coins inside.</p>
           </Prose>
         </Reveal>
 
-        <Reveal index={21}>
+        <Reveal index={22}>
           <MediaPlaceholder name="big-chest-image" />
         </Reveal>
       </div>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={22}>
+        <Reveal index={23}>
           <TextSection heading="6-Week Plan">
             <p>
               Daily intentions helped with today, but people couldn’t see where it was all leading. The six week plan gave them a longer-term path. After we launched the plan in mid-August, day 30
@@ -309,11 +313,11 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={23}>
+        <Reveal index={24}>
           <MediaPlaceholder name="extended-calendar-image" />
         </Reveal>
 
-        <Reveal index={24}>
+        <Reveal index={25}>
           <Prose>
             <p>
               With trial conversion and first month renewal as our priorities, we focused our efforts on the earlier stages of the experience. Designing for plan completion remains an opportunity for
@@ -323,7 +327,7 @@ export function TippleCaseStudy() {
         </Reveal>
       </div>
 
-      <Reveal index={25}>
+      <Reveal index={26}>
         <TextSection heading="Bringing it all together">
           <p>
             We shipped quickly, and the features overlapped with each other and with other tests, so I can’t credit the growth to any single one. But the direction is clear: with each stage, more
@@ -350,7 +354,7 @@ export function TippleCaseStudy() {
       </Reveal>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={26}>
+        <Reveal index={27}>
           <TextSection heading="Designing for an Underserved User Segment">
             <p>
               Four months after launch, we identified an opportunity to better serve users who wanted to take a break or stop drinking entirely. Together with our CPO, we found that 29% of their
@@ -373,11 +377,11 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={27}>
+        <Reveal index={28}>
           <MediaPlaceholder name="dry-day-streak-video" />
         </Reveal>
 
-        <Reveal index={28}>
+        <Reveal index={29}>
           <Prose>
             <p>
               Despite these changes, the conversion gap persisted. This led me to question whether the problem was more fundamental to the product experience. While tracking alcohol consumption makes
@@ -388,7 +392,7 @@ export function TippleCaseStudy() {
         </Reveal>
       </div>
 
-      <Reveal index={29}>
+      <Reveal index={30}>
         <TextSection heading="Takeaways">
           <h3 className="font-medium mt-1">Connecting virtual rewards with real world progress</h3>
           <p>
@@ -410,12 +414,12 @@ export function TippleCaseStudy() {
         </TextSection>
       </Reveal>
 
-      <Reveal index={30} className="max-w-[560px] mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
+      <Reveal index={31} className="max-w-[560px] mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
         <h2 className="font-medium">Acknowledgments</h2>
         <p className="font-normal leading-[1.4em]">The work shown here was made alongside two brilliant people: Will Wynne (CPO) and Hakan Özdemir (full stack engineer).</p>
       </Reveal>
 
-      <Reveal index={31} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
+      <Reveal index={32} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
         <div className="h-px bg-[var(--color-border)]" />
         <div className="h-[80px]" />
         <Link href="/case-studies/leti" className="group block">
