@@ -129,7 +129,7 @@ export function TippleCaseStudy() {
         </Reveal>
 
         <Reveal index={9}>
-          <EngagementLoopsAnimatedA14 />
+          <EngagementLoopsAnimatedA14 className="mt-4 md:mt-8" />
         </Reveal>
       </div>
 
