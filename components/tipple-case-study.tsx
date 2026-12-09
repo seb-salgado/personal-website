@@ -31,7 +31,7 @@ function Prose({ children }: { children: ReactNode }) {
 // A results table with its footnote, in the text column.
 function ResultsTable({ columns, rows, note }: { columns: Array<{ key: string; label: string; align?: "left" | "right" }>; rows: Array<Record<string, ReactNode>>; note: ReactNode }) {
   return (
-    <div className="max-w-[560px] mx-auto w-full flex flex-col gap-2">
+    <div className="max-w-[560px] mx-auto w-full flex flex-col gap-2 my-4">
       <PTable1 columns={columns} rows={rows} />
       <p className="text-sm leading-[1.4em] text-[var(--color-fg-muted)]">{note}</p>
     </div>
@@ -41,7 +41,7 @@ function ResultsTable({ columns, rows, note }: { columns: Array<{ key: string; l
 export function TippleCaseStudy() {
   return (
     <CaseStudyLayout readTime="8 min read" breadcrumbPage="Tipple">
-      <div className="flex flex-col gap-[24px]">
+      <div className="flex flex-col gap-[48px]">
         <div className="flex flex-col gap-[40px]">
           <Reveal index={1}>
             <MediaPlaceholder name="cover" />
@@ -98,216 +98,230 @@ export function TippleCaseStudy() {
         </Reveal>
       </div>
 
-      <Reveal index={7}>
-        <TextSection heading="Designing Engagement Loops">
-          <p>
-            Changing drinking habits takes time, but staying committed requires daily effort. We structured Tipple’s core experience around four engagement loops, each operating on a different
-            timescale and reinforcing behavioural change.
-          </p>
-          <ul className="list-disc pl-5 flex flex-col gap-1">
-            <li>
-              <span className="font-medium">Check-in · Instant:</span> Log your drinks and spin a wheel to win accessories for Tipple, regardless of how much you drank.
-            </li>
-            <li>
-              <span className="font-medium">Intention · 24 hours:</span> Set a daily drinking limit and earn coins for sticking to it.
-            </li>
-            <li>
-              <span className="font-medium">Weekly settlement · 7 days:</span> Review progress against your weekly goal, discover the benefits of drinking less and earn coins for meeting or staying
-              under your goal.
-            </li>
-            <li>
-              <span className="font-medium">Six-week plan · 6 weeks:</span> Work towards a personal drinking goal through gradually lower weekly targets that adapt to your progress.
-            </li>
-          </ul>
-          <p>Together, these loops connect everyday actions with longer term goals, making behavioural change feel achievable.</p>
-        </TextSection>
-      </Reveal>
+      <div className="flex flex-col gap-[32px]">
+        <Reveal index={7}>
+          <TextSection heading="Designing Engagement Loops">
+            <p>
+              Changing drinking habits takes time, but staying committed requires daily effort. We structured Tipple’s core experience around four engagement loops, each operating on a different
+              timescale and reinforcing behavioural change.
+            </p>
+            <ul className="list-disc pl-5 flex flex-col gap-1">
+              <li>
+                <span className="font-medium">Check-in · Instant:</span> Log your drinks and spin a wheel to win accessories for Tipple, regardless of how much you drank.
+              </li>
+              <li>
+                <span className="font-medium">Intention · 24 hours:</span> Set a daily drinking limit and earn coins for sticking to it.
+              </li>
+              <li>
+                <span className="font-medium">Weekly settlement · 7 days:</span> Review progress against your weekly goal, discover the benefits of drinking less and earn coins for meeting or staying
+                under your goal.
+              </li>
+              <li>
+                <span className="font-medium">Six-week plan · 6 weeks:</span> Work towards a personal drinking goal through gradually lower weekly targets that adapt to your progress.
+              </li>
+            </ul>
+            <p>Together, these loops connect everyday actions with longer term goals, making behavioural change feel achievable.</p>
+          </TextSection>
+        </Reveal>
 
-      <Reveal index={8}>
-        <EngagementLoopsAnimatedA14 />
-      </Reveal>
+        <Reveal index={8}>
+          <EngagementLoopsAnimatedA14 />
+        </Reveal>
+      </div>
 
-      <Reveal index={9}>
-        <TextSection heading="Check-in">
-          <p>The daily check-in consists of three steps: logging drinks, spinning the reward wheel and chatting with Tipple.</p>
-        </TextSection>
-      </Reveal>
+      <div className="flex flex-col gap-[32px]">
+        <Reveal index={9}>
+          <TextSection heading="Check-in">
+            <p>The daily check-in consists of three steps: logging drinks, spinning the reward wheel and chatting with Tipple.</p>
+          </TextSection>
+        </Reveal>
 
-      <Reveal index={10}>
-        <MediaPlaceholder name="report-image" />
-      </Reveal>
+        <Reveal index={10}>
+          <MediaPlaceholder name="report-image" />
+        </Reveal>
 
-      <Reveal index={11}>
-        <Prose>
-          <p>
-            To encourage accountability without guilt, we reward participation rather than performance. Regardless of how many drinks they log, users get to spin the wheel and win an accessory for
-            Tipple as a reward.
-          </p>
-        </Prose>
-      </Reveal>
+        <Reveal index={11}>
+          <Prose>
+            <p>
+              To encourage accountability without guilt, we reward participation rather than performance. Regardless of how many drinks they log, users get to spin the wheel and win an accessory for
+              Tipple as a reward.
+            </p>
+          </Prose>
+        </Reveal>
 
-      <Reveal index={12}>
-        <MediaPlaceholder name="spinning-wheel-image" />
-      </Reveal>
+        <Reveal index={12}>
+          <MediaPlaceholder name="spinning-wheel-image" />
+        </Reveal>
+      </div>
 
-      <Reveal index={13}>
-        <TextSection heading="Introducing Chat">
-          <p>Around six weeks after launch, we introduced chat. Four in five subscribers used it in their first week, and day 6 retention more than doubled in July, the month of its launch.</p>
-          <p>
-            At the time, we were weighing up educational content, a stats dashboard, social features and new game levels. With limited user insights and a short window to show traction, we had to
-            choose carefully.
-          </p>
-          <p>
-            Chat offered the broadest value: it could help users plan their drinking, give emotional support and answer questions about the game. It also gave our mascot a bigger role, and was
-            relatively fast to ship because we could build on the chat infrastructure from Leti.
-          </p>
-          <p>Before launch, we set a target: 30% trial to paid, even as we grew. In July we reached 31%, with around five times as many trials as in June.</p>
-          <ResultsTable
-            columns={[
-              { key: "metric", label: "" },
-              { key: "before", label: "June, before chat", align: "right" },
-              { key: "after", label: "July, with chat", align: "right" },
-            ]}
-            rows={[
-              { metric: "Day 6 retention", before: "5%", after: "18%" },
-              { metric: "Trial to paid", before: "23%", after: "31%" },
-              { metric: "Chatted in their first week", before: "–", after: "81%" },
-              { metric: "Chatted on 2+ days that week", before: "–", after: "41%" },
-            ]}
-            note="iOS subscribers, including free trials. Day 6 retention means logging drinks, or a dry day, six days after subscribing."
-          />
-          <p>Keeping the scene visible meant giving the conversation less screen space, but we felt that preserving the sense of place was more important to the overall experience.</p>
-        </TextSection>
-      </Reveal>
+      <div className="flex flex-col gap-[32px]">
+        <Reveal index={13}>
+          <TextSection heading="Introducing Chat">
+            <p>Around six weeks after launch, we introduced chat. Four in five subscribers used it in their first week, and day 6 retention more than doubled in July, the month of its launch.</p>
+            <p>
+              At the time, we were weighing up educational content, a stats dashboard, social features and new game levels. With limited user insights and a short window to show traction, we had to
+              choose carefully.
+            </p>
+            <p>
+              Chat offered the broadest value: it could help users plan their drinking, give emotional support and answer questions about the game. It also gave our mascot a bigger role, and was
+              relatively fast to ship because we could build on the chat infrastructure from Leti.
+            </p>
+            <p>Before launch, we set a target: 30% trial to paid, even as we grew. In July we reached 31%, with around five times as many trials as in June.</p>
+            <ResultsTable
+              columns={[
+                { key: "metric", label: "" },
+                { key: "before", label: "June, before chat", align: "right" },
+                { key: "after", label: "July, with chat", align: "right" },
+              ]}
+              rows={[
+                { metric: "Day 6 retention", before: "5%", after: "18%" },
+                { metric: "Trial to paid", before: "23%", after: "31%" },
+                { metric: "Chatted in their first week", before: "–", after: "81%" },
+                { metric: "Chatted on 2+ days that week", before: "–", after: "41%" },
+              ]}
+              note="iOS subscribers, including free trials. Day 6 retention means logging drinks, or a dry day, six days after subscribing."
+            />
+            <p>Keeping the scene visible meant giving the conversation less screen space, but we felt that preserving the sense of place was more important to the overall experience.</p>
+          </TextSection>
+        </Reveal>
 
-      <Reveal index={14}>
-        <MediaPlaceholder name="chat-image" />
-      </Reveal>
+        <Reveal index={14}>
+          <MediaPlaceholder name="chat-image" />
+        </Reveal>
+      </div>
 
-      <Reveal index={15}>
-        <TextSection heading="Intention">
-          <p>
-            While the check-in rewards showing up, the intention rewards sticking to a personal commitment. After launch, four in five subscribers set one in their first week, and more than half did
-            so on two or more days and day one retention rose from 51% in July to 59% in August, and trial to paid from 31% to 36%.
-          </p>
-          <ResultsTable
-            columns={[
-              { key: "metric", label: "" },
-              { key: "before", label: "July, before daily intentions", align: "right" },
-              { key: "after", label: "August, with daily intentions", align: "right" },
-            ]}
-            rows={[
-              { metric: "Day 6 retention", before: "18%", after: "23%" },
-              { metric: "Trial to paid", before: "31%", after: "36%" },
-              { metric: "Set an intention in their first week", before: "–", after: "81%" },
-              { metric: "Set intentions on 2+ days that week", before: "–", after: "53%" },
-            ]}
-            note="iOS subscribers, including free trials. Day 6 retention means logging drinks, or a dry day, six days after subscribing."
-          />
-          <p>Users set a daily drinking limit and hold a button to commit to it. If they stick to their intention, they earn coins the following day. If they go over, there’s no penalty.</p>
-          <p>Until then, users only had a weekly target, which could feel distant and arbitrary.</p>
-          <p>As with the chat, we wanted to preserve the sense of place and immersion. Rather than opening a separate screen, the scene changes and the intention controls appear within it.</p>
-        </TextSection>
-      </Reveal>
+      <div className="flex flex-col gap-[32px]">
+        <Reveal index={15}>
+          <TextSection heading="Intention">
+            <p>
+              While the check-in rewards showing up, the intention rewards sticking to a personal commitment. After launch, four in five subscribers set one in their first week, and more than half did
+              so on two or more days and day one retention rose from 51% in July to 59% in August, and trial to paid from 31% to 36%.
+            </p>
+            <ResultsTable
+              columns={[
+                { key: "metric", label: "" },
+                { key: "before", label: "July, before daily intentions", align: "right" },
+                { key: "after", label: "August, with daily intentions", align: "right" },
+              ]}
+              rows={[
+                { metric: "Day 6 retention", before: "18%", after: "23%" },
+                { metric: "Trial to paid", before: "31%", after: "36%" },
+                { metric: "Set an intention in their first week", before: "–", after: "81%" },
+                { metric: "Set intentions on 2+ days that week", before: "–", after: "53%" },
+              ]}
+              note="iOS subscribers, including free trials. Day 6 retention means logging drinks, or a dry day, six days after subscribing."
+            />
+            <p>Users set a daily drinking limit and hold a button to commit to it. If they stick to their intention, they earn coins the following day. If they go over, there’s no penalty.</p>
+            <p>Until then, users only had a weekly target, which could feel distant and arbitrary.</p>
+            <p>As with the chat, we wanted to preserve the sense of place and immersion. Rather than opening a separate screen, the scene changes and the intention controls appear within it.</p>
+          </TextSection>
+        </Reveal>
 
-      <Reveal index={16}>
-        <MediaPlaceholder name="intention-image" />
-      </Reveal>
+        <Reveal index={16}>
+          <MediaPlaceholder name="intention-image" />
+        </Reveal>
 
-      <Reveal index={17}>
-        <Prose>
-          <p>
-            Users spend the coins repairing and upgrading Tipple’s scene. Once the scene is fully upgraded, users unlock a new scene. This connects daily drinking decisions with progression through
-            Tipple’s world.
-          </p>
-        </Prose>
-      </Reveal>
+        <Reveal index={17}>
+          <Prose>
+            <p>
+              Users spend the coins repairing and upgrading Tipple’s scene. Once the scene is fully upgraded, users unlock a new scene. This connects daily drinking decisions with progression through
+              Tipple’s world.
+            </p>
+          </Prose>
+        </Reveal>
+      </div>
 
-      <Reveal index={18}>
-        <TextSection heading="Weekly settlement">
-          <p>
-            At the end of each week, users get a report of their week, making the benefits of drinking less tangible. After launch, four in five paying subscribers who finished their first week came
-            back for a second recap.
-          </p>
-          <ResultsTable
-            columns={[
-              { key: "metric", label: "" },
-              { key: "before", label: "August, before weekly recap", align: "right" },
-              { key: "after", label: "September, with weekly recap", align: "right" },
-            ]}
-            rows={[
-              { metric: "Logged the day after their first week", before: "74%", after: "80%" },
-              { metric: "Logged on 3+ days the following week", before: "75%", after: "82%" },
-              { metric: "Saw their first recap", before: "–", after: "97%" },
-              { metric: "Came back for a second recap", before: "–", after: "79%" },
-            ]}
-            note="iOS paying subscribers who reached their first weekly review. August covers 1–21 August, before the recap launched. Logging means recording drinks, or a dry day."
-          />
-          <p>
-            Calories, sleep and money each get their own slide because we can estimate them numerically. Benefits like energy, focus and a sense of control are harder to quantify, so they share a
-            slide.
-          </p>
-          <p>The hardest part was designing for people who’d had a bad week. If you drank more than usual, we skipped the celebration, adjusted your plan and showed what you could gain next week.</p>
-          <p>
-            We presented the report as a story users tap through, drawing on familiar interaction patterns from Spotify Wrapped and Instagram Stories. I designed and coded a functional prototype,
-            including motion, before handing it over to engineering for production implementation.
-          </p>
-        </TextSection>
-      </Reveal>
+      <div className="flex flex-col gap-[32px]">
+        <Reveal index={18}>
+          <TextSection heading="Weekly settlement">
+            <p>
+              At the end of each week, users get a report of their week, making the benefits of drinking less tangible. After launch, four in five paying subscribers who finished their first week came
+              back for a second recap.
+            </p>
+            <ResultsTable
+              columns={[
+                { key: "metric", label: "" },
+                { key: "before", label: "August, before weekly recap", align: "right" },
+                { key: "after", label: "September, with weekly recap", align: "right" },
+              ]}
+              rows={[
+                { metric: "Logged the day after their first week", before: "74%", after: "80%" },
+                { metric: "Logged on 3+ days the following week", before: "75%", after: "82%" },
+                { metric: "Saw their first recap", before: "–", after: "97%" },
+                { metric: "Came back for a second recap", before: "–", after: "79%" },
+              ]}
+              note="iOS paying subscribers who reached their first weekly review. August covers 1–21 August, before the recap launched. Logging means recording drinks, or a dry day."
+            />
+            <p>
+              Calories, sleep and money each get their own slide because we can estimate them numerically. Benefits like energy, focus and a sense of control are harder to quantify, so they share a
+              slide.
+            </p>
+            <p>
+              The hardest part was designing for people who’d had a bad week. If you drank more than usual, we skipped the celebration, adjusted your plan and showed what you could gain next week.
+            </p>
+            <p>
+              We presented the report as a story users tap through, drawing on familiar interaction patterns from Spotify Wrapped and Instagram Stories. I designed and coded a functional prototype,
+              including motion, before handing it over to engineering for production implementation.
+            </p>
+          </TextSection>
+        </Reveal>
 
-      <Reveal index={19}>
-        <MediaPlaceholder name="weekly-recap-image" />
-      </Reveal>
+        <Reveal index={19}>
+          <MediaPlaceholder name="weekly-recap-image" />
+        </Reveal>
 
-      <Reveal index={20}>
-        <Prose>
-          <p>Then, if the week earned it, they tap open a chest of coins. The better the week, the more coins inside.</p>
-        </Prose>
-      </Reveal>
+        <Reveal index={20}>
+          <Prose>
+            <p>Then, if the week earned it, they tap open a chest of coins. The better the week, the more coins inside.</p>
+          </Prose>
+        </Reveal>
 
-      <Reveal index={21}>
-        <MediaPlaceholder name="big-chest-image" />
-      </Reveal>
+        <Reveal index={21}>
+          <MediaPlaceholder name="big-chest-image" />
+        </Reveal>
+      </div>
 
-      <Reveal index={22}>
-        <TextSection heading="6-Week Plan">
-          <p>
-            Daily intentions helped with today, but people couldn’t see where it was all leading. The six week plan gave them a longer-term path. After we launched the plan in mid-August, day 30
-            retention rose from 8% to 11%. A lot was changing at once, so it’s hard to isolate the plan’s impact. We were also testing a new onboarding and higher prices, which may be why trial to
-            paid dipped slightly, from 37% to 35%.
-          </p>
-          <ResultsTable
-            columns={[
-              { key: "metric", label: "" },
-              { key: "before", label: "Early August, before six-week plan", align: "right" },
-              { key: "after", label: "September, with six-week plan", align: "right" },
-            ]}
-            rows={[
-              { metric: "Day 6 retention", before: "22%", after: "28%" },
-              { metric: "Day 30 retention", before: "8%", after: "12%" },
-            ]}
-            note="iOS subscribers, including free trials. Early August covers 1–16 August, before the plan launched; retention leaves out days affected by a tracking gap on 10 August. Day 6 and day 30 retention mean logging drinks, or a dry day, that many days after subscribing."
-          />
-          <p>
-            During onboarding, users choose a goal and a pace, which determine their weekly drinking targets. If users struggle to meet those targets, the plan adjusts the remaining weeks and extends
-            the timeline if needed, keeping the final goal within reach without discouraging them.
-          </p>
-          <p>I contributed to the onboarding experience and designed the plan view on the home screen, where users track their progress.</p>
-        </TextSection>
-      </Reveal>
+      <div className="flex flex-col gap-[32px]">
+        <Reveal index={22}>
+          <TextSection heading="6-Week Plan">
+            <p>
+              Daily intentions helped with today, but people couldn’t see where it was all leading. The six week plan gave them a longer-term path. After we launched the plan in mid-August, day 30
+              retention rose from 8% to 11%. A lot was changing at once, so it’s hard to isolate the plan’s impact. We were also testing a new onboarding and higher prices, which may be why trial to
+              paid dipped slightly, from 37% to 35%.
+            </p>
+            <ResultsTable
+              columns={[
+                { key: "metric", label: "" },
+                { key: "before", label: "Early August, before six-week plan", align: "right" },
+                { key: "after", label: "September, with six-week plan", align: "right" },
+              ]}
+              rows={[
+                { metric: "Day 6 retention", before: "22%", after: "28%" },
+                { metric: "Day 30 retention", before: "8%", after: "12%" },
+              ]}
+              note="iOS subscribers, including free trials. Early August covers 1–16 August, before the plan launched; retention leaves out days affected by a tracking gap on 10 August. Day 6 and day 30 retention mean logging drinks, or a dry day, that many days after subscribing."
+            />
+            <p>
+              During onboarding, users choose a goal and a pace, which determine their weekly drinking targets. If users struggle to meet those targets, the plan adjusts the remaining weeks and
+              extends the timeline if needed, keeping the final goal within reach without discouraging them.
+            </p>
+            <p>I contributed to the onboarding experience and designed the plan view on the home screen, where users track their progress.</p>
+          </TextSection>
+        </Reveal>
 
-      <Reveal index={23}>
-        <MediaPlaceholder name="extended-calendar-image" />
-      </Reveal>
+        <Reveal index={23}>
+          <MediaPlaceholder name="extended-calendar-image" />
+        </Reveal>
 
-      <Reveal index={24}>
-        <Prose>
-          <p>
-            With trial conversion and first month renewal as our priorities, we focused our efforts on the earlier stages of the experience. Designing for plan completion remains an opportunity for
-            longer term retention.
-          </p>
-        </Prose>
-      </Reveal>
+        <Reveal index={24}>
+          <Prose>
+            <p>
+              With trial conversion and first month renewal as our priorities, we focused our efforts on the earlier stages of the experience. Designing for plan completion remains an opportunity for
+              longer term retention.
+            </p>
+          </Prose>
+        </Reveal>
+      </div>
 
       <Reveal index={25}>
         <TextSection heading="Bringing it all together">
@@ -335,42 +349,44 @@ export function TippleCaseStudy() {
         </TextSection>
       </Reveal>
 
-      <Reveal index={26}>
-        <TextSection heading="Designing for an Underserved User Segment">
-          <p>
-            Four months after launch, we identified an opportunity to better serve users who wanted to take a break or stop drinking entirely. Together with our CPO, we found that 29% of their trials
-            converted to paid, compared with 38% for moderators. Closing this gap represented a potential 5% improvement in ROAS, as well as an opportunity to reach a wider audience and explore new
-            angles for our ads.
-          </p>
-          <p>
-            The existing experience had two limitations. The six week plan only supported gradual reduction, and the reward economy was better suited to moderators. Users who consistently logged zero
-            drinks had few opportunities to earn coins outside of intentions and weekly settlements.
-          </p>
-          <p>
-            We initially explored a more ambitious solution: a dedicated mode for users looking to stop drinking, centred around a sobriety timer, a common pattern in sobriety apps. However, we were
-            one week away from a gate meeting that would decide the app’s next stage, so we narrowed it down to two changes that were quick to build and easy to defend. The first was a plan that
-            reduced the drinking goal to zero immediately, set as the default for these users during onboarding. The second was a streak that rewards consecutive dry days with coins.
-          </p>
-          <p>
-            I owned the initiative end to end. I made the business case, defined the strategy, wrote the PRD, and scoped, designed and prototyped the experience, working closely with our CPO
-            throughout.
-          </p>
-        </TextSection>
-      </Reveal>
+      <div className="flex flex-col gap-[32px]">
+        <Reveal index={26}>
+          <TextSection heading="Designing for an Underserved User Segment">
+            <p>
+              Four months after launch, we identified an opportunity to better serve users who wanted to take a break or stop drinking entirely. Together with our CPO, we found that 29% of their
+              trials converted to paid, compared with 38% for moderators. Closing this gap represented a potential 5% improvement in ROAS, as well as an opportunity to reach a wider audience and
+              explore new angles for our ads.
+            </p>
+            <p>
+              The existing experience had two limitations. The six week plan only supported gradual reduction, and the reward economy was better suited to moderators. Users who consistently logged
+              zero drinks had few opportunities to earn coins outside of intentions and weekly settlements.
+            </p>
+            <p>
+              We initially explored a more ambitious solution: a dedicated mode for users looking to stop drinking, centred around a sobriety timer, a common pattern in sobriety apps. However, we were
+              one week away from a gate meeting that would decide the app’s next stage, so we narrowed it down to two changes that were quick to build and easy to defend. The first was a plan that
+              reduced the drinking goal to zero immediately, set as the default for these users during onboarding. The second was a streak that rewards consecutive dry days with coins.
+            </p>
+            <p>
+              I owned the initiative end to end. I made the business case, defined the strategy, wrote the PRD, and scoped, designed and prototyped the experience, working closely with our CPO
+              throughout.
+            </p>
+          </TextSection>
+        </Reveal>
 
-      <Reveal index={27}>
-        <MediaPlaceholder name="dry-day-streak-video" />
-      </Reveal>
+        <Reveal index={27}>
+          <MediaPlaceholder name="dry-day-streak-video" />
+        </Reveal>
 
-      <Reveal index={28}>
-        <Prose>
-          <p>
-            Despite these changes, the conversion gap persisted. This led me to question whether the problem was more fundamental to the product experience. While tracking alcohol consumption makes
-            sense for users looking to moderate, those pursuing sobriety may find tracking time since their last drink more meaningful. It also raised a broader question about whether Tipple’s
-            playful, gamified approach was equally suited to both audiences, or whether users pursuing sobriety would respond better to a more analytical experience.
-          </p>
-        </Prose>
-      </Reveal>
+        <Reveal index={28}>
+          <Prose>
+            <p>
+              Despite these changes, the conversion gap persisted. This led me to question whether the problem was more fundamental to the product experience. While tracking alcohol consumption makes
+              sense for users looking to moderate, those pursuing sobriety may find tracking time since their last drink more meaningful. It also raised a broader question about whether Tipple’s
+              playful, gamified approach was equally suited to both audiences, or whether users pursuing sobriety would respond better to a more analytical experience.
+            </p>
+          </Prose>
+        </Reveal>
+      </div>
 
       <Reveal index={29}>
         <TextSection heading="Takeaways">
