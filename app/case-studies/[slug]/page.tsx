@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import type React from "react"
 import { TempestCaseStudy } from "@/components/tempest-case-study";
 import { LetiCaseStudy } from "@/components/leti-case-study";
+import { TippleCaseStudy } from "@/components/tipple-case-study";
 import { CASE_STUDIES_COOKIE, verifyToken } from "@/lib/auth";
 
 async function verifyAccess() {
@@ -14,6 +15,7 @@ async function verifyAccess() {
 const CASE_STUDY_COMPONENTS: Record<string, React.ComponentType> = {
   "tempest-browser-privacy-panel": TempestCaseStudy,
   "leti": LetiCaseStudy,
+  "tipple": TippleCaseStudy,
 }
 
 export default async function CaseStudyPage({

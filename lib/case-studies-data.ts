@@ -23,6 +23,19 @@ export interface CaseStudy {
 
 export const caseStudies: CaseStudy[] = [
   {
+    slug: "tipple",
+    title: "Tipple",
+    client: "Sounding",
+    product: "Tipple",
+    platform: "iOS",
+    year: "2026",
+    readTime: "8 min read",
+    description:
+      "Tipple helps people build healthier drinking habits without having to give up alcohol entirely.",
+    available: true,
+    sections: [],
+  },
+  {
     slug: "leti",
     title: "Leti: a voice-first conversation app",
     client: "Sounding",
