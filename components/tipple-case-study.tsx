@@ -81,7 +81,7 @@ export function TippleCaseStudy() {
               engineering, I led user research, designed the core product experience and established its visual identity, including character illustration and motion design.
             </p>
             <p>
-              My role also extended into growth and product management, designing monetisation and engagement experiences, owning features from definition and scoping through delivery, and
+              My role also extended into growth and product management, designing monetization and engagement experiences, owning features from definition and scoping through delivery, and
               contributing directly to the codebase.
             </p>
           </TextSection>
@@ -90,7 +90,7 @@ export function TippleCaseStudy() {
         <Reveal index={6}>
           <TextSection heading="Outcomes">
             <ul className="list-disc pl-5 flex flex-col gap-1">
-              <li>$1M ARR, in six months after launching, from May to Nov</li>
+              <li>We reached $1M ARR in six months after launching, from May to November 2026.</li>
               <li>We grew trial to paid conversion by more than half in two months, from 23% in June to 36% in August 2026.</li>
               <li>We increased subscribers’ day one retention by 24% (+12.3 percentage points), from 51.5% in July to 63.8% in September 2026.</li>
             </ul>
@@ -107,7 +107,7 @@ export function TippleCaseStudy() {
           <TextSection heading="Designing Engagement Loops">
             <p>
               Changing drinking habits takes time, but staying committed requires daily effort. We structured Tipple’s core experience around four engagement loops, each operating on a different
-              timescale and reinforcing behavioural change.
+              timescale and reinforcing behavioral change.
             </p>
             <ul className="list-disc pl-5 flex flex-col gap-1">
               <li>
@@ -121,10 +121,10 @@ export function TippleCaseStudy() {
                 under your goal.
               </li>
               <li>
-                <span className="font-medium">Six-week plan · 6 weeks:</span> Work towards a personal drinking goal through gradually lower weekly targets that adapt to your progress.
+                <span className="font-medium">6-Week Plan · 6 weeks:</span> Work towards a personal drinking goal through gradually lower weekly targets that adapt to your progress.
               </li>
             </ul>
-            <p>Together, these loops connect everyday actions with longer term goals, making behavioural change feel achievable.</p>
+            <p>Together, these loops connect everyday actions with longer term goals, making behavioral change feel achievable.</p>
           </TextSection>
         </Reveal>
 
@@ -161,7 +161,7 @@ export function TippleCaseStudy() {
       <div className="flex flex-col gap-[32px]">
         <Reveal index={14}>
           <TextSection heading="Introducing Chat">
-            <p>Around six weeks after launch, we introduced chat. Four in five subscribers used it in their first week, and day 6 retention more than doubled in July, the month of its launch.</p>
+            <p>Around six weeks after launch, we introduced chat. Four in five subscribers used it in their first week, and day 6 retention more than tripled in July, the month of its launch, from 5% to 18%.</p>
             <p>
               At the time, we were weighing up educational content, a stats dashboard, social features and new game levels. With limited user insights and a short window to show traction, we had to
               choose carefully.
@@ -198,8 +198,7 @@ export function TippleCaseStudy() {
         <Reveal index={16}>
           <TextSection heading="Intention">
             <p>
-              While the check-in rewards showing up, the intention rewards sticking to a personal commitment. After launch, four in five subscribers set one in their first week, and more than half did
-              so on two or more days and day one retention rose from 51% in July to 59% in August, and trial to paid from 31% to 36%.
+              While the check-in rewards showing up, the intention rewards sticking to a personal commitment. After launch, four in five subscribers set one in their first week, and more than half did so on two or more days. Day 6 retention rose from 18% in July to 23% in August, and trial to paid from 31% to 36%.
             </p>
             <ResultsTable
               columns={[
@@ -289,15 +288,14 @@ export function TippleCaseStudy() {
         <Reveal index={23}>
           <TextSection heading="6-Week Plan">
             <p>
-              Daily intentions helped with today, but people couldn’t see where it was all leading. The six week plan gave them a longer-term path. After we launched the plan in mid-August, day 30
-              retention rose from 8% to 11%. A lot was changing at once, so it’s hard to isolate the plan’s impact. We were also testing a new onboarding and higher prices, which may be why trial to
+              Daily intentions helped with today, but people couldn’t see where it was all leading. The 6-Week Plan gave them a longer-term path. After we launched the plan in mid-August, day 30 retention rose from 8% to 12%. A lot was changing at once, so it’s hard to isolate the plan’s impact. We were also testing a new onboarding and higher prices, which may be why trial to
               paid dipped slightly, from 37% to 35%.
             </p>
             <ResultsTable
               columns={[
                 { key: "metric", label: "" },
-                { key: "before", label: "Early August, before six-week plan", align: "right" },
-                { key: "after", label: "September, with six-week plan", align: "right" },
+                { key: "before", label: "Early August, before 6-Week Plan", align: "right" },
+                { key: "after", label: "September, with 6-Week Plan", align: "right" },
               ]}
               rows={[
                 { metric: "Day 6 retention", before: "22%", after: "28%" },
@@ -346,7 +344,7 @@ export function TippleCaseStudy() {
               { stage: "Before chat", d1: "29%", d6: "5%", d30: "2%", t2p: "24%" },
               { stage: "+ Chat", d1: "52%", d6: "18%", d30: "5%", t2p: "32%" },
               { stage: "+ Daily intentions", d1: "58%", d6: "22%", d30: "8%", t2p: "37%" },
-              { stage: "+ Six-week plan and weekly recap", d1: "63%", d6: "27%", d30: "11%", t2p: "35%" },
+              { stage: "+ 6-Week Plan and weekly recap", d1: "63%", d6: "27%", d30: "11%", t2p: "35%" },
             ]}
             note="People who subscribed or started a free trial between 1 June and 30 September 2026, grouped by what had launched when they joined. Retention covers iOS subscribers, including free trials, and means logging drinks, or a dry day, that many days after subscribing. It leaves out days affected by a tracking gap on 10 August."
           />
@@ -362,11 +360,11 @@ export function TippleCaseStudy() {
               explore new angles for our ads.
             </p>
             <p>
-              The existing experience had two limitations. The six week plan only supported gradual reduction, and the reward economy was better suited to moderators. Users who consistently logged
+              The existing experience had two limitations. The 6-Week Plan only supported gradual reduction, and the reward economy was better suited to moderators. Users who consistently logged
               zero drinks had few opportunities to earn coins outside of intentions and weekly settlements.
             </p>
             <p>
-              We initially explored a more ambitious solution: a dedicated mode for users looking to stop drinking, centred around a sobriety timer, a common pattern in sobriety apps. However, we were
+              We initially explored a more ambitious solution: a dedicated mode for users looking to stop drinking, centered around a sobriety timer, a common pattern in sobriety apps. However, we were
               one week away from a gate meeting that would decide the app’s next stage, so we narrowed it down to two changes that were quick to build and easy to defend. The first was a plan that
               reduced the drinking goal to zero immediately, set as the default for these users during onboarding. The second was a streak that rewards consecutive dry days with coins.
             </p>
@@ -396,11 +394,11 @@ export function TippleCaseStudy() {
         <TextSection heading="Takeaways">
           <h3 className="font-medium mt-1">Connecting virtual rewards with real world progress</h3>
           <p>
-            Virtual rewards can make progress feel tangible, while real world progress takes longer to materialise. I was surprised by how invested users became in Tipple’s world, from requesting new
+            Virtual rewards can make progress feel tangible, while real world progress takes longer to materialize. I was surprised by how invested users became in Tipple’s world, from requesting new
             locations to caring deeply about their coins. This made me particularly interested in exploring both the potential and the limitations of virtual progression in supporting real world
             goals.
           </p>
-          <h3 className="font-medium mt-2">Clear product bets simplify prioritisation</h3>
+          <h3 className="font-medium mt-2">Clear product bets simplify prioritization</h3>
           <p>
             Our core hypothesis was that an emotional connection with a character and its world could encourage adherence. Having a clear understanding of what made Tipple different gave us a
             framework for deciding what belonged in the MVP, where to invest and what could wait.
