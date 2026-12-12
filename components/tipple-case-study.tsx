@@ -284,20 +284,10 @@ export function TippleCaseStudy() {
             label="Tipple weekly recap walkthrough"
           />
         </Reveal>
-
-        <Reveal index={21}>
-          <Prose>
-            <p>Then, if the week earned it, they tap open a chest of coins. The better the week, the more coins inside.</p>
-          </Prose>
-        </Reveal>
-
-        <Reveal index={22}>
-          <MediaPlaceholder name="big-chest-image" />
-        </Reveal>
       </div>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={23}>
+        <Reveal index={21}>
           <TextSection heading="6-Week Plan">
             <p>
               Daily intentions helped with today, but people couldn’t see where it was all leading. The 6-Week Plan gave them a longer-term path. After we launched the plan in mid-August, day 30 retention rose from 8% to 12%. A lot was changing at once, so it’s hard to isolate the plan’s impact. We were also testing a new onboarding and higher prices, which may be why trial to
@@ -323,7 +313,7 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={24}>
+        <Reveal index={22}>
           <TippleDeviceVideo
             src={EXTENDED_CALENDAR_VIDEO}
             poster={EXTENDED_CALENDAR_POSTER}
@@ -331,7 +321,7 @@ export function TippleCaseStudy() {
           />
         </Reveal>
 
-        <Reveal index={25}>
+        <Reveal index={23}>
           <Prose>
             <p>
               With trial conversion and first month renewal as our priorities, we focused our efforts on the earlier stages of the experience. Designing for plan completion remains an opportunity for
@@ -341,7 +331,7 @@ export function TippleCaseStudy() {
         </Reveal>
       </div>
 
-      <Reveal index={26}>
+      <Reveal index={24}>
         <TextSection heading="Bringing it all together">
           <p>
             We shipped quickly, and the features overlapped with each other and with other tests, so I can’t credit the growth to any single one. But the direction is clear: with each stage, more
@@ -368,7 +358,7 @@ export function TippleCaseStudy() {
       </Reveal>
 
       <div className="flex flex-col gap-[32px]">
-        <Reveal index={27}>
+        <Reveal index={25}>
           <TextSection heading="Designing for an Underserved User Segment">
             <p>
               Four months after launch, we identified an opportunity to better serve users who wanted to take a break or stop drinking entirely. Together with our CPO, we found that 29% of their
@@ -391,11 +381,11 @@ export function TippleCaseStudy() {
           </TextSection>
         </Reveal>
 
-        <Reveal index={28}>
+        <Reveal index={26}>
           <MediaPlaceholder name="dry-day-streak-video" />
         </Reveal>
 
-        <Reveal index={29}>
+        <Reveal index={27}>
           <Prose>
             <p>
               Despite these changes, the conversion gap persisted. This led me to question whether the problem was more fundamental to the product experience. While tracking alcohol consumption makes
@@ -406,7 +396,7 @@ export function TippleCaseStudy() {
         </Reveal>
       </div>
 
-      <Reveal index={30}>
+      <Reveal index={28}>
         <TextSection heading="Takeaways">
           <h3 className="font-medium mt-1">Connecting virtual rewards with real world progress</h3>
           <p>
@@ -428,12 +418,12 @@ export function TippleCaseStudy() {
         </TextSection>
       </Reveal>
 
-      <Reveal index={31} className="max-w-[560px] mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
+      <Reveal index={29} className="max-w-[560px] mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
         <h2 className="font-medium">Acknowledgments</h2>
         <p className="font-normal leading-[1.4em]">The work shown here was made alongside two brilliant people: Will Wynne (CPO) and Hakan Özdemir (full stack engineer).</p>
       </Reveal>
 
-      <Reveal index={32} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
+      <Reveal index={30} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
         <div className="h-px bg-[var(--color-border)]" />
         <div className="h-[80px]" />
         <Link href="/case-studies/leti" className="group block">
