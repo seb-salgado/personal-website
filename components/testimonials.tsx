@@ -146,12 +146,12 @@ export function Testimonials() {
       <div ref={measureRef} aria-hidden className="invisible absolute w-full pointer-events-none h-0 overflow-hidden">
         {testimonials.map((t, i) => (
           <div key={i} className="flex flex-col items-center text-center">
-            <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty" }}>
+            <p className="text-lg" style={{ lineHeight: 1.45, textWrap: "pretty" }}>
               <em>{t.quote}</em>
             </p>
             <div className="h-[0.75em]" />
-            <p className="text-sm font-medium" style={{ lineHeight: 1.5 }}>{t.name}</p>
-            <p className="text-sm" style={{ lineHeight: 1.5 }}>{t.role} {t.company}</p>
+            <p className="text-base font-medium" style={{ lineHeight: 1.45 }}>{t.name}</p>
+            <p className="text-base" style={{ lineHeight: 1.45 }}>{t.role} {t.company}</p>
           </div>
         ))}
       </div>
@@ -179,19 +179,19 @@ export function Testimonials() {
           onPointerCancel={() => resetDrag(true)}
         >
           <p
-            className="text-base"
-            style={{ lineHeight: 1.5, color: "var(--color-fg-muted)", textWrap: "pretty" }}
+            className="text-lg"
+            style={{ lineHeight: 1.45, color: "var(--color-fg-muted)", textWrap: "pretty" }}
           >
             <em>{t.quote}</em>
           </p>
           <div className="h-[0.75em]" />
           <p
-            className="text-sm font-medium"
-            style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
+            className="text-base font-medium"
+            style={{ lineHeight: 1.45, color: "var(--color-fg)" }}
           >
             {t.name}
           </p>
-          <p className="text-sm" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
+          <p className="text-base" style={{ lineHeight: 1.45, color: "var(--color-fg-muted)" }}>
             {t.role} {t.company}
           </p>
         </motion.div>
