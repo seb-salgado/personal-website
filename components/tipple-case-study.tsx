@@ -7,6 +7,7 @@ import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import { Reveal, TextSection, ImageBlock, MetadataRow } from "@/components/case-study-primitives"
 import { PTable1 } from "@/components/ui/p-table-1"
 import { EngagementLoopsAnimatedA14 } from "@/components/tipple-engagement-loops/animated-a14"
+import { TippleWeeklyRecapVideo } from "@/components/tipple-weekly-recap-video"
 
 const socials = [
   { label: "X/Twitter", href: "https://x.com/sebsalgado2" },
@@ -270,7 +271,7 @@ export function TippleCaseStudy() {
         </Reveal>
 
         <Reveal index={20}>
-          <MediaPlaceholder name="weekly-recap-image" />
+          <TippleWeeklyRecapVideo />
         </Reveal>
 
         <Reveal index={21}>
