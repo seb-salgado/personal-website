@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react"
 
 const SCREEN_MASK = "url('/assets/tipple/screen-mask-v2.png')"
 
-export function TippleWeeklyRecapVideo() {
+// A phone-screen recording playing beneath the transparent bezel. `src` is the
+// 386×836 screen only: the mask rounds its corners and the bezel sits on top.
+export function TippleDeviceVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -38,8 +40,8 @@ export function TippleWeeklyRecapVideo() {
           loop
           playsInline
           preload="auto"
-          poster="/assets/tipple/weekly-recap-screen-poster-v2.png"
-          aria-label="Tipple weekly recap walkthrough"
+          poster={poster}
+          aria-label={label}
           className="absolute block"
           style={{
             left: "5.1402%",
@@ -52,7 +54,7 @@ export function TippleWeeklyRecapVideo() {
             WebkitMaskSize: "100% 100%",
           }}
         >
-          <source src="/assets/tipple/weekly-recap-screen-v2.mp4" type="video/mp4" />
+          <source src={src} type="video/mp4" />
         </video>
         <img
           src="/assets/tipple/bezel.png"

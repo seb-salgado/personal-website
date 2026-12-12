@@ -7,7 +7,7 @@ import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import { Reveal, TextSection, ImageBlock, MetadataRow } from "@/components/case-study-primitives"
 import { PTable1 } from "@/components/ui/p-table-1"
 import { EngagementLoopsAnimatedA14 } from "@/components/tipple-engagement-loops/animated-a14"
-import { TippleWeeklyRecapVideo } from "@/components/tipple-weekly-recap-video"
+import { TippleDeviceVideo } from "@/components/tipple-device-video"
 
 const socials = [
   { label: "X/Twitter", href: "https://x.com/sebsalgado2" },
@@ -16,7 +16,14 @@ const socials = [
   { label: "Email", href: "mailto:hi@sebsalgado.com" },
 ]
 
-const LETI_COVER_POSTER = "https://res.cloudinary.com/dcewfztrv/image/upload/so_0,q_auto:best,w_1120,c_limit,f_jpg/v1784398182/voiced-voice-mode-chat_upbhjc.jpg"
+const LETI_COVER_POSTER = "https://res.cloudinary.com/dcewfztrv/video/upload/so_0,q_auto:best,w_1120,c_limit,f_jpg/v1784398182/voiced-voice-mode-chat_upbhjc.jpg"
+
+// The upload is a transparent WebM with the bezel baked in, which Safari can't show.
+// Cropping to the phone screen gives the same 386×836 MP4 the weekly recap uses.
+const EXTENDED_CALENDAR_ID = "v1797113686/extended-calendar-transparent_wbsmmw"
+const SCREEN_CROP = "c_crop,g_north_west,x_438,y_54,w_386,h_836"
+const EXTENDED_CALENDAR_VIDEO = `https://res.cloudinary.com/dcewfztrv/video/upload/${SCREEN_CROP}/q_90,f_mp4/${EXTENDED_CALENDAR_ID}.mp4`
+const EXTENDED_CALENDAR_POSTER = `https://res.cloudinary.com/dcewfztrv/video/upload/so_0,${SCREEN_CROP}/q_auto:best,f_jpg/${EXTENDED_CALENDAR_ID}.jpg`
 
 // Gray stand-in for an image or video that hasn't been made yet. `name` is the
 // draft's reference (e.g. "report-image"), kept so each one can be found and swapped.
@@ -271,7 +278,11 @@ export function TippleCaseStudy() {
         </Reveal>
 
         <Reveal index={20}>
-          <TippleWeeklyRecapVideo />
+          <TippleDeviceVideo
+            src="/assets/tipple/weekly-recap-screen-v2.mp4"
+            poster="/assets/tipple/weekly-recap-screen-poster-v2.png"
+            label="Tipple weekly recap walkthrough"
+          />
         </Reveal>
 
         <Reveal index={21}>
@@ -313,7 +324,11 @@ export function TippleCaseStudy() {
         </Reveal>
 
         <Reveal index={24}>
-          <MediaPlaceholder name="extended-calendar-image" />
+          <TippleDeviceVideo
+            src={EXTENDED_CALENDAR_VIDEO}
+            poster={EXTENDED_CALENDAR_POSTER}
+            label="Opening the Tipple calendar to see the 6-Week Plan’s weekly progress"
+          />
         </Reveal>
 
         <Reveal index={25}>
