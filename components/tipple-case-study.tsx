@@ -86,7 +86,8 @@ export function TippleCaseStudy() {
           <TextSection heading="My Role">
             <p>
               As Tipple’s founding and sole product designer, I was responsible for shaping the product from initial discovery through launch and ongoing iteration. Working closely with the CPO and
-              engineering, I led user research, designed the core product experience and established its visual identity, including character illustration and motion design.
+              engineering, I led user research, designed the core product experience and established its visual identity, from the original mascot to motion design. Later, our lead tech
+              artist improved the art style, and the screens here show that version.
             </p>
             <p>
               My role also extended into growth and product management, designing monetization and engagement experiences, owning features from definition and scoping through delivery, and
@@ -415,12 +416,16 @@ export function TippleCaseStudy() {
             to paid conversion, renewal and growth optimization. Rather than trying to perfect the entire experience at once, we focused our efforts on the most consequential bottlenecks at each
             stage.
           </p>
+          <p>
+            The art followed the same logic. I generated the first mascot and scenes with AI, because we didn’t want to invest heavily before the app had proved its potential. Once it had, a lead tech
+            artist joined and improved the art style.
+          </p>
         </TextSection>
       </Reveal>
 
       <Reveal index={29} className="max-w-[560px] mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
         <h2 className="font-medium">Acknowledgments</h2>
-        <p className="font-normal leading-[1.4em]">The work shown here was made alongside two brilliant people: Will Wynne (CPO) and Hakan Özdemir (full stack engineer).</p>
+        <p className="font-normal leading-[1.4em]">The work shown here was made alongside three brilliant people: Will Wynne (CPO), Hakan Özdemir (full stack engineer) and Uģis Bērziņš (lead tech artist).</p>
       </Reveal>
 
       <Reveal index={30} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
