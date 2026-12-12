@@ -1,11 +1,12 @@
 "use client"
 
-import Link from "next/link"
 import type { ReactNode } from "react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { CaseStudyBreadcrumb } from "@/components/case-study-breadcrumb"
+import { CaseStudyCardList } from "@/components/case-study-card"
 import { DirectionalUnderline } from "@/components/ui/directional-underline"
+import type { CaseStudyCardData } from "@/lib/case-study-cards"
 
 const EASE = [0.23, 1, 0.32, 1] as const
 const DURATION = 0.3
@@ -16,15 +17,6 @@ const socials = [
   { label: "GitHub", href: "https://github.com/seb-salgado" },
   { label: "Email", href: "mailto:hi@sebsalgado.com" },
 ]
-
-type CaseStudyIndexItem = {
-  slug: string
-  title: string
-  description: string
-  coverImage?: string
-  coverVideo?: string
-  available: boolean
-}
 
 function RevealItem({
   children,
@@ -51,84 +43,10 @@ function RevealItem({
   )
 }
 
-function CaseStudyCard({ study }: { study: CaseStudyIndexItem }) {
-  const card = (
-    <article
-      className={`group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] transition-[background-color,border-color,transform] duration-150 ${
-        study.available
-          ? "cursor-pointer hover:bg-[var(--color-surface)] active:scale-[0.99]"
-          : "cursor-default opacity-55"
-      }`}
-    >
-      <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--color-surface)]">
-        {study.coverVideo ? (
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            poster={study.coverVideo
-              .replace("/upload/", "/upload/so_0,q_auto:best,w_1120,c_limit,f_jpg/")
-              .replace(/\.mp4$/, ".jpg")}
-            className="h-full w-full object-cover"
-          >
-            <source
-              src={study.coverVideo.replace("/upload/", "/upload/q_auto:best,w_1120,c_limit,f_webm/").replace(/\.mp4$/, ".webm")}
-              type="video/webm"
-            />
-            <source
-              src={study.coverVideo.replace("/upload/", "/upload/q_auto:best,w_1120,c_limit,f_mp4/")}
-              type="video/mp4"
-            />
-          </video>
-        ) : study.coverImage ? (
-          <img
-            src={study.coverImage}
-            alt=""
-            className={`h-full w-full object-cover ${
-              study.available
-                ? "transition-transform duration-200 ease-out group-hover:scale-[1.015]"
-                : ""
-            }`}
-          />
-        ) : (
-          <div
-            className="h-full w-full opacity-[0.09]"
-            style={{
-              backgroundImage:
-                "linear-gradient(var(--color-fg) 1px, transparent 1px), linear-gradient(90deg, var(--color-fg) 1px, transparent 1px)",
-              backgroundSize: "18px 18px",
-            }}
-          />
-        )}
-      </div>
-      <div className="flex flex-col gap-1 p-4">
-        <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">
-          {study.title}
-        </h2>
-        <p className="text-sm leading-[1.45] text-[var(--color-fg-muted)]">
-          {study.description}
-        </p>
-      </div>
-    </article>
-  )
-
-  if (!study.available) {
-    return card
-  }
-
-  return (
-    <Link href={`/case-studies/${study.slug}`} aria-label={study.title}>
-      {card}
-    </Link>
-  )
-}
-
 export function CaseStudiesIndexContent({
   studies,
 }: {
-  studies: CaseStudyIndexItem[]
+  studies: CaseStudyCardData[]
 }) {
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-8">
@@ -148,15 +66,11 @@ export function CaseStudiesIndexContent({
         </RevealItem>
       </div>
 
-      <div className="flex flex-col gap-4">
-        {studies.map((study, index) => (
-          <RevealItem key={study.slug} delay={0.16 + index * 0.05}>
-            <CaseStudyCard study={study} />
-          </RevealItem>
-        ))}
-      </div>
+      <RevealItem delay={0.16}>
+        <CaseStudyCardList studies={studies} />
+      </RevealItem>
 
-      <RevealItem delay={0.16 + studies.length * 0.05}>
+      <RevealItem delay={0.24}>
         <div className="flex justify-between gap-6 mt-[48px]">
           {socials.map((s) => (
             <DirectionalUnderline

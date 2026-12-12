@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence, useMotionValue, animate, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Tilt } from "@/components/motion-primitives/tilt";
 import { AnimatedBackground } from "@/components/motion-primitives/animated-background";
@@ -12,8 +12,12 @@ import { VideoPlayer } from "@/components/ui/video-player";
 import SurfDevice, { SurfDeviceHandle } from "@/components/surf-device";
 import { Testimonials } from "@/components/testimonials";
 import { JobExperienceModal, type ExperienceItem, type OriginRects } from "@/components/job-experience-modal";
-import { SelectedWorkSection } from "@/components/selected-work-section";
+import { SelectedWorkCards, SelectedWorkVideo, type PasswordModalState } from "@/components/selected-work-section";
+import { ScreensCarousel } from "@/components/screens-carousel";
+import { HomeNav } from "@/components/home-nav";
+import { HomeVersionSwitcher, useHomeVersion } from "@/components/home-version-switcher";
 import { block } from "@/lib/reveal";
+import { cn } from "@/lib/utils";
 
 const experience: ExperienceItem[] = [
   {
@@ -70,7 +74,52 @@ const socials = [
   { label: "Email", href: "mailto:hi@sebsalgado.com" },
 ];
 
+// `hug` keeps the names on one line at their own width, so phones have room for the dates
+// next to version 3's larger text.
+function ExperienceRowContent({ exp, hug }: { exp: ExperienceItem; hug?: boolean }) {
+  return (
+    <>
+      <div className={cn("flex items-center gap-3", hug && "shrink-0")}>
+        <div
+          data-morph="logo"
+          className="shrink-0 overflow-hidden flex items-center justify-center"
+          style={{ width: 38, height: 38, borderRadius: 10.36, backgroundColor: "var(--color-surface)" }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={exp.logo}
+            alt={exp.company}
+            width={38}
+            height={38}
+            className="w-full h-full object-contain"
+          />
+        </div>
+        <div className={cn("flex flex-col gap-0.5", !hug && "w-[184px]")}>
+          <span data-morph="role" className="font-medium text-base" style={{ lineHeight: 1.3, color: "var(--color-fg)" }}>
+            {exp.role}
+          </span>
+          <span data-morph="company" className="text-sm" style={{ lineHeight: 1.3, color: "var(--color-fg)", opacity: 0.7 }}>
+            {exp.company}
+          </span>
+        </div>
+      </div>
+      <span
+        data-morph="period"
+        className="text-sm text-right"
+        style={{ lineHeight: 1.643, fontVariantNumeric: "tabular-nums", color: "var(--color-fg)" }}
+      >
+        {exp.period}
+      </span>
+    </>
+  );
+}
+
 export default function Home() {
+  const [version, setVersion] = useHomeVersion();
+  // Version 3 sits on a 12 column, 1200px grid with 24px gutters. Text takes the middle
+  // 6 columns (588px).
+  const onGrid = version === 3;
+  const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
   const [surfOpen, setSurfOpen] = useState(false);
   const [surfPeeking, setSurfPeeking] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -89,6 +138,7 @@ export default function Home() {
   const [cardSnappedHidden, setCardSnappedHidden] = useState(false);
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null);
   const [modalClosing, setModalClosing] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const originRectsRef = useRef<OriginRects | null>(null);
   const cardX = useMotionValue(0);
   const cardY = useMotionValue(0);
@@ -151,6 +201,11 @@ export default function Home() {
     setVideoModal(null);
   };
 
+  const handlePasswordModalState = useCallback((state: PasswordModalState) => {
+    setPasswordModalOpen(state !== "closed");
+    setModalClosing(state === "closing");
+  }, []);
+
   const closeSurf = () => {
     setSurfOpen(false);
   };
@@ -174,15 +229,15 @@ export default function Home() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (videoModal) closeModal();
-        else if (surfOpen) closeSurf();
+        else if (surfOpen && !passwordModalOpen) closeSurf();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [surfOpen, videoModal]);
+  }, [surfOpen, videoModal, passwordModalOpen]);
 
   useEffect(() => {
-    const modalOpen = !!(videoModal || selectedExperience);
+    const modalOpen = !!(videoModal || selectedExperience || passwordModalOpen);
     if (modalOpen) {
       if (surfHandleRef.current?.isPlaying()) {
         surfHandleRef.current.pause();
@@ -194,7 +249,7 @@ export default function Home() {
         surfPausedByModal.current = false;
       }
     }
-  }, [videoModal, selectedExperience]);
+  }, [videoModal, selectedExperience, passwordModalOpen]);
 
   useEffect(() => {
     const handlePageShow = (e: PageTransitionEvent) => {
@@ -221,19 +276,38 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="min-h-screen flex items-start justify-center px-6 pt-10 md:pt-[60px] lg:pt-[80px] pb-10 md:pb-[60px] lg:pb-[80px] relative overflow-visible" style={{ backgroundColor: "var(--color-bg)" }}>
-      <div className="relative w-full max-w-[560px] flex flex-col gap-4">
+    <main
+      data-type-scale={onGrid ? "large" : undefined}
+      className={cn(
+        "min-h-screen pb-10 md:pb-[60px] lg:pb-[80px] relative overflow-visible",
+        !onGrid && "pt-10 md:pt-[60px] lg:pt-[80px]"
+      )}
+      style={{ backgroundColor: "var(--color-bg)" }}
+    >
+      {onGrid && <HomeNav />}
+
+      {/* 608 = the 560px text column plus its 24px gutters; 636 = 6 columns plus the same.
+          On the grid it fills 90% of the viewport, menu included, and the carousel starts right
+          below. 132 = the 52px menu plus the 80px section gap, so the text centers between the two. */}
+      <div
+        className={cn(
+          "relative mx-auto w-full px-6 flex flex-col gap-4",
+          onGrid ? "min-h-[90svh] max-w-[636px] items-center justify-center pb-20 pt-[132px] text-center" : "max-w-[608px]"
+        )}
+      >
 
         {/* Name + Title */}
-        <div className="flex flex-col gap-0.5 w-[210px]">
+        <div className={cn("flex", onGrid ? "items-center" : "w-[210px] flex-col gap-0.5")}>
           <motion.h1
             {...block(0, prefersReducedMotion)}
-            className="font-medium text-base"
+            className={cn("font-medium text-base", onGrid && "flex items-center gap-2.5")}
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
+            {/* Placeholder photo */}
+            {onGrid && <span aria-hidden="true" className="size-8 shrink-0 rounded-full bg-[var(--color-border)]" />}
             Sebastião Salgado
           </motion.h1>
-          <motion.p
+          {!onGrid && <motion.p
             initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
             animate={{ opacity: 0.54, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
             transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.08 }}
@@ -241,53 +315,88 @@ export default function Home() {
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
             Founding Product Designer
-          </motion.p>
+          </motion.p>}
         </div>
 
-        <div className="flex flex-col gap-6">
+        {/* Bio */}
+        <motion.div
+          initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
+          animate={{ opacity: 1, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
+          transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
+        >
+          <p className="text-base" style={{ lineHeight: 1.5, textWrap: onGrid ? "wrap" : "pretty", color: "var(--color-fg-muted)" } as React.CSSProperties}>
+            {onGrid
+              ? "Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes."
+              : "Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes."}
+          </p>
+          <div className="h-[0.75em]" />
+          <div className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
+            In my free time, I build{" "}
+            <DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
+            <DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}<span className="whitespace-nowrap">and{" "}
+            <Toggle
+              data-surf-toggle
+              pressed={surfOpen}
+              onPressedChange={(open) => (open ? setSurfOpen(true) : closeSurf())}
+              variant="outline"
+              className="rounded-[8px] h-auto min-w-0 py-0.5 px-1.5 mr-0.5 gap-1 font-medium whitespace-nowrap
+                         border-[var(--color-border)]
+                         hover:bg-[var(--color-surface)] hover:text-[var(--color-fg)]
+                         data-[state=on]:bg-[var(--color-surface)] data-[state=on]:text-[var(--color-fg)] data-[state=on]:border-[var(--color-border)]
+                         data-[state=on]:hover:bg-transparent
+                         active:scale-[0.97]
+                         transition-[transform,border-color,background-color] duration-150 cursor-pointer"
+              style={{ color: 'var(--color-fg)', verticalAlign: 'middle', fontSize: 'inherit', lineHeight: 1.2, marginBottom: '2px' }}
+              onMouseEnter={() => { if (!isTouch) setSurfPeeking(true); }}
+              onMouseLeave={() => { if (!isTouch) setSurfPeeking(false); }}
+            >
+              surf
+            </Toggle>.</span>
+          </div>
+        </motion.div>
+      </div>
 
-          {/* Bio */}
+      {/* Selected Work: breaks out of the text column */}
+      <motion.div {...block(0.32, prefersReducedMotion)} className={cn(version === 1 && "mt-6 md:mt-10", version === 2 && "mt-20")}>
+        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={version} scale={onGrid ? 0.9 : 0.6} />}
+      </motion.div>
+
+      <div
+        className={cn(
+          "relative mx-auto w-full px-6",
+          onGrid ? "max-w-[1248px]" : "max-w-[608px]",
+          version === 1 ? "mt-6 md:mt-10" : "mt-20",
+          onGrid && "md:mt-32"
+        )}
+      >
+        <div className={cn("flex flex-col", version === 1 ? "gap-6" : "gap-20", onGrid && "md:gap-32")}>
+
+          <section id="work" tabIndex={-1} aria-label="Work" className="scroll-mt-20 outline-none!">
+            <SelectedWorkCards
+              layout={onGrid ? "horizontal" : "stacked"}
+              onModalStateChange={handlePasswordModalState}
+            />
+          </section>
+
+          {/* Experience. Version 3 is a plain list; before that the rows highlight and open a modal, and in
+              version 2 their own 12px padding doesn't count towards the section gap. */}
+          <section id="experience" tabIndex={-1} aria-label="Experience" className={cn("scroll-mt-20 outline-none!", textColumn)}>
           <motion.div
-            initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
-            animate={{ opacity: 1, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
-            transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
+            {...block(0.44, prefersReducedMotion)}
+            className={cn("flex flex-col", !onGrid && "-mx-2 sm:-mx-3", version === 2 && "-my-3")}
           >
-            <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty", color: "var(--color-fg-muted)" } as React.CSSProperties}>
-              Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.
-            </p>
-            <div className="h-[0.75em]" />
-            <div className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
-              In my free time, I build{" "}
-              <DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
-              <DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}<span className="whitespace-nowrap">and{" "}
-              <Toggle
-                data-surf-toggle
-                pressed={surfOpen}
-                onPressedChange={(open) => (open ? setSurfOpen(true) : closeSurf())}
-                variant="outline"
-                className="rounded-[8px] h-auto min-w-0 py-0.5 px-1.5 mr-0.5 gap-1 font-medium whitespace-nowrap
-                           border-[var(--color-border)]
-                           hover:bg-[var(--color-surface)] hover:text-[var(--color-fg)]
-                           data-[state=on]:bg-[var(--color-surface)] data-[state=on]:text-[var(--color-fg)] data-[state=on]:border-[var(--color-border)]
-                           data-[state=on]:hover:bg-transparent
-                           active:scale-[0.97]
-                           transition-[transform,border-color,background-color] duration-150 cursor-pointer"
-                style={{ color: 'var(--color-fg)', verticalAlign: 'middle', fontSize: 'inherit', lineHeight: 1.2, marginBottom: '2px' }}
-                onMouseEnter={() => { if (!isTouch) setSurfPeeking(true); }}
-                onMouseLeave={() => { if (!isTouch) setSurfPeeking(false); }}
-              >
-                surf
-              </Toggle>.</span>
-            </div>
-          </motion.div>
-
-          {/* Selected Work */}
-          <motion.div {...block(0.32, prefersReducedMotion)}>
-            <SelectedWorkSection />
-          </motion.div>
-
-          {/* Experience */}
-          <motion.div {...block(0.44, prefersReducedMotion)} className="flex flex-col -mx-2 sm:-mx-3">
+            {onGrid ? (
+              <>
+                <h2 className="pb-8 text-base font-medium leading-[1.3] text-[var(--color-fg)]">Experience</h2>
+                <ul className="flex flex-col gap-6">
+                  {experience.map((exp) => (
+                    <li key={exp.company} className="flex items-center justify-between gap-1">
+                      <ExperienceRowContent exp={exp} hug />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
             <AnimatedBackground
               enableHover={!isTouch}
               className="rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
@@ -316,57 +425,33 @@ export default function Home() {
                   }}
                 >
                   <motion.div whileTap={{ scale: 0.98 }} transition={{ duration: 0.1, ease: [0.23, 1, 0.32, 1] }} className="flex w-full items-center justify-between px-3 py-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        data-morph="logo"
-                        className="shrink-0 overflow-hidden flex items-center justify-center"
-                        style={{ width: 38, height: 38, borderRadius: 10.36, backgroundColor: "var(--color-surface)" }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={exp.logo}
-                          alt={exp.company}
-                          width={38}
-                          height={38}
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-0.5" style={{ width: 184 }}>
-                        <span data-morph="role" className="font-medium text-base" style={{ lineHeight: 1.3, color: "var(--color-fg)" }}>
-                          {exp.role}
-                        </span>
-                        <span data-morph="company" className="text-sm" style={{ lineHeight: 1.3, color: "var(--color-fg)", opacity: 0.7 }}>
-                          {exp.company}
-                        </span>
-                      </div>
-                    </div>
-                    <span
-                      data-morph="period"
-                      className="text-sm text-right"
-                      style={{ lineHeight: 1.643, fontVariantNumeric: "tabular-nums", color: "var(--color-fg)" }}
-                    >
-                      {exp.period}
-                    </span>
+                    <ExperienceRowContent exp={exp} />
                   </motion.div>
                 </div>
               ))}
             </AnimatedBackground>
+            )}
           </motion.div>
+          </section>
 
           {/* Testimonials */}
-          <motion.div {...block(0.52, prefersReducedMotion)}>
-            <Testimonials />
-          </motion.div>
+          <section id="testimonials" tabIndex={-1} aria-label="Testimonials" className={cn("scroll-mt-20 outline-none!", textColumn)}>
+            <motion.div {...block(0.52, prefersReducedMotion)}>
+              {/* Remounts because it measures its height for the column it's in */}
+              <Testimonials key={onGrid ? "grid" : "column"} />
+            </motion.div>
+          </section>
 
           {/* Social links */}
-          <motion.div {...block(0.56, prefersReducedMotion)} className="flex justify-between gap-6 mt-2">
+          <motion.div {...block(0.56, prefersReducedMotion)} className={cn("flex flex-wrap justify-between gap-2 sm:gap-x-6", version === 1 && "mt-2", textColumn)}>
             {socials.map((s) => (
               <DirectionalUnderline
                 as="a"
                 key={s.label}
                 href={s.href}
                 target={s.href.startsWith("mailto:") ? undefined : "_blank"}
-                className="group flex items-center text-base font-medium"
+                // Stays at 16px on phones: at 18px the four links no longer fit on one line
+                className="group flex items-center text-base font-medium in-data-[type-scale=large]:max-sm:text-[1rem]"
                 style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
               >
                 {s.label}
@@ -580,6 +665,7 @@ export default function Home() {
         onClose={() => { setSelectedExperience(null); originRectsRef.current = null; }}
         onExitComplete={() => setModalClosing(false)}
       />
+      <HomeVersionSwitcher version={version} onChange={setVersion} />
     </main>
   );
 }

@@ -31,7 +31,9 @@
   user-select: none;
 }
 
-:focus-visible {
+/* coss ui fields and buttons draw their own focus ring. :where keeps the specificity
+   of a bare :focus-visible. */
+:focus-visible:where(:not([data-slot="input"], [data-slot="button"])) {
   outline: 1.5px solid var(--color-fg);
   outline-offset: 3px;
   border-radius: 3px;
@@ -45,6 +47,8 @@
   --color-surface: #F2F3F7;
   --color-border: #DCDEE1;
   --color-ring: rgba(24, 25, 28, 0.12);
+  --color-destructive-foreground: #b91c1c;
+  --color-focus-ring: #a1a1a1;
   --surface-1: #FAFAFA;
   --surface-2: #FCFCFC;
   --surface-3: #FFFFFF;
@@ -64,6 +68,13 @@
   --shadow-8: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color), 0 96px 96px -48px var(--shadow-color);
 }
 
+/* Home version 3. One step up for text-base and text-sm: 16 becomes 18, 14 becomes 16.
+   Line heights are ratios, so they grow along. */
+[data-type-scale="large"] {
+  --text-base: 1.125rem;
+  --text-sm: 1rem;
+}
+
 .dark {
   --color-bg: #111213;
   --color-fg: #E8E9EB;
@@ -71,6 +82,8 @@
   --color-surface: #242528;
   --color-border: #454749;
   --color-ring: rgba(232, 233, 235, 0.12);
+  --color-destructive-foreground: #f87171;
+  --color-focus-ring: #737373;
   --surface-1: #171717;
   --surface-2: #1E1E1E;
   --surface-3: #252525;
@@ -180,6 +193,13 @@ html {
   --color-accent: var(--color-surface);
   --color-border: var(--color-border);
   --color-hover: var(--color-ring);
+  /* Tokens expected by the coss ui components: button, input, field */
+  --color-primary: var(--color-fg);
+  --color-primary-foreground: var(--color-bg);
+  --color-input: var(--color-border);
+  --color-ring: var(--color-focus-ring);
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: var(--color-destructive-foreground);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);

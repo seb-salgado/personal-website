@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { ThemeControl } from "@/components/theme-control";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -40,9 +40,7 @@ export default function RootLayout({
       >
         <ThemeProvider>
           {children}
-          <div className="fixed top-4 right-[calc(1rem+var(--scrollbar-gap,0px))] z-50" data-surf-ignore>
-            <AnimatedThemeToggler className="text-[var(--color-fg)]" />
-          </div>
+          <ThemeControl />
         </ThemeProvider>
       </body>
     </html>
