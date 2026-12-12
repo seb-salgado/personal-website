@@ -77,13 +77,13 @@ export const SelectedWorkSection = memo(function SelectedWorkSection() {
         {/* Left: title + description */}
         <div className="flex flex-col gap-0.5">
           <span
-            className="font-medium text-lg"
-            style={{ lineHeight: 1.25, color: "var(--color-fg)" }}
+            className="font-medium text-base"
+            style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
             Selected Work
           </span>
           <span
-            className="text-base"
+            className="text-sm"
             style={{ lineHeight: 1.4, color: "var(--color-fg-muted)" }}
           >
             To protect confidential work, a password is needed.
@@ -132,7 +132,7 @@ export const SelectedWorkSection = memo(function SelectedWorkSection() {
                       : { opacity: 0, filter: "blur(3px)" }
                   }
                   transition={{ duration: 0.12, ease: EASE }}
-                  className="h-full px-2 text-base font-medium whitespace-nowrap cursor-pointer rounded-[7px] hover:bg-[var(--color-surface)] transition-colors duration-150"
+                  className="h-full px-2 text-sm font-medium whitespace-nowrap cursor-pointer rounded-[7px] hover:bg-[var(--color-surface)] transition-colors duration-150"
                   style={{ color: "var(--color-fg)" }}
 
                 >
@@ -163,7 +163,7 @@ export const SelectedWorkSection = memo(function SelectedWorkSection() {
                       : { opacity: 0, filter: "blur(3px)" }
                   }
                   transition={{ duration: 0.12, delay: 0.08, ease: EASE }}
-                  className="text-base outline-none"
+                  className="text-sm outline-none"
                   style={{
                     width: 140,
                     height: 38,

@@ -222,14 +222,14 @@ export default function Home() {
 
   return (
     <main className="min-h-screen flex items-start justify-center px-6 pt-10 md:pt-[60px] lg:pt-[80px] pb-10 md:pb-[60px] lg:pb-[80px] relative overflow-visible" style={{ backgroundColor: "var(--color-bg)" }}>
-      <div className="relative w-full max-w-[640px] flex flex-col gap-4">
+      <div className="relative w-full max-w-[560px] flex flex-col gap-4">
 
         {/* Name + Title */}
         <div className="flex flex-col gap-0.5 w-[210px]">
           <motion.h1
             {...block(0, prefersReducedMotion)}
-            className="font-medium text-lg"
-            style={{ lineHeight: 1.25, color: "var(--color-fg)" }}
+            className="font-medium text-base"
+            style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
             Sebastião Salgado
           </motion.h1>
@@ -237,7 +237,7 @@ export default function Home() {
             initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
             animate={{ opacity: 0.54, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
             transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.08 }}
-            className="text-base"
+            className="text-sm"
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
             Founding Product Designer
@@ -252,14 +252,14 @@ export default function Home() {
             animate={{ opacity: 1, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
             transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
           >
-            <p className="text-lg" style={{ lineHeight: 1.45, textWrap: "pretty", color: "var(--color-fg-muted)" } as React.CSSProperties}>
+            <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty", color: "var(--color-fg-muted)" } as React.CSSProperties}>
               Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.
             </p>
             <div className="h-[0.75em]" />
-            <div className="text-lg" style={{ lineHeight: 1.45, color: "var(--color-fg-muted)" }}>
+            <div className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
               In my free time, I build{" "}
-              <DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-lg" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
-              <DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-lg" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}<span className="whitespace-nowrap">and{" "}
+              <DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
+              <DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}<span className="whitespace-nowrap">and{" "}
               <Toggle
                 data-surf-toggle
                 pressed={surfOpen}
@@ -332,18 +332,18 @@ export default function Home() {
                         />
                       </div>
                       <div className="flex flex-col gap-0.5" style={{ width: 184 }}>
-                        <span data-morph="role" className="font-medium text-lg" style={{ lineHeight: 1.25, color: "var(--color-fg)" }}>
+                        <span data-morph="role" className="font-medium text-base" style={{ lineHeight: 1.3, color: "var(--color-fg)" }}>
                           {exp.role}
                         </span>
-                        <span data-morph="company" className="text-base" style={{ lineHeight: 1.3, color: "var(--color-fg)", opacity: 0.7 }}>
+                        <span data-morph="company" className="text-sm" style={{ lineHeight: 1.3, color: "var(--color-fg)", opacity: 0.7 }}>
                           {exp.company}
                         </span>
                       </div>
                     </div>
                     <span
                       data-morph="period"
-                      className="text-base text-right"
-                      style={{ lineHeight: 1.4375, fontVariantNumeric: "tabular-nums", color: "var(--color-fg)" }}
+                      className="text-sm text-right"
+                      style={{ lineHeight: 1.643, fontVariantNumeric: "tabular-nums", color: "var(--color-fg)" }}
                     >
                       {exp.period}
                     </span>
@@ -366,8 +366,8 @@ export default function Home() {
                 key={s.label}
                 href={s.href}
                 target={s.href.startsWith("mailto:") ? undefined : "_blank"}
-                className="group flex items-center text-lg font-medium"
-                style={{ lineHeight: 1.45, color: "var(--color-fg)" }}
+                className="group flex items-center text-base font-medium"
+                style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
               >
                 {s.label}
                 <svg
@@ -522,7 +522,7 @@ export default function Home() {
             <div className="absolute inset-0 bg-black/30 flex items-center justify-center pointer-events-none">
               <div className="flex items-center gap-1 bg-black/40 group-hover:bg-black/60 backdrop-blur-md rounded-[8px] pl-1.5 pr-2 py-1.5 transition-colors duration-150 overflow-hidden">
                 <Play className="w-3.5 h-3.5 text-white" />
-                <span className="text-white text-base font-medium leading-none">Play</span>
+                <span className="text-white text-sm font-medium leading-none">Play</span>
               </div>
             </div>
           </div>

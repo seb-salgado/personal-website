@@ -304,7 +304,7 @@ function ModalContent({ experience, originRects, onClose, onCloseStart }: ModalC
                     opacity: 0.15,
                   }}
                 />
-                <TextShimmer duration={2} className="text-lg relative z-10">
+                <TextShimmer duration={2} className="text-base relative z-10">
                   Details coming soon
                 </TextShimmer>
               </div>
@@ -341,14 +341,14 @@ function ModalContent({ experience, originRects, onClose, onCloseStart }: ModalC
               <div className="flex flex-col gap-0.5" style={{ width: 184 }}>
                 <span
                   data-morph="role"
-                  className="font-medium text-lg"
-                  style={{ lineHeight: 1.25, color: "var(--color-fg)" }}
+                  className="font-medium text-base"
+                  style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
                 >
                   {experience.role}
                 </span>
                 <span
                   data-morph="company"
-                  className="text-base"
+                  className="text-sm"
                   style={{ lineHeight: 1.3, color: "var(--color-fg)", opacity: 0.7 }}
                 >
                   {experience.company}
@@ -357,9 +357,9 @@ function ModalContent({ experience, originRects, onClose, onCloseStart }: ModalC
             </div>
             <span
               data-morph="period"
-              className="text-base text-right"
+              className="text-sm text-right"
               style={{
-                lineHeight: 1.4375,
+                lineHeight: 1.643,
                 fontVariantNumeric: "tabular-nums",
                 color: "var(--color-fg)",
               }}
@@ -371,7 +371,7 @@ function ModalContent({ experience, originRects, onClose, onCloseStart }: ModalC
           {/* Body content — fades in after clip expansion completes */}
           <motion.div animate={bodyControls}>
             {experience.description && <p
-              className="px-4 pt-2 text-lg sm:text-pretty"
+              className="px-4 pt-2 text-base sm:text-pretty"
               style={{ lineHeight: 1.4, color: "var(--color-fg-muted)" }}
             >
               {experience.description}
@@ -380,7 +380,7 @@ function ModalContent({ experience, originRects, onClose, onCloseStart }: ModalC
             <motion.div animate={highlightsControls}>
               {experience.highlights.length > 0 && <div className="px-3 sm:px-4 pt-4">
                 <span
-                  className="font-medium text-lg sm:text-balance"
+                  className="font-medium text-base sm:text-balance"
                   style={{ color: "var(--color-fg)" }}
                 >
                   Highlights
@@ -389,7 +389,7 @@ function ModalContent({ experience, originRects, onClose, onCloseStart }: ModalC
                   {experience.highlights.map((h, i) => (
                     <div
                       key={i}
-                      className="flex gap-2 text-lg"
+                      className="flex gap-2 text-base"
                       style={{ lineHeight: 1.4, color: "var(--color-fg)", opacity: 0.7 }}
                     >
                       <span className="shrink-0">–</span>
