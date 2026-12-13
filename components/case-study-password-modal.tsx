@@ -325,8 +325,11 @@ export function CaseStudyPasswordModal({ study, morph = true, origin, onClose, o
                     <FieldLabel>Password</FieldLabel>
                     {error && <FieldError match role="alert">{error}</FieldError>}
                   </div>
+                  {/* With the larger text, the input and button are 44px tall, and 40px from 640px up.
+                      The input's own height is 2px less, for the borders around it. */}
                   <Input
                     ref={inputRef}
+                    className="in-data-[type-scale=large]:*:data-[slot=input]:h-10.5 in-data-[type-scale=large]:*:data-[slot=input]:leading-10.5 in-data-[type-scale=large]:sm:*:data-[slot=input]:h-9.5 in-data-[type-scale=large]:sm:*:data-[slot=input]:leading-9.5"
                     type="password"
                     value={password}
                     onChange={(e) => { setPassword(e.target.value); setError(""); }}
@@ -338,7 +341,7 @@ export function CaseStudyPasswordModal({ study, morph = true, origin, onClose, o
                   type="submit"
                   loading={loading}
                   disabled={!password}
-                  className="w-full transition-[transform,box-shadow,opacity,background-color] duration-150 active:scale-[0.98]"
+                  className="w-full in-data-[type-scale=large]:h-11 in-data-[type-scale=large]:sm:h-10 transition-[transform,box-shadow,opacity,background-color] duration-150 active:scale-[0.98]"
                 >
                   Unlock
                 </Button>
