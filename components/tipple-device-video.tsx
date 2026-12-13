@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 const SCREEN_MASK = "url('/assets/tipple/screen-mask-v2.png')"
 
 // A phone-screen recording playing beneath the transparent bezel. `src` is the
-// 386×836 screen only: the mask rounds its corners and the bezel sits on top.
+// phone screen only (2x: 514×1114): the mask rounds its corners and the bezel sits on top.
 export function TippleDeviceVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
   const videoRef = useRef<HTMLVideoElement>(null)
 

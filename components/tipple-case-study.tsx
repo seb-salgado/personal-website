@@ -18,12 +18,15 @@ const socials = [
 
 const LETI_COVER_POSTER = "https://res.cloudinary.com/dcewfztrv/video/upload/so_0,q_auto:best,w_1120,c_limit,f_jpg/v1784398182/voiced-voice-mode-chat_upbhjc.jpg"
 
-// The upload is a transparent WebM with the bezel baked in, which Safari can't show.
-// Cropping to the phone screen gives the same 386×836 MP4 the weekly recap uses.
-const EXTENDED_CALENDAR_ID = "v1797113686/extended-calendar-transparent_wbsmmw"
-const SCREEN_CROP = "c_crop,g_north_west,x_438,y_54,w_386,h_836"
-const EXTENDED_CALENDAR_VIDEO = `https://res.cloudinary.com/dcewfztrv/video/upload/${SCREEN_CROP}/q_90,f_mp4/${EXTENDED_CALENDAR_ID}.mp4`
-const EXTENDED_CALENDAR_POSTER = `https://res.cloudinary.com/dcewfztrv/video/upload/so_0,${SCREEN_CROP}/q_auto:best,f_jpg/${EXTENDED_CALENDAR_ID}.jpg`
+// The uploads are transparent WebMs with the bezel baked in, which Safari can't show.
+// Cropping to the phone screen gives the same 514×1114 (2x) MP4 the weekly recap uses.
+const SCREEN_CROP = "c_crop,g_north_west,x_584,y_72,w_514,h_1114"
+const deviceVideo = (id: string) => ({
+  src: `https://res.cloudinary.com/dcewfztrv/video/upload/${SCREEN_CROP}/q_90,f_mp4/${id}.mp4`,
+  poster: `https://res.cloudinary.com/dcewfztrv/video/upload/so_0,${SCREEN_CROP}/q_auto:best,f_jpg/${id}.jpg`,
+})
+const INTENTION_VIDEO = deviceVideo("v1797125267/intention-transparent-2x_ujvvwi")
+const EXTENDED_CALENDAR_VIDEO = deviceVideo("v1797125283/extended-calendar-transparent-2x_no53jj")
 
 // Gray stand-in for an image or video that hasn't been made yet. `name` is the
 // draft's reference (e.g. "report-image"), kept so each one can be found and swapped.
@@ -230,7 +233,10 @@ export function TippleCaseStudy() {
         </Reveal>
 
         <Reveal index={17}>
-          <MediaPlaceholder name="intention-image" />
+          <TippleDeviceVideo
+            {...INTENTION_VIDEO}
+            label="Setting a daily drinking intention in Tipple and holding to commit"
+          />
         </Reveal>
 
         <Reveal index={18}>
@@ -280,8 +286,8 @@ export function TippleCaseStudy() {
 
         <Reveal index={20}>
           <TippleDeviceVideo
-            src="/assets/tipple/weekly-recap-screen-v2.mp4"
-            poster="/assets/tipple/weekly-recap-screen-poster-v2.png"
+            src="/assets/tipple/weekly-recap-screen-v3.mp4"
+            poster="/assets/tipple/weekly-recap-screen-poster-v3.png"
             label="Tipple weekly recap walkthrough"
           />
         </Reveal>
@@ -316,8 +322,7 @@ export function TippleCaseStudy() {
 
         <Reveal index={22}>
           <TippleDeviceVideo
-            src={EXTENDED_CALENDAR_VIDEO}
-            poster={EXTENDED_CALENDAR_POSTER}
+            {...EXTENDED_CALENDAR_VIDEO}
             label="Opening the Tipple calendar to see the 6-Week Plan’s weekly progress"
           />
         </Reveal>
