@@ -10,18 +10,23 @@ import { cn } from "@/lib/utils"
 /** horizontal: text in 4 of 12 columns on the left, cover in the other 8, from 768px up. */
 export type CaseStudyCardLayout = "stacked" | "horizontal"
 
-function Cover({ study, layout }: { study: CaseStudyCardData; layout: CaseStudyCardLayout }) {
+export function CaseStudyCover({ study, layout, videoRef }: {
+  study: CaseStudyCardData
+  layout: CaseStudyCardLayout
+  videoRef?: React.RefObject<HTMLVideoElement | null>
+}) {
   // Twice the cover's widest size, for retina screens
   const width = layout === "horizontal" ? "w_1584" : "w_1120"
   if (study.coverVideo) {
     return (
       <video
         data-cover
-        autoPlay
+        ref={videoRef}
+        autoPlay={!videoRef}
         muted
         loop
         playsInline
-        preload="auto"
+        preload={videoRef ? "none" : "auto"}
         poster={study.coverVideo
           .replace("/upload/", `/upload/so_0,q_auto:best,${width},c_limit,f_jpg/`)
           .replace(/\.mp4$/, ".jpg")}
@@ -73,7 +78,7 @@ export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCar
           horizontal && "md:col-span-8"
         )}
       >
-        {cover ?? <Cover study={study} layout={layout} />}
+        {cover ?? <CaseStudyCover study={study} layout={layout} />}
       </div>
       <div className={cn("flex flex-col gap-1 pt-3", horizontal && "md:order-first md:col-span-4 md:pt-0")}>
         <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">

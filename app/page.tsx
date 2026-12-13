@@ -1,13 +1,13 @@
 "use client";
 
-import { motion, AnimatePresence, useMotionValue, animate, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
+import { useMotionPreference } from "@/hooks/use-motion-preference";
+import { motion, AnimatePresence, useMotionValue, animate, type AnimationPlaybackControls } from "motion/react";
 import { useState, useEffect, useRef, useCallback } from "react";
-import Link from "next/link";
-import { Tilt } from "@/components/motion-primitives/tilt";
+import { Designs } from "@/components/home/designs";
 import { AnimatedBackground } from "@/components/motion-primitives/animated-background";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
 import { Toggle } from "@/components/ui/toggle";
-import { Play, Power } from "lucide-react";
+import { Play } from "lucide-react";
 import { VideoPlayer } from "@/components/ui/video-player";
 import SurfDevice, { SurfDeviceHandle } from "@/components/surf-device";
 import { Testimonials } from "@/components/testimonials";
@@ -118,7 +118,8 @@ export default function Home() {
   const [version, setVersion] = useHomeVersion();
   // Version 3 sits on a 12 column, 1200px grid with 24px gutters. Text takes the middle
   // 6 columns (588px).
-  const onGrid = version === 3;
+  const onGrid = version >= 3;
+  const design = version === 1 || version === 2 || version === 3 ? null : version;
   const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
   const [surfOpen, setSurfOpen] = useState(false);
   const [surfPeeking, setSurfPeeking] = useState(false);
@@ -143,7 +144,7 @@ export default function Home() {
   const cardX = useMotionValue(0);
   const cardY = useMotionValue(0);
   const cardSpringsRef = useRef<{ x: AnimationPlaybackControls | null; y: AnimationPlaybackControls | null }>({ x: null, y: null });
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMotionPreference();
 
   const SHADERS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1776636361/shader-playground-walkthrough_a9sotg.mp4";
   const TOOLS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1775757301/ui-sound-lab-walkthrough_nrszl7.mp4";
@@ -277,9 +278,11 @@ export default function Home() {
 
   return (
     <main
+      data-design={design ?? undefined}
       data-type-scale={onGrid ? "large" : undefined}
       className={cn(
         "min-h-screen pb-10 md:pb-[60px] lg:pb-[80px] relative overflow-visible",
+        design && "pb-24 md:pb-24 lg:pb-24",
         !onGrid && "pt-10 md:pt-[60px] lg:pt-[80px]"
       )}
       style={{ backgroundColor: "var(--color-bg)" }}
@@ -309,7 +312,7 @@ export default function Home() {
           </motion.h1>
           {!onGrid && <motion.p
             initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
-            animate={{ opacity: 0.54, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
+            animate={{ opacity: 0.54, filter: "blur(0px)" }}
             transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.08 }}
             className="text-sm"
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
@@ -321,16 +324,20 @@ export default function Home() {
         {/* Bio */}
         <motion.div
           initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
-          animate={{ opacity: 1, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
+          animate={{ opacity: 1, filter: "blur(0px)" }}
           transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
         >
-          <p className="text-base" style={{ lineHeight: 1.5, textWrap: onGrid ? "wrap" : "pretty", color: "var(--color-fg-muted)" } as React.CSSProperties}>
-            {onGrid
-              ? "Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes."
-              : "Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes."}
-          </p>
-          <div className="h-[0.75em]" />
-          <div className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
+          {!onGrid && (
+            <>
+              <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty", color: "var(--color-fg-muted)" }}>
+                Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.
+              </p>
+              <div className="h-[0.75em]" />
+            </>
+          )}
+          <p className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
+            {/* On the grid the bio is one running paragraph */}
+            {onGrid && "Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes. "}
             In my free time, I build{" "}
             <DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
             <DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}<span className="whitespace-nowrap">and{" "}
@@ -352,15 +359,28 @@ export default function Home() {
             >
               surf
             </Toggle>.</span>
-          </div>
+          </p>
         </motion.div>
       </div>
 
       {/* Selected Work: breaks out of the text column */}
       <motion.div {...block(0.32, prefersReducedMotion)} className={cn(version === 1 && "mt-6 md:mt-10", version === 2 && "mt-20")}>
-        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={version} scale={onGrid ? 0.9 : 0.6} />}
+        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={onGrid ? "grid" : "small"} scale={onGrid ? 0.9 : 0.6} />}
       </motion.div>
 
+      {design ? (
+        <SelectedWorkCards morph={false} onModalStateChange={handlePasswordModalState}>
+          {(studies, onStudyClick) => (
+            <Designs
+              design={design}
+              studies={studies}
+              onStudyClick={onStudyClick}
+              experience={experience}
+              socials={socials}
+            />
+          )}
+        </SelectedWorkCards>
+      ) : (
       <div
         className={cn(
           "relative mx-auto w-full px-6",
@@ -374,6 +394,7 @@ export default function Home() {
           <section id="work" tabIndex={-1} aria-label="Work" className="scroll-mt-20 outline-none!">
             <SelectedWorkCards
               layout={onGrid ? "horizontal" : "stacked"}
+              morph={!onGrid}
               onModalStateChange={handlePasswordModalState}
             />
           </section>
@@ -475,6 +496,7 @@ export default function Home() {
           </motion.div>
         </div>
       </div>
+      )}
 
       <AnimatePresence>
         {surfPeeking && !surfOpen && (
@@ -535,6 +557,7 @@ export default function Home() {
           ref={cardRef}
           className="group w-64 rounded-lg shadow-md overflow-hidden cursor-pointer"
           animate={prefersReducedMotion ? {
+            y: 0, scale: 1, filter: 'blur(0px)',
             opacity: cardSnappedHidden ? 0 : (activeProject ? 1 : 0),
           } : {
             y: activeProject ? 0 : 20,

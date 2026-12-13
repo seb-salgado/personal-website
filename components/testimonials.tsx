@@ -7,7 +7,7 @@ const THRESHOLD = 50;
 const DRAG_RANGE = 160; // distance over which exit values are fully reached
 const ELASTICITY = 0.3; // rubber-band feel: 0 = hard stop, 1 = no resistance
 
-const testimonials = [
+export const testimonials = [
   {
     quote:
       "Seb doesn't just make things look good, he understands product, makes smart tradeoffs, and moves fast without sacrificing quality. His work helped us get our first paying customers, raise at YC's Demo Day, and set the foundation for everything since.",

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useMotionPreference } from "@/hooks/use-motion-preference";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { block } from "@/lib/reveal";
 
@@ -15,7 +16,7 @@ const linkClass =
 
 // Sits at the top of the page and scrolls away with it.
 export function HomeNav() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMotionPreference();
   const behavior = prefersReducedMotion ? "instant" : "smooth";
 
   const goTo = (e: React.MouseEvent, id?: string) => {

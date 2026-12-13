@@ -1,0 +1,196 @@
+.deck {
+  --space: clamp(88px, 12vw, 172px);
+  display: grid;
+  gap: var(--space);
+  max-width: 1280px;
+  padding: 0 clamp(24px, 5vw, 72px);
+  margin: var(--space) auto 0;
+  color: var(--color-fg-muted);
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.deck section {
+  min-width: 0;
+  scroll-margin-top: min(clamp(64px, 12svh, 128px), var(--space) - 16px);
+  outline: none;
+}
+
+.deck h2, .deck h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-fg);
+  line-height: 1.35;
+}
+
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(318px, 1fr);
+  gap: clamp(36px, 5vw, 84px);
+  align-items: center;
+  text-align: left;
+}
+
+.fan {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.print {
+  grid-area: 1/1;
+  width: 73%;
+  padding: clamp(5px, .7vw, 10px);
+  background: white;
+  border-radius: clamp(16px, 1.8vw, 26px);
+  box-shadow: var(--shadow-6), 0 24px 60px -26px #18191c26;
+  touch-action: pan-y;
+}
+
+.print div {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: clamp(11px, 1.1vw, 16px);
+  pointer-events: none;
+}
+
+.list {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.list a {
+  position: relative;
+  display: block;
+  padding: 20px 0 20px 24px;
+  text-wrap: pretty;
+}
+
+.list h2 {
+  margin-bottom: 6px;
+}
+
+.list a[data-active=false] h2 { color: var(--color-fg-muted); }
+
+.marker {
+  position: absolute;
+  left: -1px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  background: var(--color-fg);
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 40px;
+}
+
+.timeline li {
+  position: relative;
+}
+
+.timeline img {
+  background: var(--color-surface);
+  border-radius: 14px;
+  margin: 0 auto 20px;
+  box-shadow: 0 0 0 14px white;
+}
+
+.timeline h3, .letters h3 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 26px;
+  width: 100%;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.timeline { isolation: isolate; }
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 64px;
+  text-align: left;
+}
+
+.letters figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(24px, 2.4vw, 36px);
+  border-radius: 20px;
+  background: white;
+  box-shadow: var(--shadow-4);
+}
+
+.letters blockquote {
+  color: var(--color-fg);
+  text-wrap: pretty;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px clamp(4px, 1.8vw, 24px);
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.footer a {
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+  .footer a:hover { background: var(--color-surface); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer a { transition: background-color 180ms ease; }
+  .print { transition: box-shadow 280ms ease; }
+  .print:hover { box-shadow: var(--shadow-7); }
+}
+
+@media (max-width: 919px) {
+  .work, .letters {
+    grid-template-columns: 1fr;
+    margin-inline: auto;
+    max-width: 536px;
+  }
+
+  .letters { gap: 28px; margin-top: 44px; }
+  .letters figure { gap: 20px; }
+  .timeline { grid-template-columns: repeat(2, 1fr); row-gap: 40px; }
+  .timeline li:nth-child(2)::after { display: none; }
+}
+
+@media (max-width: 599px) {
+  .work { gap: 44px; }
+  .list a { padding: 14px 0 14px 18px; }
+  .marker { inset-block: 14px; }
+  .timeline { grid-template-columns: 1fr; gap: 28px; margin-top: 32px; }
+  .timeline li { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; text-align: left; }
+  .timeline img { grid-row: 1 / 4; margin: auto; box-shadow: 0 0 0 8px white; }
+  .timeline li:not(:last-child)::after {
+    display: block;
+    left: 26px;
+    top: 50%;
+    height: calc(100% + 28px);
+    width: 1px;
+  }
+  .footer { display: grid; grid-template-columns: 1fr 1fr; }
+}
