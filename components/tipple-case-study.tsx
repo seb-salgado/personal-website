@@ -27,6 +27,7 @@ const deviceVideo = (id: string) => ({
 })
 const INTENTION_VIDEO = deviceVideo("v1797125267/intention-transparent-2x_ujvvwi")
 const EXTENDED_CALENDAR_VIDEO = deviceVideo("v1797125283/extended-calendar-transparent-2x_no53jj")
+const DRY_DAY_STREAK_VIDEO = deviceVideo("v1797128836/v2-dry-day-streak-and-calendar-transparent-2x_ceg46y")
 
 // Gray stand-in for an image or video that hasn't been made yet. `name` is the
 // draft's reference (e.g. "report-image"), kept so each one can be found and swapped.
@@ -384,7 +385,10 @@ export function TippleCaseStudy() {
         </Reveal>
 
         <Reveal index={25}>
-          <MediaPlaceholder name="dry-day-streak-video" />
+          <TippleDeviceVideo
+            {...DRY_DAY_STREAK_VIDEO}
+            label="Claiming coins for a two-day dry streak in Tipple and returning to the calendar"
+          />
         </Reveal>
 
         <Reveal index={26}>
