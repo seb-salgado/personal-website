@@ -11,6 +11,15 @@ export interface CaseStudyCardData {
   available: boolean;
 }
 
+export const tippleCard: CaseStudyCardData = {
+  slug: "tipple",
+  title: "Tipple",
+  description:
+    "Tipple helps people build healthier drinking habits without having to give up alcohol entirely.",
+  coverImage: "/assets/tipple/cover.jpg",
+  available: true,
+};
+
 export const letiCard: CaseStudyCardData = {
   slug: "leti",
   title: "Leti: a voice-first conversation app",
@@ -20,13 +29,4 @@ export const letiCard: CaseStudyCardData = {
   available: true,
 };
 
-export const tempestCard: CaseStudyCardData = {
-  slug: "tempest-browser-privacy-panel",
-  title: "Tempest Browser Privacy Panel",
-  description:
-    "A privacy-focused browser experience for balancing tracking protection and usability.",
-  coverImage: "/assets/tempest/hero.jpg",
-  available: true,
-};
-
-export const caseStudyCards: CaseStudyCardData[] = [letiCard, tempestCard];
+export const caseStudyCards: CaseStudyCardData[] = [tippleCard, letiCard];

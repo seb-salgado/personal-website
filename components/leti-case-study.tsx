@@ -360,21 +360,21 @@ export function LetiCaseStudy() {
       <Reveal index={27} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
         <div className="h-px bg-[var(--color-border)]" />
         <div className="h-[80px]" />
-        <Link href="/case-studies/tempest-browser-privacy-panel" className="group block">
+        <Link href="/case-studies/tipple" className="group block">
           <article className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] cursor-pointer hover:bg-[var(--color-surface)] active:scale-[0.99] transition-colors">
             <ImageBlock
-              src="/assets/tempest/hero.jpg"
-              alt="Tempest Browser Privacy Panel"
-              width={840}
-              height={473}
+              src="/assets/tipple/cover.jpg"
+              alt="Tipple"
+              width={1680}
+              height={1260}
               className="shadow-[inset_0_0_0_1px_rgba(0,0,0,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)] rounded-none"
             />
             <div className="flex flex-col gap-1 p-4">
               <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">
-                Tempest Browser Privacy Panel
+                Tipple
               </h2>
               <p className="text-sm leading-[1.45] text-[var(--color-fg-muted)]">
-                A privacy-focused browser experience for balancing tracking protection and usability.
+                Tipple helps people build healthier drinking habits without having to give up alcohol entirely.
               </p>
             </div>
           </article>
