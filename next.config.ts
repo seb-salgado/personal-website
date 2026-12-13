@@ -19,17 +19,13 @@ const nextConfig: NextConfig = {
         destination: "/case-studies/leti",
         permanent: true,
       },
-      // The Tempest case study was removed; send old links to the index.
-      {
-        source: "/case-studies/tempest-browser-privacy-panel",
-        destination: "/case-studies",
+      // The case studies index and the Tempest case study were removed; the home page
+      // has the case study cards.
+      ...["/case-studies", "/case-studies/tempest-browser-privacy-panel", "/work/tempest-privacy-panel"].map((source) => ({
+        source,
+        destination: "/",
         permanent: false,
-      },
-      {
-        source: "/work/tempest-privacy-panel",
-        destination: "/case-studies",
-        permanent: false,
-      },
+      })),
     ];
   },
 };

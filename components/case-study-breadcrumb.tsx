@@ -21,20 +21,6 @@ export function CaseStudyBreadcrumb({ currentPage }: { currentPage?: string }) {
             </Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
-        <BreadcrumbSeparator> / </BreadcrumbSeparator>
-        <BreadcrumbItem>
-          {currentPage ? (
-            <BreadcrumbLink asChild>
-              <Link href="/case-studies">
-                <DirectionalUnderline>Case studies</DirectionalUnderline>
-              </Link>
-            </BreadcrumbLink>
-          ) : (
-            <BreadcrumbPage className="font-normal text-[var(--color-fg-muted)]">
-              Case studies
-            </BreadcrumbPage>
-          )}
-        </BreadcrumbItem>
         {currentPage && (
           <>
             <BreadcrumbSeparator> / </BreadcrumbSeparator>
