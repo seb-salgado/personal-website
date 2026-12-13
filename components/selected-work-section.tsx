@@ -31,10 +31,15 @@ export type PasswordModalState = "open" | "closing" | "closed";
 
 interface SelectedWorkCardsProps {
   layout?: CaseStudyCardLayout;
+  /** Section title: above the cards on phones, then in 4 of 12 columns on the left with the
+      cards in the other 8. Goes with the "column" layout. */
+  title?: string;
+  /** Whether the password modal opens out of the clicked card. */
+  morph?: boolean;
   onModalStateChange: (state: PasswordModalState) => void;
 }
 
-export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, onModalStateChange }: SelectedWorkCardsProps) {
+export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, title, morph = true, onModalStateChange }: SelectedWorkCardsProps) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [selected, setSelected] = useState<CaseStudyCardData | null>(null);
@@ -72,22 +77,32 @@ export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, onMod
 
   return (
     <>
-      <motion.div {...block(0.38, prefersReducedMotion)}>
+      <motion.div
+        {...block(0.38, prefersReducedMotion)}
+        className={title && "flex flex-col gap-8 md:grid md:grid-cols-12 md:gap-x-6"}
+      >
+        {title && (
+          <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)] md:col-span-4">
+            {title}
+          </h2>
+        )}
         {/* No prefetch: while locked it would cache the gate's redirect back to "/". */}
-        <CaseStudyCardList
-          studies={caseStudyCards}
-          layout={layout}
-          openSlug={selected?.slug}
-          prefetch={false}
-          onCardClick={handleClick}
-        />
+        <div className={title && "md:col-span-8"}>
+          <CaseStudyCardList
+            studies={caseStudyCards}
+            layout={layout}
+            openSlug={morph ? selected?.slug : undefined}
+            prefetch={false}
+            onCardClick={handleClick}
+          />
+        </div>
       </motion.div>
 
       {selected && originRef.current && (
         <CaseStudyPasswordModal
           key={selected.slug}
           study={selected}
-          layout={layout}
+          morph={morph}
           origin={originRef.current}
           onCloseStart={() => onModalStateChange("closing")}
           onClose={handleClose}

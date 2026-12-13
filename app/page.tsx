@@ -116,9 +116,9 @@ function ExperienceRowContent({ exp, hug }: { exp: ExperienceItem; hug?: boolean
 
 export default function Home() {
   const [version, setVersion] = useHomeVersion();
-  // Version 3 sits on a 12 column, 1200px grid with 24px gutters. Text takes the middle
-  // 6 columns (588px).
-  const onGrid = version === 3;
+  // From version 3 on, the page sits on a 12 column, 1200px grid with 24px gutters. Text takes
+  // the middle 6 columns (588px).
+  const onGrid = version >= 3;
   const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
   const [surfOpen, setSurfOpen] = useState(false);
   const [surfPeeking, setSurfPeeking] = useState(false);
@@ -324,13 +324,17 @@ export default function Home() {
           animate={{ opacity: 1, ...(prefersReducedMotion ? {} : { filter: "blur(0px)" }) }}
           transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
         >
-          <p className="text-base" style={{ lineHeight: 1.5, textWrap: onGrid ? "wrap" : "pretty", color: "var(--color-fg-muted)" } as React.CSSProperties}>
-            {onGrid
-              ? "Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes."
-              : "Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes."}
-          </p>
-          <div className="h-[0.75em]" />
-          <div className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
+          {!onGrid && (
+            <>
+              <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty", color: "var(--color-fg-muted)" }}>
+                Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.
+              </p>
+              <div className="h-[0.75em]" />
+            </>
+          )}
+          <p className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
+            {/* On the grid the bio is one running paragraph */}
+            {onGrid && "Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes. "}
             In my free time, I build{" "}
             <DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
             <DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}<span className="whitespace-nowrap">and{" "}
@@ -352,7 +356,7 @@ export default function Home() {
             >
               surf
             </Toggle>.</span>
-          </div>
+          </p>
         </motion.div>
       </div>
 
@@ -373,17 +377,27 @@ export default function Home() {
 
           <section id="work" tabIndex={-1} aria-label="Work" className="scroll-mt-20 outline-none!">
             <SelectedWorkCards
-              layout={onGrid ? "horizontal" : "stacked"}
+              layout={version === 5 ? "column" : onGrid ? "horizontal" : "stacked"}
+              title={version === 5 ? "Work" : undefined}
+              morph={!onGrid}
               onModalStateChange={handlePasswordModalState}
             />
           </section>
 
-          {/* Experience. Version 3 is a plain list; before that the rows highlight and open a modal, and in
-              version 2 their own 12px padding doesn't count towards the section gap. */}
-          <section id="experience" tabIndex={-1} aria-label="Experience" className={cn("scroll-mt-20 outline-none!", textColumn)}>
+          {/* Experience. From version 3 it's a plain list: on the middle 6 columns in version 3, on the
+              middle 4 in version 4 once they're wide enough for a row. Before that the rows highlight
+              and open a modal, and in version 2 their own 12px padding doesn't count towards the
+              section gap. */}
+          <section id="experience" tabIndex={-1} aria-label="Experience" className={cn("scroll-mt-20 outline-none!", onGrid && "md:grid md:grid-cols-12 md:gap-x-6")}>
           <motion.div
             {...block(0.44, prefersReducedMotion)}
-            className={cn("flex flex-col", !onGrid && "-mx-2 sm:-mx-3", version === 2 && "-my-3")}
+            className={cn(
+              "flex flex-col",
+              !onGrid && "-mx-2 sm:-mx-3",
+              version === 2 && "-my-3",
+              onGrid && "max-md:mx-auto max-md:w-full max-md:max-w-[588px] md:col-span-6 md:col-start-4",
+              version === 4 && "min-[70rem]:col-span-4 min-[70rem]:col-start-5"
+            )}
           >
             {onGrid ? (
               <>
