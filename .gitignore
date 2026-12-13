@@ -13,6 +13,9 @@ out/
 # Local typeface trial for home V16
 /public/fonts/pp-neue-montreal/
 
+# Rendered videos and images, too large for git
+/exports/
+
 # local env
 .env*.local
 .vercel
