@@ -364,17 +364,17 @@ export function LetiCaseStudy() {
           <article className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] cursor-pointer hover:bg-[var(--color-surface)] active:scale-[0.99] transition-colors">
             <ImageBlock
               src="/assets/tipple/cover.jpg"
-              alt="Tipple"
+              alt="Tipple: a gamified app for drinking less"
               width={1680}
               height={1260}
               className="shadow-[inset_0_0_0_1px_rgba(0,0,0,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)] rounded-none"
             />
             <div className="flex flex-col gap-1 p-4">
               <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">
-                Tipple
+                Tipple: a gamified app for drinking less
               </h2>
               <p className="text-sm leading-[1.45] text-[var(--color-fg-muted)]">
-                Tipple helps people build healthier drinking habits without having to give up alcohol entirely.
+                Designing the engagement loops and rewards behind a healthier relationship with alcohol.
               </p>
             </div>
           </article>

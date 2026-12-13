@@ -13,9 +13,9 @@ export interface CaseStudyCardData {
 
 export const tippleCard: CaseStudyCardData = {
   slug: "tipple",
-  title: "Tipple",
+  title: "Tipple: a gamified app for drinking less",
   description:
-    "Tipple helps people build healthier drinking habits without having to give up alcohol entirely.",
+    "Designing the engagement loops and rewards behind a healthier relationship with alcohol.",
   coverImage: "/assets/tipple/cover.jpg",
   available: true,
 };

@@ -62,7 +62,7 @@ export function TippleCaseStudy() {
 
           <div className="max-w-[560px] mx-auto w-full flex flex-col gap-[16px]">
             <Reveal index={2}>
-              <h1 className="text-base font-semibold text-[var(--color-fg)]">Tipple</h1>
+              <h1 className="text-base font-semibold text-[var(--color-fg)]">Tipple: a gamified app for drinking less</h1>
             </Reveal>
 
             <Reveal index={3}>
