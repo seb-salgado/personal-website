@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { ChevronDown } from "lucide-react";
 
 // 1: showreel video, original spacing
 // 2: screens carousel, 80px between sections
@@ -14,14 +14,19 @@ import { motion, useReducedMotion } from "motion/react";
 //    where the others are medium
 // 10: version 3 with the experience list on 4 columns instead of 6
 // 11–15: Codex's five takes on everything below version 3's carousel (components/home)
-export const HOME_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] as const;
+// 16: version 9 with PP Neue Montreal, more space and a static experience list
+const hasNeueMontreal = process.env.NEXT_PUBLIC_HAS_NEUE_MONTREAL === "true";
+export const HOME_VERSIONS = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+  ...(hasNeueMontreal ? [16] as const : []),
+] as const;
 export type HomeVersion = (typeof HOME_VERSIONS)[number];
 
 // What visitors get. The switcher only exists locally and on Vercel previews, so nothing
 // in progress shows on the live site until this changes.
 const LIVE_VERSION: HomeVersion = 1;
 // The one being worked on, and what the switcher starts on
-const CURRENT_VERSION: HomeVersion = 9;
+const CURRENT_VERSION: HomeVersion = hasNeueMontreal ? 16 : 9;
 const CAN_SWITCH =
   process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
 const DEFAULT_VERSION = CAN_SWITCH ? CURRENT_VERSION : LIVE_VERSION;
@@ -64,35 +69,28 @@ interface HomeVersionSwitcherProps {
 }
 
 export function HomeVersionSwitcher({ version, onChange }: HomeVersionSwitcherProps) {
-  const prefersReducedMotion = useReducedMotion();
   if (!CAN_SWITCH) return null;
 
   return (
-    <div
-      role="group"
-      aria-label="Home screen version"
-      className="fixed bottom-4 right-[calc(1rem+var(--scrollbar-gap,0px))] z-50 flex max-w-[calc(100%-2rem)] flex-wrap justify-end rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] p-0.5 shadow-sm"
-    >
-      {HOME_VERSIONS.map((v) => (
-        <button
-          key={v}
-          type="button"
-          aria-label={`Version ${v}`}
-          aria-pressed={v === version}
-          onClick={() => onChange(v)}
-          className="relative h-7 min-w-9 cursor-pointer px-2.5 text-[0.875rem] font-[500] text-[var(--color-fg-muted)] transition-[color,scale] duration-150 active:scale-[0.97] aria-pressed:text-[var(--color-fg)]"
+    // Let the last footer link scroll clear of the fixed control on small screens.
+    <div className="h-8 md:h-4 lg:h-0">
+      <div
+        data-surf-ignore
+        className="fixed bottom-4 right-[calc(1rem+var(--scrollbar-gap,0px))] z-50 text-[var(--color-fg)]"
+        style={{ fontFamily: "var(--font-geist), system-ui, sans-serif" }}
+      >
+        <select
+          aria-label="Home screen version"
+          value={version}
+          onChange={(event) => onChange(HOME_VERSIONS[event.currentTarget.selectedIndex])}
+          className="h-9 w-20 cursor-pointer appearance-none rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] pl-3 pr-8 text-[0.875rem] font-[500] tabular-nums shadow-sm transition-colors hover:bg-[var(--color-surface)] pointer-coarse:h-11 pointer-coarse:text-[1rem]"
         >
-          {v === version && (
-            <motion.span
-              layoutId="home-version"
-              className="absolute inset-0 bg-[var(--color-surface)]"
-              style={{ borderRadius: 7 }}
-              transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            />
-          )}
-          <span className="relative tabular-nums">V{v}</span>
-        </button>
-      ))}
+          {HOME_VERSIONS.map((v) => (
+            <option key={v} value={v}>V{v}</option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-fg-muted)]" />
+      </div>
     </div>
   );
 }

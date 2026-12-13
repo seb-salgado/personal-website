@@ -1,6 +1,61 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("/fonts/pp-neue-montreal/PPNeueMontreal-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("/fonts/pp-neue-montreal/PPNeueMontreal-Semibold.otf") format("opentype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* The case study dialog renders in a portal outside the home page. */
+[data-font="neue-montreal"],
+body:has([data-font="neue-montreal"]) [role="dialog"] {
+  font-family: "PP Neue Montreal", var(--font-geist), system-ui, sans-serif;
+}
+
+/* V16. The trial has no Medium, so give the 400 face a little extra weight at 500. */
+[data-font="neue-montreal"] :is(
+  nav a,
+  [data-home="hero"] p a,
+  [data-surf-toggle],
+  figcaption span
+) {
+  font-weight: 500;
+  -webkit-text-stroke: 0.02em currentColor;
+}
+
+[data-font="neue-montreal"] section h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-fg-tertiary);
+}
+
+[data-font="neue-montreal"] #work h3 {
+  font-weight: 600;
+}
+
+[data-font="neue-montreal"] [data-home="socials"] a {
+  font-weight: 400;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .case-study-zoom [data-cover] {
+    transition: transform 280ms ease;
+  }
+
+  .case-study-zoom:hover [data-cover] {
+    transform: scale(1.025);
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -44,6 +99,7 @@
   --color-bg: #ffffff;
   --color-fg: #18191C;
   --color-fg-muted: #464749;
+  --color-fg-tertiary: var(--color-gunmetal-400);
   --color-surface: #F2F3F7;
   --color-border: #DCDEE1;
   --color-ring: rgba(24, 25, 28, 0.12);

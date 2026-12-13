@@ -10,6 +10,9 @@ out/
 .DS_Store
 *.pem
 
+# Local typeface trial for home V16
+/public/fonts/pp-neue-montreal/
+
 # local env
 .env*.local
 .vercel

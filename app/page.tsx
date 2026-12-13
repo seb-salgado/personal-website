@@ -62,6 +62,7 @@ function ExperienceRowContent({ exp, hug }: { exp: ExperienceItem; hug?: boolean
 
 export default function Home() {
   const [version, setVersion] = useHomeVersion();
+  const isV16 = version === 16;
   // From version 3 on, the page sits on a 12 column, 1200px grid with 24px gutters. Text takes
   // the middle 6 columns (588px).
   const onGrid = version >= 3;
@@ -219,13 +220,15 @@ export default function Home() {
   }, [cardX, cardY]);
 
   useEffect(() => {
+    if (isV16) return;
     const images = experience.flatMap((exp) => exp.image ? [exp.image] : []);
     images.forEach((src) => { new Image().src = src; });
-  }, []);
+  }, [isV16]);
 
   return (
     <main
-      data-design={version >= 11 ? version : undefined}
+      data-font={isV16 ? "neue-montreal" : undefined}
+      data-design={version >= 11 && version <= 15 ? version : undefined}
       data-type-scale={onGrid ? "large" : undefined}
       className={cn(
         "min-h-screen relative overflow-visible",
@@ -235,7 +238,7 @@ export default function Home() {
       style={{
         backgroundColor: "var(--color-bg)",
         // These are semi-bold where the others are medium
-        ...((version === 3 || version === 9 || version === 10) && { "--font-weight-medium": 600 }),
+        ...((version === 3 || version === 9 || version === 10 || isV16) && { "--font-weight-medium": 600 }),
       } as React.CSSProperties}
     >
       {onGrid && <HomeNav />}
@@ -317,7 +320,7 @@ export default function Home() {
 
       {/* Selected Work: breaks out of the text column */}
       <motion.div data-home="carousel" {...block(0.32, prefersReducedMotion)} className={cn(version === 1 && "mt-6 md:mt-10", version === 2 && "mt-20")}>
-        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={version} scale={onGrid ? 0.9 : 0.6} />}
+        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : 0.6} />}
       </motion.div>
 
       {iteration && <HomeIteration version={version} onModalStateChange={handlePasswordModalState} />}

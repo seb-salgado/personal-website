@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 /** horizontal: text in 4 of 12 columns on the left, cover in the other 8, from 768px up.
     column: stacked, in a 9 column wide list next to a section title. */
-export type CaseStudyCardLayout = "stacked" | "horizontal" | "column"
+export type CaseStudyCardLayout = "stacked" | "horizontal" | "column" | "spacious-column"
 
 export function CaseStudyCover({ study, layout, videoRef }: {
   study: CaseStudyCardData
@@ -17,7 +17,7 @@ export function CaseStudyCover({ study, layout, videoRef }: {
   videoRef?: React.RefObject<HTMLVideoElement | null>
 }) {
   // Twice the cover's widest size, for retina screens
-  const width = { stacked: "w_1120", horizontal: "w_1584", column: "w_1788" }[layout]
+  const width = { stacked: "w_1120", horizontal: "w_1584", column: "w_1788", "spacious-column": "w_1788" }[layout]
   if (study.coverVideo) {
     return (
       <video
@@ -71,10 +71,10 @@ interface CaseStudyCardProps {
 // render a still copy of the card to morph out of.
 export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCardProps) {
   const horizontal = layout === "horizontal"
-  const inColumn = layout === "column"
+  const inColumn = layout === "column" || layout === "spacious-column"
   const Title = inColumn ? "h3" : "h2"
   return (
-    <div className={cn("p-3", horizontal && "md:grid md:grid-cols-12 md:gap-x-6")}>
+    <div className={cn(layout !== "spacious-column" && "p-3", horizontal && "md:grid md:grid-cols-12 md:gap-x-6")}>
       <div
         className={cn(
           "aspect-[4/3] w-full overflow-hidden rounded-lg bg-[var(--color-surface)]",
@@ -83,7 +83,11 @@ export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCar
       >
         {cover ?? <CaseStudyCover study={study} layout={layout} />}
       </div>
-      <div className={cn("flex flex-col gap-1 pt-3", horizontal && "md:order-first md:col-span-4 md:pt-0")}>
+      <div className={cn(
+        "flex flex-col gap-1",
+        layout === "spacious-column" ? "pt-4 md:pt-6" : "pt-3",
+        horizontal && "md:order-first md:col-span-4 md:pt-0"
+      )}>
         {/* Under a section title it stays at 500, where the home grid turns font-medium into 600 */}
         <Title className={cn("text-base leading-[1.3] text-[var(--color-fg)]", inColumn ? "font-[500]" : "font-medium")}>
           {study.title}
@@ -105,14 +109,40 @@ interface CaseStudyCardListProps {
   onCardClick?: (study: CaseStudyCardData, e: MouseEvent<HTMLAnchorElement>) => void
 }
 
-// Same hover as the homepage's experience list: no card surface at rest, one shared
-// highlight that slides between items.
 export function CaseStudyCardList({ studies, layout = "stacked", openSlug, prefetch, onCardClick }: CaseStudyCardListProps) {
   const [isTouch, setIsTouch] = useState(false)
 
   useEffect(() => {
     setIsTouch(window.matchMedia("(hover: none)").matches)
   }, [])
+
+  const zoomCover = layout === "spacious-column"
+  const cards = studies.filter((study) => study.available).map((study, i) => {
+    const card = <CaseStudyCard study={study} layout={layout} />
+    return (
+      <Link
+        key={study.slug}
+        data-id={study.slug}
+        href={`/case-studies/${study.slug}`}
+        prefetch={prefetch}
+        className={cn(
+          "relative block",
+          zoomCover && "case-study-zoom",
+          !zoomCover && layout !== "stacked" && i > 0 && "mt-2 md:mt-6"
+        )}
+        style={{ opacity: openSlug === study.slug ? 0 : 1 }}
+        onClick={(e) => onCardClick?.(study, e)}
+      >
+        {zoomCover ? card : (
+          <motion.div whileTap={{ scale: 0.98 }} transition={{ duration: 0.1, ease: [0.23, 1, 0.32, 1] }}>
+            {card}
+          </motion.div>
+        )}
+      </Link>
+    )
+  })
+
+  if (zoomCover) return <div className="flex flex-col gap-20">{cards}</div>
 
   return (
     <div className="-m-3 flex flex-col">
@@ -122,22 +152,7 @@ export function CaseStudyCardList({ studies, layout = "stacked", openSlug, prefe
         transition={{ type: "spring", stiffness: 400, damping: 35 }}
         resetKey={openSlug}
       >
-        {studies.filter((study) => study.available).map((study, i) => (
-          <Link
-            key={study.slug}
-            data-id={study.slug}
-            href={`/case-studies/${study.slug}`}
-            prefetch={prefetch}
-            // Plus the cards' own 12px padding: 32px between them on mobile, 48px on desktop
-            className={cn("relative block", layout !== "stacked" && i > 0 && "mt-2 md:mt-6")}
-            style={{ opacity: openSlug === study.slug ? 0 : 1 }}
-            onClick={(e) => onCardClick?.(study, e)}
-          >
-            <motion.div whileTap={{ scale: 0.98 }} transition={{ duration: 0.1, ease: [0.23, 1, 0.32, 1] }}>
-              <CaseStudyCard study={study} layout={layout} />
-            </motion.div>
-          </Link>
-        ))}
+        {cards}
       </AnimatedBackground>
     </div>
   )

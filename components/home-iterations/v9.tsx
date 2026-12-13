@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CaseStudyCardList } from "@/components/case-study-card";
+import type { HomeVersion } from "@/components/home-version-switcher";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
 import type { ExperienceItem } from "@/components/job-experience-modal";
 import { testimonials } from "@/components/testimonials";
@@ -45,25 +46,39 @@ function Section({ id, title, delay, titleClassName, children }: SectionProps) {
 const quiet =
   "text-base leading-[1.3] text-[var(--color-fg-muted)] transition-colors duration-150 group-hover:text-[var(--color-fg)] group-aria-expanded:text-[var(--color-fg)]";
 
-function ExperienceRow({ exp }: { exp: ExperienceItem }) {
+function ExperienceRow({ exp, staticRow }: { exp: ExperienceItem; staticRow: boolean }) {
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const expandable = Boolean(exp.description || exp.image);
+  const expandable = !staticRow && Boolean(exp.description || exp.image);
+  const logoSize = staticRow ? 36 : 24;
 
-  // On phones the role and the period share a line, and the company sits under the role
-  const row = "grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-6 text-left md:grid-cols-3 md:gap-x-6";
+  // On phones, the date stays beside the first column and the second stacks below.
+  const row = cn(
+    "grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 text-left md:grid-cols-3 md:gap-x-6",
+    !staticRow && "py-6"
+  );
+  const role = (
+    <span className={cn(
+      "text-base leading-[1.3] text-[var(--color-fg)]",
+      staticRow ? "max-md:col-span-2 max-md:row-start-2 max-md:pl-12" : "font-medium"
+    )}>{exp.role}</span>
+  );
   const cells = (
     <>
-      <span className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">{exp.role}</span>
-      <span className={cn("flex items-center gap-3 max-md:col-start-1 max-md:row-start-2", quiet)}>
-        <span className="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-[var(--color-surface)]">
+      {!staticRow && role}
+      <span className={cn("flex items-center gap-3", !staticRow && "max-md:col-start-1 max-md:row-start-2", quiet)}>
+        <span
+          className="shrink-0 overflow-hidden rounded-[6px] bg-[var(--color-surface)]"
+          style={{ width: logoSize, height: logoSize }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={exp.logo} alt="" width={24} height={24} className="h-full w-full object-contain" />
+          <img src={exp.logo} alt="" width={logoSize} height={logoSize} className="h-full w-full object-contain" />
         </span>
-        {exp.company}
+        {staticRow && exp.company === "Stealth AI Startup" ? "Stealth Startup" : exp.company}
       </span>
-      <span className="flex items-center justify-between gap-4">
+      {staticRow && role}
+      <span className={cn("flex items-center gap-4", staticRow ? "justify-end text-right" : "justify-between")}>
         <span className={cn("tabular-nums", quiet)}>{exp.period}</span>
         {/* Turns into a minus */}
         {expandable && (
@@ -75,6 +90,14 @@ function ExperienceRow({ exp }: { exp: ExperienceItem }) {
       </span>
     </>
   );
+
+  if (staticRow) {
+    return (
+      <li className="py-6 first:pt-0 last:pb-0">
+        <h3 className={row}>{cells}</h3>
+      </li>
+    );
+  }
 
   return (
     // The first row starts level with the section title
@@ -121,21 +144,25 @@ function ExperienceRow({ exp }: { exp: ExperienceItem }) {
   );
 }
 
-export default function V9({ onModalStateChange }: HomeIterationProps) {
+export default function V9({ version, onModalStateChange }: HomeIterationProps & { version: HomeVersion }) {
+  const isV16 = version === 16;
   const reduced = useReducedMotion();
   const { onCardClick, modal } = useCaseStudyGate(onModalStateChange);
 
   return (
-    <div className="mx-auto mt-20 flex w-full max-w-[1248px] flex-col gap-20 px-6 pb-10 md:mt-32 md:gap-32 md:pb-[60px] lg:pb-[80px]">
+    <div className={cn(
+      "mx-auto mt-20 flex w-full max-w-[1248px] flex-col gap-20 px-6 pb-10 md:pb-[60px] lg:pb-[80px]",
+      isV16 ? "md:mt-40 md:gap-40" : "md:mt-32 md:gap-32"
+    )}>
       <Section id="work" title="Work" delay={0.38}>
         {/* No prefetch: while locked it would cache the gate's redirect back to "/". */}
-        <CaseStudyCardList studies={caseStudyCards} layout="column" prefetch={false} onCardClick={onCardClick} />
+        <CaseStudyCardList studies={caseStudyCards} layout={isV16 ? "spacious-column" : "column"} prefetch={false} onCardClick={onCardClick} />
       </Section>
 
       <Section id="experience" title="Experience" delay={0.44}>
-        <ul className="max-lg:-mt-6">
+        <ul className={isV16 ? "divide-y divide-[var(--color-border)]" : "max-lg:-mt-6"}>
           {experience.map((exp) => (
-            <ExperienceRow key={exp.company} exp={exp} />
+            <ExperienceRow key={exp.company} exp={exp} staticRow={isV16} />
           ))}
         </ul>
       </Section>
@@ -161,7 +188,7 @@ export default function V9({ onModalStateChange }: HomeIterationProps) {
         </ul>
       </Section>
 
-      <motion.div {...block(0.56, reduced)} className="mx-auto flex w-full max-w-[588px] flex-wrap justify-between gap-2 sm:gap-x-6">
+      <motion.div data-home="socials" {...block(0.56, reduced)} className="mx-auto flex w-full max-w-[588px] flex-wrap justify-between gap-2 sm:gap-x-6">
         {socials.map((s) => (
           <DirectionalUnderline
             as="a"
