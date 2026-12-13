@@ -26,12 +26,13 @@ const deviceVideo = (id: string) => ({
   poster: `https://res.cloudinary.com/dcewfztrv/video/upload/so_0,${SCREEN_CROP}/q_auto:best,f_jpg/${id}.jpg`,
 })
 const REPORT_VIDEO = deviceVideo("v1797177319/report-transparent-2x_o7icep")
+const CHAT_VIDEO = deviceVideo("v1797191218/chat-transparent-2x_lyrsgs")
 const INTENTION_VIDEO = deviceVideo("v1797125267/intention-transparent-2x_ujvvwi")
 const EXTENDED_CALENDAR_VIDEO = deviceVideo("v1797125283/extended-calendar-transparent-2x_no53jj")
 const DRY_DAY_STREAK_VIDEO = deviceVideo("v1797128836/v2-dry-day-streak-and-calendar-transparent-2x_ceg46y")
 
 // Gray stand-in for an image or video that hasn't been made yet. `name` is the
-// draft's reference (e.g. "chat-image"), kept so each one can be found and swapped.
+// draft's reference (e.g. "cover"), kept so each one can be found and swapped.
 function MediaPlaceholder({ name, aspect = "4/3" }: { name: string; aspect?: string }) {
   return <div data-placeholder={name} className="w-full rounded-lg bg-[var(--color-surface)]" style={{ aspectRatio: aspect }} aria-hidden="true" />
 }
@@ -199,7 +200,10 @@ export function TippleCaseStudy() {
         </Reveal>
 
         <Reveal index={14}>
-          <MediaPlaceholder name="chat-image" />
+          <TippleDeviceVideo
+            {...CHAT_VIDEO}
+            label="Chatting with Tipple about what made yesterday’s low drink count possible"
+          />
         </Reveal>
       </div>
 
