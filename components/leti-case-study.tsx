@@ -2,7 +2,6 @@
 
 import { CaseStudyCardList } from "@/components/case-study-card"
 import { CaseStudyLayout } from "@/components/case-study-layout"
-import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import {
   Reveal,
   TextSection,
@@ -17,13 +16,6 @@ import { LetiAppStoreReviews } from "@/components/leti-app-store-reviews"
 import { LetiShaderPrototype } from "@/components/leti-shader-prototype"
 import { LetiConversationExamples } from "@/components/leti-conversation-examples"
 import { LittleMomentsStack } from "@/components/little-moments-stack"
-
-const socials = [
-  { label: "X/Twitter", href: "https://x.com/sebsalgado2" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/sebastiao-salgado/" },
-  { label: "GitHub", href: "https://github.com/seb-salgado" },
-  { label: "Email", href: "mailto:hi@sebsalgado.com" },
-]
 
 export function LetiCaseStudy() {
   return (
@@ -362,36 +354,6 @@ export function LetiCaseStudy() {
         <div className="h-px bg-[var(--color-border)]" />
         <div className="h-[80px]" />
         <CaseStudyCardList studies={[tippleCard]} layout="zoom" />
-        <div className="flex justify-between gap-2 sm:gap-6 mt-[80px]">
-          {socials.map((s) => (
-            <DirectionalUnderline
-              as="a"
-              key={s.label}
-              href={s.href}
-              target={s.href.startsWith("mailto:") ? undefined : "_blank"}
-              // Stays at 16px on phones, like on the home page: at 18px the four links don't fit on one line
-              className="group flex items-center text-base font-medium max-sm:text-[1rem]"
-              style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
-            >
-              {s.label}
-              <svg
-                className="ml-[0.3em] size-[0.55em]"
-                fill="none"
-                viewBox="-1 -1 12 12"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004"
-                  stroke="currentColor"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </DirectionalUnderline>
-          ))}
-        </div>
       </Reveal>
     </CaseStudyLayout>
   )
