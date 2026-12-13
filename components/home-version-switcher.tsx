@@ -13,7 +13,8 @@ import { motion, useReducedMotion } from "motion/react";
 //    experience as rows that open in place, three testimonials side by side, and semi-bold
 //    where the others are medium
 // 10: version 3 with the experience list on 4 columns instead of 6
-export const HOME_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+// 11–15: Codex's five takes on everything below version 3's carousel (components/home)
+export const HOME_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] as const;
 export type HomeVersion = (typeof HOME_VERSIONS)[number];
 
 // What visitors get. The switcher only exists locally and on Vercel previews, so nothing
@@ -70,7 +71,7 @@ export function HomeVersionSwitcher({ version, onChange }: HomeVersionSwitcherPr
     <div
       role="group"
       aria-label="Home screen version"
-      className="fixed bottom-4 right-[calc(1rem+var(--scrollbar-gap,0px))] z-50 flex rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] p-0.5 shadow-sm"
+      className="fixed bottom-4 right-[calc(1rem+var(--scrollbar-gap,0px))] z-50 flex max-w-[calc(100%-2rem)] flex-wrap justify-end rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] p-0.5 shadow-sm"
     >
       {HOME_VERSIONS.map((v) => (
         <button

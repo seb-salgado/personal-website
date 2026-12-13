@@ -68,6 +68,35 @@
   --shadow-8: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color), 0 96px 96px -48px var(--shadow-color);
 }
 
+/* Keep the four type styles in the shared opening and the preview designs. */
+[data-design] .font-medium,
+body:has([data-design]) [role="dialog"] .font-medium {
+  font-weight: 600;
+}
+
+[data-design] header [data-slot="button"],
+body:has([data-design]) [role="dialog"] button[type="submit"] {
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+[data-design] header [data-slot="button"]:hover {
+  background: var(--color-border);
+}
+
+body:has([data-design]) [role="dialog"] [data-slot="field-error"] {
+  font-size: 16px;
+  color: var(--color-fg);
+}
+
+body:has([data-design]) [role="dialog"] [data-slot="field"] > div:first-child {
+  flex-wrap: wrap;
+  height: auto;
+  row-gap: 6px;
+}
+
 /* Home version 3. One step up for text-base and text-sm: 16 becomes 18, 14 becomes 16.
    Line heights are ratios, so they grow along. */
 [data-type-scale="large"] {

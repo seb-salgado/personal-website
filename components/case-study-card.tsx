@@ -11,18 +11,23 @@ import { cn } from "@/lib/utils"
     column: stacked, in a 9 column wide list next to a section title. */
 export type CaseStudyCardLayout = "stacked" | "horizontal" | "column"
 
-function Cover({ study, layout }: { study: CaseStudyCardData; layout: CaseStudyCardLayout }) {
+export function CaseStudyCover({ study, layout, videoRef }: {
+  study: CaseStudyCardData
+  layout: CaseStudyCardLayout
+  videoRef?: React.RefObject<HTMLVideoElement | null>
+}) {
   // Twice the cover's widest size, for retina screens
   const width = { stacked: "w_1120", horizontal: "w_1584", column: "w_1788" }[layout]
   if (study.coverVideo) {
     return (
       <video
         data-cover
-        autoPlay
+        ref={videoRef}
+        autoPlay={!videoRef}
         muted
         loop
         playsInline
-        preload="auto"
+        preload={videoRef ? "none" : "auto"}
         poster={study.coverVideo
           .replace("/upload/", `/upload/so_0,q_auto:best,${width},c_limit,f_jpg/`)
           .replace(/\.mp4$/, ".jpg")}
@@ -76,7 +81,7 @@ export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCar
           horizontal && "md:col-span-8"
         )}
       >
-        {cover ?? <Cover study={study} layout={layout} />}
+        {cover ?? <CaseStudyCover study={study} layout={layout} />}
       </div>
       <div className={cn("flex flex-col gap-1 pt-3", horizontal && "md:order-first md:col-span-4 md:pt-0")}>
         {/* Under a section title it stays at 500, where the home grid turns font-medium into 600 */}
