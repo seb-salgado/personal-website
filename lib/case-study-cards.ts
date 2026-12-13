@@ -16,7 +16,7 @@ export const tippleCard: CaseStudyCardData = {
   title: "Tipple: a gamified app for drinking less",
   description:
     "Designing the engagement loops and rewards behind a healthier relationship with alcohol.",
-  coverImage: "/assets/tipple/cover.jpg",
+  coverVideo: "https://res.cloudinary.com/dcewfztrv/video/upload/v1797201224/cover-f6f7f6-2x_nm1xvm.mp4",
   available: true,
 };
 

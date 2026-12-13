@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import { CaseStudyCardList } from "@/components/case-study-card"
 import { CaseStudyLayout } from "@/components/case-study-layout"
-import { Reveal, TextSection, ImageBlock, MetadataRow } from "@/components/case-study-primitives"
+import { Reveal, TextSection, VideoBlock, MetadataRow } from "@/components/case-study-primitives"
 import { PTable1 } from "@/components/ui/p-table-1"
 import { letiCard } from "@/lib/case-study-cards"
 import { EngagementLoopsAnimatedA14 } from "@/components/tipple-engagement-loops/animated-a14"
@@ -43,11 +43,9 @@ export function TippleCaseStudy() {
       <div className="flex flex-col gap-[32px] md:gap-[48px]">
         <div className="flex flex-col gap-[40px]">
           <Reveal index={1}>
-            <ImageBlock
-              src="/assets/tipple/cover.jpg"
-              alt="Tipple home screen, with the fox mascot by a campfire asking about yesterday’s drinks"
-              width={1680}
-              height={1260}
+            <VideoBlock
+              src="https://res.cloudinary.com/dcewfztrv/video/upload/v1797201224/cover-f6f7f6-2x_nm1xvm.mp4"
+              priority
             />
           </Reveal>
 
