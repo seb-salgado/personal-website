@@ -32,6 +32,7 @@ export const caseStudies: CaseStudy[] = [
     readTime: "8 min read",
     description:
       "Tipple helps people build healthier drinking habits without having to give up alcohol entirely.",
+    coverImage: "/assets/tipple/cover.jpg",
     available: true,
     sections: [],
   },

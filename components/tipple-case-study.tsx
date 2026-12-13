@@ -31,12 +31,6 @@ const INTENTION_VIDEO = deviceVideo("v1797125267/intention-transparent-2x_ujvvwi
 const EXTENDED_CALENDAR_VIDEO = deviceVideo("v1797125283/extended-calendar-transparent-2x_no53jj")
 const DRY_DAY_STREAK_VIDEO = deviceVideo("v1797128836/v2-dry-day-streak-and-calendar-transparent-2x_ceg46y")
 
-// Gray stand-in for an image or video that hasn't been made yet. `name` is the
-// draft's reference (e.g. "cover"), kept so each one can be found and swapped.
-function MediaPlaceholder({ name, aspect = "4/3" }: { name: string; aspect?: string }) {
-  return <div data-placeholder={name} className="w-full rounded-lg bg-[var(--color-surface)]" style={{ aspectRatio: aspect }} aria-hidden="true" />
-}
-
 // Body text that continues the section above it, after a figure or table.
 function Prose({ children }: { children: ReactNode }) {
   return <div className="max-w-[560px] mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">{children}</div>
@@ -58,7 +52,12 @@ export function TippleCaseStudy() {
       <div className="flex flex-col gap-[32px] md:gap-[48px]">
         <div className="flex flex-col gap-[40px]">
           <Reveal index={1}>
-            <MediaPlaceholder name="cover" />
+            <ImageBlock
+              src="/assets/tipple/cover.jpg"
+              alt="Tipple home screen, with the fox mascot by a campfire asking about yesterday’s drinks"
+              width={1680}
+              height={1260}
+            />
           </Reveal>
 
           <div className="max-w-[560px] mx-auto w-full flex flex-col gap-[16px]">
