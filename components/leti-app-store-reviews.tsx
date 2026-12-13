@@ -74,12 +74,12 @@ function Stars() {
 
 function ReviewCard({ review }: { review: Review }) {
   return (
-    <article className="flex h-[197px] w-[275px] shrink-0 flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 md:w-[300px]">
+    <article className="flex h-[220px] w-[300px] shrink-0 flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 md:w-[340px]">
       <Stars />
       <h3 className="mt-2 text-base font-medium leading-tight text-[var(--color-fg)]">
         {review.title}
       </h3>
-      <p className="mt-0.5 overflow-hidden text-sm font-normal leading-[21px] text-[var(--color-fg-muted)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4]">
+      <p className="mt-0.5 overflow-hidden text-sm font-normal leading-[1.5] text-[var(--color-fg-muted)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4]">
         {review.body}
       </p>
       <div className="mt-auto flex items-center text-sm font-medium text-[var(--color-fg-muted)] opacity-60">

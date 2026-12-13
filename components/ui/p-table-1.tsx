@@ -27,7 +27,7 @@ export function PTable1({ columns, rows, className }: PTable1Props) {
               <th
                 key={col.key}
                 className={cn(
-                  "py-2 px-2 first:pl-0 last:pr-0 whitespace-nowrap font-medium text-[var(--color-fg-muted)] text-left",
+                  "py-2 px-2 first:pl-0 last:pr-0 align-bottom font-medium text-[var(--color-fg-muted)] text-left",
                   col.align === "right" && "text-right tabular-nums"
                 )}
               >

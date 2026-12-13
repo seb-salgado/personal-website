@@ -82,6 +82,8 @@ export default function Home() {
   const iteration = isIteration(version);
   // The page's side margins
   const gutters = isV18Up ? "px-4 sm:px-6" : "px-6";
+  // The text column plus its 24px gutters. Version 18 up has larger text, so a wider column.
+  const columnWidth = isV18Up ? "max-w-[calc(var(--container-column)+48px)]" : "max-w-[608px]";
   const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
   const [surfOpen, setSurfOpen] = useState(false);
   const [surfPeeking, setSurfPeeking] = useState(false);
@@ -258,7 +260,7 @@ export default function Home() {
     >
       {onGrid && <HomeNav />}
 
-      {/* 608 = the 560px text column plus its 24px gutters; 636 = 6 columns plus the same.
+      {/* 636 = 6 columns plus their 24px gutters.
           On the grid it fills 90% of the viewport, menu included, and the carousel starts right
           below. 132 = the 52px menu plus the 80px section gap, so the text centers between the two. */}
       <div
@@ -266,7 +268,7 @@ export default function Home() {
         className={cn(
           "relative mx-auto w-full flex flex-col gap-4",
           gutters,
-          onGrid ? "min-h-[90svh] max-w-[636px] items-center justify-center pb-20 pt-[132px] text-center" : "max-w-[608px]"
+          onGrid ? "min-h-[90svh] max-w-[636px] items-center justify-center pb-20 pt-[132px] text-center" : columnWidth
         )}
       >
 
@@ -337,7 +339,7 @@ export default function Home() {
       {/* Selected Work: breaks out of the text column */}
       <motion.div data-home="carousel" {...block(0.32, prefersReducedMotion)} className={cn((version === 1 || isTransition) && "mt-6 md:mt-10", version === 2 && "mt-20", titles && "mt-9", titles === "caps" && "mt-12 md:mt-14")}>
         {titles && (
-          <div className={cn("mx-auto w-full max-w-[608px]", gutters)}>
+          <div className={cn("mx-auto w-full", columnWidth, gutters)}>
             <SectionTitle id="carousel-label" variant={titles} delay={0} fullBleed>Selected work</SectionTitle>
           </div>
         )}
@@ -350,7 +352,7 @@ export default function Home() {
         className={cn(
           "relative mx-auto w-full",
           gutters,
-          onGrid ? "max-w-[1248px]" : "max-w-[608px]",
+          onGrid ? "max-w-[1248px]" : columnWidth,
           version === 1 || isTransition ? "mt-6 md:mt-10" : "mt-20",
           onGrid && "md:mt-32",
           titles && "mt-9",

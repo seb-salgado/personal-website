@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { CaseStudyCardList } from "@/components/case-study-card"
 import { CaseStudyLayout } from "@/components/case-study-layout"
 import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import {
@@ -12,6 +12,7 @@ import {
   MediaCaption,
 } from "@/components/case-study-primitives"
 import { PTable1 } from "@/components/ui/p-table-1"
+import { tippleCard } from "@/lib/case-study-cards"
 import { LetiAppStoreReviews } from "@/components/leti-app-store-reviews"
 import { LetiShaderPrototype } from "@/components/leti-shader-prototype"
 import { LetiConversationExamples } from "@/components/leti-conversation-examples"
@@ -36,7 +37,7 @@ export function LetiCaseStudy() {
             />
           </Reveal>
 
-          <div className="max-w-[560px] mx-auto flex flex-col gap-[16px]">
+          <div className="max-w-column mx-auto flex flex-col gap-[16px]">
             <Reveal index={2}>
               <div className="flex flex-col gap-1">
                 <h1 className="text-base font-semibold text-[var(--color-fg)]">Leti: a voice-first conversation app</h1>
@@ -157,7 +158,7 @@ export function LetiCaseStudy() {
       </figure>
       </Reveal>
 
-      <Reveal index={11} className="max-w-[560px] mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">
+      <Reveal index={11} className="max-w-column mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">
         <p>
           The experiment compared:
         </p>
@@ -208,7 +209,7 @@ export function LetiCaseStudy() {
       />
       </Reveal>
 
-      <Reveal index={14} className="max-w-[560px] mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">
+      <Reveal index={14} className="max-w-column mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">
         <p>
           The experiment increased engagement depth:
         </p>
@@ -350,43 +351,26 @@ export function LetiCaseStudy() {
       </TextSection>
       </Reveal>
 
-      <Reveal index={26} className="max-w-[560px] mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
+      <Reveal index={26} className="max-w-column mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
         <h2 className="font-medium">Acknowledgments</h2>
         <p className="font-normal leading-[1.4em]">
           The work shown here was made alongside a small team I was lucky to work with: Will Wynne (CPO), and engineers Hakan Özdemir, Diego Rodriguez, Harris Kalash, and George Bakogiannis.
         </p>
       </Reveal>
 
-      <Reveal index={27} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
+      <Reveal index={27} className="max-w-column mx-auto w-full flex flex-col mt-10 md:mt-0">
         <div className="h-px bg-[var(--color-border)]" />
         <div className="h-[80px]" />
-        <Link href="/case-studies/tipple" className="group block">
-          <article className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] cursor-pointer hover:bg-[var(--color-surface)] active:scale-[0.99] transition-colors">
-            <ImageBlock
-              src="/assets/tipple/cover.jpg"
-              alt="Tipple: a gamified app for drinking less"
-              width={1680}
-              height={1260}
-              className="shadow-[inset_0_0_0_1px_rgba(0,0,0,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)] rounded-none"
-            />
-            <div className="flex flex-col gap-1 p-4">
-              <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">
-                Tipple: a gamified app for drinking less
-              </h2>
-              <p className="text-sm leading-[1.45] text-[var(--color-fg-muted)]">
-                Designing the engagement loops and rewards behind a healthier relationship with alcohol.
-              </p>
-            </div>
-          </article>
-        </Link>
-        <div className="flex justify-between gap-6 mt-[80px]">
+        <CaseStudyCardList studies={[tippleCard]} layout="zoom" />
+        <div className="flex justify-between gap-2 sm:gap-6 mt-[80px]">
           {socials.map((s) => (
             <DirectionalUnderline
               as="a"
               key={s.label}
               href={s.href}
               target={s.href.startsWith("mailto:") ? undefined : "_blank"}
-              className="group flex items-center text-base font-medium"
+              // Stays at 16px on phones, like on the home page: at 18px the four links don't fit on one line
+              className="group flex items-center text-base font-medium max-sm:text-[1rem]"
               style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
             >
               {s.label}

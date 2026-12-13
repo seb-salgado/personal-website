@@ -21,7 +21,7 @@ export function CaseStudyCover({ study, layout, videoRef }: {
   videoRef?: React.RefObject<HTMLVideoElement | null>
 }) {
   // Twice the cover's widest size, for retina screens
-  const width = { stacked: "w_1120", zoom: "w_1120", horizontal: "w_1584", column: "w_1788", "spacious-column": "w_1788" }[layout]
+  const width = { stacked: "w_1120", zoom: "w_1200", horizontal: "w_1584", column: "w_1788", "spacious-column": "w_1788" }[layout]
   if (study.coverVideo) {
     return (
       <video

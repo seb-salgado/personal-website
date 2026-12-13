@@ -76,6 +76,9 @@ body:has([data-font="neue-montreal"]) [role="dialog"] {
 @theme {
   --font-mono: "IBM Plex Mono", monospace;
 
+  /* max-w-column: the text column of the case studies, and of the home page from version 18 up */
+  --container-column: 600px;
+
   --color-gunmetal-900: #1f2125;
   --color-gunmetal-800: #282b30;
   --color-gunmetal-700: #34383e;
@@ -168,8 +171,8 @@ body:has([data-design]) [role="dialog"] [data-slot="field"] > div:first-child {
   row-gap: 6px;
 }
 
-/* Home version 3. One step up for text-base and text-sm: 16 becomes 18, 14 becomes 16.
-   Line heights are ratios, so they grow along. */
+/* The home page from version 3 and the case studies. One step up for text-base and text-sm:
+   16 becomes 18, 14 becomes 16. Line heights are ratios, so they grow along. */
 [data-type-scale="large"] {
   --text-base: 1.125rem;
   --text-sm: 1rem;

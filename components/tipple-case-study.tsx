@@ -1,11 +1,12 @@
 "use client"
 
-import Link from "next/link"
 import type { ReactNode } from "react"
+import { CaseStudyCardList } from "@/components/case-study-card"
 import { CaseStudyLayout } from "@/components/case-study-layout"
 import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import { Reveal, TextSection, ImageBlock, MetadataRow } from "@/components/case-study-primitives"
 import { PTable1 } from "@/components/ui/p-table-1"
+import { letiCard } from "@/lib/case-study-cards"
 import { EngagementLoopsAnimatedA14 } from "@/components/tipple-engagement-loops/animated-a14"
 import { TippleDeviceVideo } from "@/components/tipple-device-video"
 
@@ -15,8 +16,6 @@ const socials = [
   { label: "GitHub", href: "https://github.com/seb-salgado" },
   { label: "Email", href: "mailto:hi@sebsalgado.com" },
 ]
-
-const LETI_COVER_POSTER = "https://res.cloudinary.com/dcewfztrv/video/upload/so_0,q_auto:best,w_1120,c_limit,f_jpg/v1784398182/voiced-voice-mode-chat_upbhjc.jpg"
 
 // The uploads are transparent WebMs with the bezel baked in, which Safari can't show.
 // Cropping to the phone screen gives the same 514×1114 (2x) MP4 the weekly recap uses.
@@ -33,13 +32,13 @@ const DRY_DAY_STREAK_VIDEO = deviceVideo("v1797128836/v2-dry-day-streak-and-cale
 
 // Body text that continues the section above it, after a figure or table.
 function Prose({ children }: { children: ReactNode }) {
-  return <div className="max-w-[560px] mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">{children}</div>
+  return <div className="max-w-column mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">{children}</div>
 }
 
 // A results table with its footnote, in the text column.
 function ResultsTable({ columns, rows, note }: { columns: Array<{ key: string; label: string; align?: "left" | "right" }>; rows: Array<Record<string, ReactNode>>; note: ReactNode }) {
   return (
-    <div className="max-w-[560px] mx-auto w-full flex flex-col gap-2 my-4">
+    <div className="max-w-column mx-auto w-full flex flex-col gap-2 my-4">
       <PTable1 columns={columns} rows={rows} />
       <p className="text-sm leading-[1.4em] text-[var(--color-fg-muted)]">{note}</p>
     </div>
@@ -60,7 +59,7 @@ export function TippleCaseStudy() {
             />
           </Reveal>
 
-          <div className="max-w-[560px] mx-auto w-full flex flex-col gap-[16px]">
+          <div className="max-w-column mx-auto w-full flex flex-col gap-[16px]">
             <Reveal index={2}>
               <h1 className="text-base font-semibold text-[var(--color-fg)]">Tipple: a gamified app for drinking less</h1>
             </Reveal>
@@ -431,37 +430,24 @@ export function TippleCaseStudy() {
         </TextSection>
       </Reveal>
 
-      <Reveal index={28} className="max-w-[560px] mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
+      <Reveal index={28} className="max-w-column mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
         <h2 className="font-medium">Acknowledgments</h2>
         <p className="font-normal leading-[1.4em]">The work shown here was made alongside three brilliant people: Will Wynne (CPO), Hakan Özdemir (full stack engineer) and Uģis Bērziņš (lead tech artist).</p>
       </Reveal>
 
-      <Reveal index={29} className="max-w-[560px] mx-auto w-full flex flex-col mt-10 md:mt-0">
+      <Reveal index={29} className="max-w-column mx-auto w-full flex flex-col mt-10 md:mt-0">
         <div className="h-px bg-[var(--color-border)]" />
         <div className="h-[80px]" />
-        <Link href="/case-studies/leti" className="group block">
-          <article className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] cursor-pointer hover:bg-[var(--color-surface)] active:scale-[0.99] transition-colors">
-            <ImageBlock
-              src={LETI_COVER_POSTER}
-              alt="Leti: a voice-first conversation app"
-              width={1120}
-              height={840}
-              className="shadow-[inset_0_0_0_1px_rgba(0,0,0,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)] rounded-none"
-            />
-            <div className="flex flex-col gap-1 p-4">
-              <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">Leti: a voice-first conversation app</h2>
-              <p className="text-sm leading-[1.45] text-[var(--color-fg-muted)]">Owning product design end to end, from system prompt to shipped App Store product.</p>
-            </div>
-          </article>
-        </Link>
-        <div className="flex justify-between gap-6 mt-[80px]">
+        <CaseStudyCardList studies={[letiCard]} layout="zoom" />
+        <div className="flex justify-between gap-2 sm:gap-6 mt-[80px]">
           {socials.map((s) => (
             <DirectionalUnderline
               as="a"
               key={s.label}
               href={s.href}
               target={s.href.startsWith("mailto:") ? undefined : "_blank"}
-              className="group flex items-center text-base font-medium"
+              // Stays at 16px on phones, like on the home page: at 18px the four links don't fit on one line
+              className="group flex items-center text-base font-medium max-sm:text-[1rem]"
               style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
             >
               {s.label}
