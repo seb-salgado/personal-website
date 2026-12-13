@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { motion, useReducedMotion } from "motion/react"
+import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import { block, revealDelay } from "@/lib/reveal"
 
 // One block in the page-load reveal chain. `index` is its position in that chain —
@@ -43,7 +44,7 @@ export function TextSection({
 }) {
   return (
     <div className="max-w-column mx-auto flex flex-col gap-1">
-      <h2 className="text-base font-semibold text-[var(--color-fg)]">{heading}</h2>
+      <h2 className="text-base font-medium text-[var(--color-fg)]">{heading}</h2>
       <div className="flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">
         {children}
       </div>
@@ -163,19 +164,34 @@ export function VideoBlock({
 export function MetadataRow({
   items,
 }: {
-  items: Array<{ label: string; value: string }>
+  items: Array<{ label: string; value: string; href?: string }>
 }) {
   return (
     <div
       className="grid gap-y-3"
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
     >
-      {items.map(({ label, value }) => (
+      {items.map(({ label, value, href }) => (
         <div key={label} className="flex flex-col gap-0.5">
           <span className="text-base text-[var(--color-fg)]" style={{ opacity: 0.7 }}>
             {label}
           </span>
-          <span className="text-base text-[var(--color-fg)]">{value}</span>
+          {href ? (
+            <DirectionalUnderline
+              as="a"
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center self-start text-base text-[var(--color-fg)]"
+            >
+              {value}
+              <svg className="ml-[0.3em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </DirectionalUnderline>
+          ) : (
+            <span className="text-base text-[var(--color-fg)]">{value}</span>
+          )}
         </div>
       ))}
     </div>

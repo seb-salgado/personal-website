@@ -121,7 +121,7 @@ export function VoiceToggleButton({
       aria-label={voiceEnabled ? "Voice On" : "Try Voice"}
       onClick={onToggleVoice}
       className={cn(
-        "relative flex h-11 w-[116px] cursor-pointer select-none items-center justify-center overflow-hidden rounded-full border border-transparent bg-[var(--color-fg)] text-base font-semibold text-[var(--color-bg)] transition-[background-color,border-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 focus-visible:rounded-full active:scale-[0.98] motion-reduce:transition-none",
+        "relative flex h-11 w-[116px] cursor-pointer select-none items-center justify-center overflow-hidden rounded-full border border-transparent bg-[var(--color-fg)] text-base font-medium text-[var(--color-bg)] transition-[background-color,border-color,opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-90 focus-visible:rounded-full active:scale-[0.98] motion-reduce:transition-none",
         className,
         voiceEnabled && "border-white bg-white/15 text-white hover:bg-white/15"
       )}

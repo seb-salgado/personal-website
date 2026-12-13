@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { CaseStudyBreadcrumb } from "@/components/case-study-breadcrumb"
 import { Reveal } from "@/components/case-study-primitives"
+import { hasNeueMontreal } from "@/components/home-version-switcher"
 import { DirectionalUnderline } from "@/components/ui/directional-underline"
 
 type FooterLink = { label: string; href: string }
@@ -22,7 +23,11 @@ export function CaseStudyLayout({
   breadcrumbPage?: string
 }) {
   return (
-    <main data-type-scale="large" className="min-h-screen flex items-start justify-center px-6 pt-10 md:pt-[60px] lg:pt-[80px] pb-10 md:pb-[60px] lg:pb-[80px]">
+    <main
+      data-font={hasNeueMontreal ? "neue-montreal" : undefined}
+      data-type-scale="large"
+      className="min-h-screen flex items-start justify-center px-6 pt-10 md:pt-[60px] lg:pt-[80px] pb-10 md:pb-[60px] lg:pb-[80px]"
+    >
       <div className="relative w-full max-w-[840px] flex flex-col gap-[40px] md:gap-[80px]">
         {readTime && (
           <Reveal

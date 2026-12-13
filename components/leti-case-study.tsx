@@ -40,7 +40,7 @@ export function LetiCaseStudy() {
           <div className="max-w-column mx-auto flex flex-col gap-[16px]">
             <Reveal index={2}>
               <div className="flex flex-col gap-1">
-                <h1 className="text-base font-semibold text-[var(--color-fg)]">Leti: a voice-first conversation app</h1>
+                <h1 className="text-base font-medium text-[var(--color-fg)]">Leti: a voice-first conversation app</h1>
                 <p className="text-base font-normal text-[var(--color-fg)] leading-[1.4em]">
                   Leti is an iOS app where people speak their mind and find clarity through conversation.
                 </p>

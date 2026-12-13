@@ -36,9 +36,14 @@ body:has([data-font="neue-montreal"]) [role="dialog"] {
   font-family: "PP Neue Montreal", var(--font-geist), system-ui, sans-serif;
 }
 
-/* Medium where the rest of V16 and V17 is semi-bold */
+/* The engagement loops diagram sets its own font on its labels */
+[data-font="neue-montreal"] [data-default-ellipse-ratio] text {
+  font-family: "PP Neue Montreal", var(--font-geist), system-ui, sans-serif;
+}
+
+/* Medium where the rest of V16 and V17 is semi-bold. The case studies' breadcrumb stays regular. */
 [data-font="neue-montreal"] :is(
-  nav a,
+  nav:not([aria-label="breadcrumb"]) a,
   [data-home="hero"] p a,
   [data-surf-toggle],
   figcaption span

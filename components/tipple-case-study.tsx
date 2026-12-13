@@ -61,14 +61,14 @@ export function TippleCaseStudy() {
 
           <div className="max-w-column mx-auto w-full flex flex-col gap-[16px]">
             <Reveal index={2}>
-              <h1 className="text-base font-semibold text-[var(--color-fg)]">Tipple: a gamified app for drinking less</h1>
+              <h1 className="text-base font-medium text-[var(--color-fg)]">Tipple: a gamified app for drinking less</h1>
             </Reveal>
 
             <Reveal index={3}>
               <MetadataRow
                 items={[
                   { label: "Company", value: "Sounding" },
-                  { label: "App", value: "Tipple" },
+                  { label: "App", value: "Tipple", href: "https://apps.apple.com/us/app/tipple-alcohol-moderation-pet/id6762130998" },
                   { label: "Year", value: "2026" },
                 ]}
               />
@@ -137,7 +137,8 @@ export function TippleCaseStudy() {
           </Reveal>
 
           <Reveal index={8}>
-            <EngagementLoopsAnimatedA14 className="mt-4 md:mt-8" />
+            {/* Its names are semi-bold on their own; everything on this page is medium at most */}
+            <EngagementLoopsAnimatedA14 className="mt-4 md:mt-8 [&_text[font-weight='600']]:font-medium" />
           </Reveal>
         </div>
       </div>
