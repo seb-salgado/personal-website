@@ -7,12 +7,13 @@ import { AnimatedBackground } from "@/components/motion-primitives/animated-back
 import type { CaseStudyCardData } from "@/lib/case-study-cards"
 import { cn } from "@/lib/utils"
 
-/** horizontal: text in 4 of 12 columns on the left, cover in the other 8, from 768px up. */
-export type CaseStudyCardLayout = "stacked" | "horizontal"
+/** horizontal: text in 4 of 12 columns on the left, cover in the other 8, from 768px up.
+    column: stacked, in a 9 column wide list next to a section title. */
+export type CaseStudyCardLayout = "stacked" | "horizontal" | "column"
 
 function Cover({ study, layout }: { study: CaseStudyCardData; layout: CaseStudyCardLayout }) {
   // Twice the cover's widest size, for retina screens
-  const width = layout === "horizontal" ? "w_1584" : "w_1120"
+  const width = { stacked: "w_1120", horizontal: "w_1584", column: "w_1788" }[layout]
   if (study.coverVideo) {
     return (
       <video
@@ -65,6 +66,8 @@ interface CaseStudyCardProps {
 // render a still copy of the card to morph out of.
 export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCardProps) {
   const horizontal = layout === "horizontal"
+  const inColumn = layout === "column"
+  const Title = inColumn ? "h3" : "h2"
   return (
     <div className={cn("p-3", horizontal && "md:grid md:grid-cols-12 md:gap-x-6")}>
       <div
@@ -76,9 +79,10 @@ export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCar
         {cover ?? <Cover study={study} layout={layout} />}
       </div>
       <div className={cn("flex flex-col gap-1 pt-3", horizontal && "md:order-first md:col-span-4 md:pt-0")}>
-        <h2 className="text-base font-medium leading-[1.3] text-[var(--color-fg)]">
+        {/* Under a section title it stays at 500, where the home grid turns font-medium into 600 */}
+        <Title className={cn("text-base leading-[1.3] text-[var(--color-fg)]", inColumn ? "font-[500]" : "font-medium")}>
           {study.title}
-        </h2>
+        </Title>
         <p className="text-sm leading-[1.45] text-[var(--color-fg-muted)]">
           {study.description}
         </p>
@@ -98,7 +102,7 @@ interface CaseStudyCardListProps {
 
 // Same hover as the homepage's experience list: no card surface at rest, one shared
 // highlight that slides between items.
-export function CaseStudyCardList({ studies, layout, openSlug, prefetch, onCardClick }: CaseStudyCardListProps) {
+export function CaseStudyCardList({ studies, layout = "stacked", openSlug, prefetch, onCardClick }: CaseStudyCardListProps) {
   const [isTouch, setIsTouch] = useState(false)
 
   useEffect(() => {
@@ -120,7 +124,7 @@ export function CaseStudyCardList({ studies, layout, openSlug, prefetch, onCardC
             href={`/case-studies/${study.slug}`}
             prefetch={prefetch}
             // Plus the cards' own 12px padding: 32px between them on mobile, 48px on desktop
-            className={cn("relative block", layout === "horizontal" && i > 0 && "mt-2 md:mt-6")}
+            className={cn("relative block", layout !== "stacked" && i > 0 && "mt-2 md:mt-6")}
             style={{ opacity: openSlug === study.slug ? 0 : 1 }}
             onClick={(e) => onCardClick?.(study, e)}
           >

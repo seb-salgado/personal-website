@@ -4,12 +4,13 @@ import { motion, useAnimation, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CaseStudyCard, type CaseStudyCardLayout } from "@/components/case-study-card";
+import { CaseStudyCard } from "@/components/case-study-card";
 import { Button } from "@/components/ui/button";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { CaseStudyCardData } from "@/lib/case-study-cards";
+import { cn } from "@/lib/utils";
 
 // Sibling of JobExperienceModal: same curve, durations, radius, colors and backdrop, and
 // the same clip-path trick. There the row opens up into a bigger modal; here the card
@@ -20,9 +21,18 @@ const EXIT = { duration: 0.2, ease: EASE };
 const HIDDEN = { opacity: 0, filter: "blur(4px)" };
 const SHOWN = { opacity: 1, filter: "blur(0px)" };
 
+// Without the morph: a plain dialog that scales up a touch from its own center and leaves
+// faster than it came. The full transform string keeps it on the compositor.
+const POP_FROM = { opacity: 0, transform: "scale(0.96)" };
+const POP_SHOWN = { opacity: 1, transform: "scale(1)" };
+const POP_ENTER = { duration: 0.2, ease: EASE };
+const POP_EXIT = { duration: 0.15, ease: EASE };
+
 interface CaseStudyPasswordModalProps {
   study: CaseStudyCardData;
-  layout?: CaseStudyCardLayout;
+  /** Open out of the card and close back into it. Off, it's a regular pop-up. */
+  morph?: boolean;
+  /** The clicked card: where the morph starts and where focus returns. */
   origin: HTMLElement;
   onClose: () => void;
   onCloseStart?: () => void;
@@ -47,7 +57,7 @@ function paintCover(canvas: HTMLCanvasElement, source: HTMLVideoElement | HTMLIm
   ctx.drawImage(source, (w - sw * scale) / 2, (h - sh * scale) / 2, sw * scale, sh * scale);
 }
 
-export function CaseStudyPasswordModal({ study, layout, origin, onClose, onCloseStart, onUnlock }: CaseStudyPasswordModalProps) {
+export function CaseStudyPasswordModal({ study, morph = true, origin, onClose, onCloseStart, onUnlock }: CaseStudyPasswordModalProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -88,7 +98,24 @@ export function CaseStudyPasswordModal({ study, layout, origin, onClose, onClose
     return { cardClip: clip(card), dialogClip: clip(dialog), dx, dy };
   };
 
+  const focusInput = () => {
+    // Skipped on touch, where it would throw the keyboard over the modal.
+    if (window.matchMedia("(hover: hover)").matches) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  };
+
   useLayoutEffect(() => {
+    if (!morph) {
+      contentControls.set(prefersReducedMotion ? { opacity: 0 } : POP_FROM);
+      const rafId = requestAnimationFrame(() => {
+        contentControls.start({ ...(prefersReducedMotion ? { opacity: 1 } : POP_SHOWN), transition: POP_ENTER });
+      });
+      backdropControls.start({ opacity: 1, transition: POP_ENTER });
+      focusInput();
+      return () => cancelAnimationFrame(rafId);
+    }
+
     const { cardClip, dialogClip, dx, dy } = measure();
     const cover = origin.querySelector<HTMLVideoElement | HTMLImageElement>("[data-cover]");
     const video = cover instanceof HTMLVideoElement ? cover : null;
@@ -122,10 +149,7 @@ export function CaseStudyPasswordModal({ study, layout, origin, onClose, onClose
     }
     backdropControls.start({ opacity: 1, transition: EXIT });
 
-    // Skipped on touch, where it would throw the keyboard over the modal.
-    if (window.matchMedia("(hover: hover)").matches) {
-      inputRef.current?.focus({ preventScroll: true });
-    }
+    focusInput();
 
     const onResize = () => {
       if (!isExitingRef.current) layerControls.set({ clipPath: measure().dialogClip });
@@ -172,7 +196,12 @@ export function CaseStudyPasswordModal({ study, layout, origin, onClose, onClose
     isExitingRef.current = true;
     onCloseStart?.();
 
-    if (prefersReducedMotion) {
+    if (!morph) {
+      await Promise.all([
+        backdropControls.start({ opacity: 0, transition: POP_EXIT }),
+        contentControls.start({ ...(prefersReducedMotion ? { opacity: 0 } : POP_FROM), transition: POP_EXIT }),
+      ]);
+    } else if (prefersReducedMotion) {
       await Promise.all([
         backdropControls.start({ opacity: 0, transition: EXIT }),
         layerControls.start({ opacity: 0, transition: EXIT }),
@@ -237,17 +266,21 @@ export function CaseStudyPasswordModal({ study, layout, origin, onClose, onClose
         onClick={handleClose}
       />
 
-      {/* clip-path also clips hit-testing, so clicks outside the shape reach the backdrop */}
+      {/* Clicks outside the dialog have to reach the backdrop. In the morph the clip-path takes
+          care of that, since it also clips hit-testing. */}
       <motion.div
         ref={layerRef}
         animate={layerControls}
-        // Portaled out of <main>, so it has to bring the text size along
+        // Portaled out of <main>, so it has to bring the text size and weight along
+        style={{ "--font-weight-medium": getComputedStyle(origin).getPropertyValue("--font-weight-medium") } as React.CSSProperties}
         data-type-scale={origin.closest<HTMLElement>("[data-type-scale]")?.dataset.typeScale}
-        className="fixed inset-y-0 left-0 right-[var(--scrollbar-gap,0px)] z-[10001]"
+        className={cn("fixed inset-y-0 left-0 right-[var(--scrollbar-gap,0px)] z-[10001]", !morph && "pointer-events-none")}
       >
-        <motion.div ref={cardRef} animate={cardControls} aria-hidden className="pointer-events-none absolute">
-          <CaseStudyCard study={study} layout={layout} cover={<canvas ref={canvasRef} className="h-full w-full object-cover" />} />
-        </motion.div>
+        {morph && (
+          <motion.div ref={cardRef} animate={cardControls} aria-hidden className="pointer-events-none absolute">
+            <CaseStudyCard study={study} cover={<canvas ref={canvasRef} className="h-full w-full object-cover" />} />
+          </motion.div>
+        )}
 
         <div className="flex h-full items-center justify-center px-6">
           <div
@@ -258,7 +291,14 @@ export function CaseStudyPasswordModal({ study, layout, origin, onClose, onClose
             aria-describedby={descriptionId}
             className="relative w-full max-w-[400px]"
           >
-            <motion.div animate={contentControls} className="flex flex-col gap-5 rounded-xl p-5 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
+            <motion.div
+              animate={contentControls}
+              className={cn(
+                "flex flex-col gap-5 rounded-xl p-5 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]",
+                // The morph paints its background on the clipped layer instead
+                !morph && "pointer-events-auto bg-[var(--color-bg)]"
+              )}
+            >
               <Button
                 variant="ghost"
                 size="icon"

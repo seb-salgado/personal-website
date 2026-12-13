@@ -31,10 +31,12 @@ export type PasswordModalState = "open" | "closing" | "closed";
 
 interface SelectedWorkCardsProps {
   layout?: CaseStudyCardLayout;
+  /** Whether the password modal opens out of the clicked card. */
+  morph?: boolean;
   onModalStateChange: (state: PasswordModalState) => void;
 }
 
-export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, onModalStateChange }: SelectedWorkCardsProps) {
+export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph = true, onModalStateChange }: SelectedWorkCardsProps) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [selected, setSelected] = useState<CaseStudyCardData | null>(null);
@@ -77,7 +79,7 @@ export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, onMod
         <CaseStudyCardList
           studies={caseStudyCards}
           layout={layout}
-          openSlug={selected?.slug}
+          openSlug={morph ? selected?.slug : undefined}
           prefetch={false}
           onCardClick={handleClick}
         />
@@ -87,7 +89,7 @@ export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, onMod
         <CaseStudyPasswordModal
           key={selected.slug}
           study={selected}
-          layout={layout}
+          morph={morph}
           origin={originRef.current}
           onCloseStart={() => onModalStateChange("closing")}
           onClose={handleClose}
