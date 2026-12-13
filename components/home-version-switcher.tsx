@@ -15,10 +15,19 @@ import { ChevronDown } from "lucide-react";
 // 10: version 3 with the experience list on 4 columns instead of 6
 // 11–15: Codex's five takes on everything below version 3's carousel (components/home)
 // 16: version 9 with PP Neue Montreal, more space and a static experience list
-const hasNeueMontreal = process.env.NEXT_PUBLIC_HAS_NEUE_MONTREAL === "true";
+// 17: the short-term one to ship. The live page in PP Neue Montreal, with the screens carousel
+//     instead of the video and password row, the case study cards below it, and
+//     a static experience list
+// 18: version 17 with text one size up, medium instead of semi-bold, and covers that zoom
+//     on hover instead of the moving highlight
+// 19–22: version 18 with small section titles (components/section-title.tsx): above the
+//     section, in the left margin, version 19 in 13px capitals with left-aligned testimonials
+//     and a bit more space between sections, and with a line
+export const hasNeueMontreal = process.env.NEXT_PUBLIC_HAS_NEUE_MONTREAL === "true";
 export const HOME_VERSIONS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
   ...(hasNeueMontreal ? [16] as const : []),
+  17, 18, 19, 20, 21, 22,
 ] as const;
 export type HomeVersion = (typeof HOME_VERSIONS)[number];
 
@@ -26,12 +35,15 @@ export type HomeVersion = (typeof HOME_VERSIONS)[number];
 // in progress shows on the live site until this changes.
 const LIVE_VERSION: HomeVersion = 1;
 // The one being worked on, and what the switcher starts on
-const CURRENT_VERSION: HomeVersion = hasNeueMontreal ? 16 : 9;
-const CAN_SWITCH =
+const CURRENT_VERSION: HomeVersion = 21;
+export const CAN_SWITCH =
   process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
 const DEFAULT_VERSION = CAN_SWITCH ? CURRENT_VERSION : LIVE_VERSION;
 
-export const isIteration = (version: HomeVersion) => version >= 4 && version !== 10;
+// The menu, the 1200px grid and the always-light theme. Versions 1, 2 and 17 and up keep the live
+// site's narrow column and its light/dark toggle.
+export const isOnGrid = (version: HomeVersion) => version >= 3 && version < 17;
+export const isIteration = (version: HomeVersion) => version >= 4 && version !== 10 && version < 17;
 
 // Named after the number of versions, so adding one shows the current version instead of the
 // last pick

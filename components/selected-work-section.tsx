@@ -33,10 +33,12 @@ interface SelectedWorkCardsProps {
   layout?: CaseStudyCardLayout;
   /** Whether the password modal opens out of the clicked card. */
   morph?: boolean;
+  /** Ask for the password even when this browser already entered it. */
+  alwaysAsk?: boolean;
   onModalStateChange: (state: PasswordModalState) => void;
 }
 
-export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph = true, onModalStateChange }: SelectedWorkCardsProps) {
+export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph = true, alwaysAsk = false, onModalStateChange }: SelectedWorkCardsProps) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [selected, setSelected] = useState<CaseStudyCardData | null>(null);
@@ -59,7 +61,7 @@ export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph
   }, []);
 
   const handleClick = (study: CaseStudyCardData, e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (unlockedRef.current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if ((unlockedRef.current && !alwaysAsk) || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (selected) return;
     originRef.current = e.currentTarget;

@@ -1,11 +1,11 @@
 import type { NextConfig } from "next";
 import { existsSync } from "node:fs";
 
-// Only offer the typeface trial on machines with both local font files.
+// Only offer the typeface trial on machines with the local font files.
 const hasNeueMontreal =
   process.env.NODE_ENV === "development" &&
-  ["Regular", "Semibold"].every((weight) =>
-    existsSync(`public/fonts/pp-neue-montreal/PPNeueMontreal-${weight}.otf`)
+  ["Regular.woff2", "Medium.woff2", "Semibold.otf", "Italic.otf"].every((file) =>
+    existsSync(`public/fonts/pp-neue-montreal/PPNeueMontreal-${file}`)
   );
 
 const nextConfig: NextConfig = {

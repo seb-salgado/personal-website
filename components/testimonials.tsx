@@ -2,6 +2,7 @@
 
 import { useState, useRef, useLayoutEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, animate } from "motion/react";
+import { cn } from "@/lib/utils";
 
 const THRESHOLD = 50;
 const DRAG_RANGE = 160; // distance over which exit values are fully reached
@@ -58,7 +59,8 @@ const reducedMotionVariants = {
   exit: { opacity: 0 },
 };
 
-export function Testimonials() {
+/** left: the dots move to the left edge too, and the arrows sit together on the right. */
+export function Testimonials({ align = "center" }: { align?: "center" | "left" }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [minHeight, setMinHeight] = useState<number | undefined>(undefined);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -140,6 +142,55 @@ export function Testimonials() {
   const t = testimonials[activeIndex];
   const activeVariants = prefersReducedMotion ? reducedMotionVariants : variants;
 
+  const previous = (
+    <button
+      type="button"
+      aria-label="Previous testimonial"
+      onClick={() => navigate(-1)}
+      className="flex items-center justify-center transition-opacity duration-150 [@media(hover:hover)]:opacity-40 hover:opacity-100"
+      style={{ minHeight: 24, minWidth: 24, color: "var(--color-fg)" }}
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8.5 2.5L4 7l4.5 4.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+  const dots = (
+    <div className="flex items-center gap-2">
+      {testimonials.map((_, i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => goTo(i)}
+          aria-label={`Go to testimonial ${i + 1}`}
+          className="flex items-center justify-center"
+          style={{ minHeight: 24, minWidth: 6 }}
+        >
+          <div
+            className="h-[6px] w-[6px] rounded-full transition-opacity duration-300"
+            style={{
+              background: i === activeIndex ? "var(--color-fg)" : "var(--color-border)",
+              opacity: i === activeIndex ? 0.6 : 0.4,
+            }}
+          />
+        </button>
+      ))}
+    </div>
+  );
+  const next = (
+    <button
+      type="button"
+      aria-label="Next testimonial"
+      onClick={() => navigate(1)}
+      className="flex items-center justify-center transition-opacity duration-150 [@media(hover:hover)]:opacity-40 hover:opacity-100"
+      style={{ minHeight: 24, minWidth: 24, color: "var(--color-fg)" }}
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.5 2.5L10 7l-4.5 4.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+
   return (
     <div className="relative flex flex-col gap-3">
       {/* Hidden measurement container — renders all full cards to find the tallest */}
@@ -172,7 +223,7 @@ export function Testimonials() {
             ease,
           }}
           style={{ x: dragX, opacity: dragOpacity }}
-          className="flex flex-col items-center text-center select-none cursor-grab active:cursor-grabbing"
+          className={cn("flex flex-col select-none cursor-grab active:cursor-grabbing", align === "center" && "items-center text-center")}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -201,50 +252,14 @@ export function Testimonials() {
 
       {/* Progress nav */}
       <div className="flex items-center justify-between w-full">
-        <button
-          type="button"
-          aria-label="Previous testimonial"
-          onClick={() => navigate(-1)}
-          className="flex items-center justify-center transition-opacity duration-150 [@media(hover:hover)]:opacity-40 hover:opacity-100"
-          style={{ minHeight: 24, minWidth: 24, color: "var(--color-fg)" }}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8.5 2.5L4 7l4.5 4.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-
-        <div className="flex items-center gap-2">
-          {testimonials.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => goTo(i)}
-              aria-label={`Go to testimonial ${i + 1}`}
-              className="flex items-center justify-center"
-              style={{ minHeight: 24, minWidth: 6 }}
-            >
-              <div
-                className="h-[6px] w-[6px] rounded-full transition-opacity duration-300"
-                style={{
-                  background: i === activeIndex ? "var(--color-fg)" : "var(--color-border)",
-                  opacity: i === activeIndex ? 0.6 : 0.4,
-                }}
-              />
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          aria-label="Next testimonial"
-          onClick={() => navigate(1)}
-          className="flex items-center justify-center transition-opacity duration-150 [@media(hover:hover)]:opacity-40 hover:opacity-100"
-          style={{ minHeight: 24, minWidth: 24, color: "var(--color-fg)" }}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5.5 2.5L10 7l-4.5 4.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        {align === "left" ? (
+          <>
+            {dots}
+            <div className="-mr-2 flex items-center gap-2">{previous}{next}</div>
+          </>
+        ) : (
+          <>{previous}{dots}{next}</>
+        )}
       </div>
     </div>
   );

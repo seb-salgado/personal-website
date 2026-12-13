@@ -13,12 +13,15 @@ import { Testimonials } from "@/components/testimonials";
 import { JobExperienceModal, type ExperienceItem, type OriginRects } from "@/components/job-experience-modal";
 import { SelectedWorkCards, SelectedWorkVideo, type PasswordModalState } from "@/components/selected-work-section";
 import { ScreensCarousel } from "@/components/screens-carousel";
+import { SectionTitle, type SectionTitleStyle } from "@/components/section-title";
 import { HomeNav } from "@/components/home-nav";
-import { HomeVersionSwitcher, isIteration, useHomeVersion } from "@/components/home-version-switcher";
+import { CAN_SWITCH, hasNeueMontreal, HomeVersionSwitcher, isIteration, isOnGrid, useHomeVersion, type HomeVersion } from "@/components/home-version-switcher";
 import { experience, socials } from "@/lib/home-content";
 import { HomeIteration } from "@/components/home-iterations";
 import { block } from "@/lib/reveal";
 import { cn } from "@/lib/utils";
+
+const sectionTitles: Partial<Record<HomeVersion, SectionTitleStyle>> = { 19: "above", 20: "margin", 21: "caps", 22: "rule" };
 
 // `hug` keeps the names on one line at their own width, so phones have room for the dates
 // next to version 3's larger text.
@@ -63,9 +66,18 @@ function ExperienceRowContent({ exp, hug }: { exp: ExperienceItem; hug?: boolean
 export default function Home() {
   const [version, setVersion] = useHomeVersion();
   const isV16 = version === 16;
-  // From version 3 on, the page sits on a 12 column, 1200px grid with 24px gutters. Text takes
-  // the middle 6 columns (588px).
-  const onGrid = version >= 3;
+  // The live layout with the carousel, the case study cards and a plain experience list
+  const isTransition = version >= 17;
+  // The same with bigger text, medium instead of semi-bold, and covers that zoom
+  const isV18Up = version >= 18;
+  // And with a small title on each section
+  const titles = sectionTitles[version];
+  const sectionName = (id: string, label: string) =>
+    titles ? { "aria-labelledby": `${id}-label` } : { "aria-label": label };
+  const neueMontreal = isV16 || (isTransition && hasNeueMontreal);
+  // From version 3 to 16, the page sits on a 12 column, 1200px grid with 24px
+  // gutters. Text takes the middle 6 columns (588px).
+  const onGrid = isOnGrid(version);
   // Iterations keep version 3's menu, bio and carousel and replace everything below.
   const iteration = isIteration(version);
   const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
@@ -220,16 +232,17 @@ export default function Home() {
   }, [cardX, cardY]);
 
   useEffect(() => {
-    if (isV16) return;
+    // Their experience list doesn't open, so the images are never shown
+    if (isV16 || isTransition) return;
     const images = experience.flatMap((exp) => exp.image ? [exp.image] : []);
     images.forEach((src) => { new Image().src = src; });
-  }, [isV16]);
+  }, [isV16, isTransition]);
 
   return (
     <main
-      data-font={isV16 ? "neue-montreal" : undefined}
+      data-font={neueMontreal ? "neue-montreal" : undefined}
       data-design={version >= 11 && version <= 15 ? version : undefined}
-      data-type-scale={onGrid ? "large" : undefined}
+      data-type-scale={onGrid || isV18Up ? "large" : undefined}
       className={cn(
         "min-h-screen relative overflow-visible",
         !iteration && "pb-10 md:pb-[60px] lg:pb-[80px]",
@@ -238,7 +251,7 @@ export default function Home() {
       style={{
         backgroundColor: "var(--color-bg)",
         // These are semi-bold where the others are medium
-        ...((version === 3 || version === 9 || version === 10 || isV16) && { "--font-weight-medium": 600 }),
+        ...((version === 3 || version === 9 || version === 10 || (neueMontreal && !isV18Up)) && { "--font-weight-medium": 600 }),
       } as React.CSSProperties}
     >
       {onGrid && <HomeNav />}
@@ -319,8 +332,13 @@ export default function Home() {
       </div>
 
       {/* Selected Work: breaks out of the text column */}
-      <motion.div data-home="carousel" {...block(0.32, prefersReducedMotion)} className={cn(version === 1 && "mt-6 md:mt-10", version === 2 && "mt-20")}>
-        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : 0.6} />}
+      <motion.div data-home="carousel" {...block(0.32, prefersReducedMotion)} className={cn((version === 1 || isTransition) && "mt-6 md:mt-10", version === 2 && "mt-20", titles && "mt-9", titles === "caps" && "mt-12 md:mt-14")}>
+        {titles && (
+          <div className="mx-auto w-full max-w-[608px] px-6">
+            <SectionTitle id="carousel-label" variant={titles} delay={0} fullBleed>Selected work</SectionTitle>
+          </div>
+        )}
+        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : isTransition ? 0.85 : 0.6} />}
       </motion.div>
 
       {iteration && <HomeIteration version={version} onModalStateChange={handlePasswordModalState} />}
@@ -329,16 +347,23 @@ export default function Home() {
         className={cn(
           "relative mx-auto w-full px-6",
           onGrid ? "max-w-[1248px]" : "max-w-[608px]",
-          version === 1 ? "mt-6 md:mt-10" : "mt-20",
-          onGrid && "md:mt-32"
+          version === 1 || isTransition ? "mt-6 md:mt-10" : "mt-20",
+          onGrid && "md:mt-32",
+          titles && "mt-9",
+          titles === "caps" && "mt-12 md:mt-14"
         )}
       >
-        <div className={cn("flex flex-col", version === 1 ? "gap-6" : "gap-20", onGrid && "md:gap-32")}>
+        {/* Version 21: 48px above each title, 56px from 768px up. Below the first one, 12px of it is
+            the experience section's margin or its last row's padding. */}
+        <div className={cn("flex flex-col", version === 1 || isTransition ? "gap-6" : "gap-20", onGrid && "md:gap-32", titles === "caps" && "gap-9 md:gap-11")}>
 
-          <section id="work" tabIndex={-1} aria-label="Work" className="scroll-mt-20 outline-none!">
+          <section id="work" tabIndex={-1} {...sectionName("work", "Work")} className="relative scroll-mt-20 outline-none!">
+            {titles && <SectionTitle id="work-label" variant={titles} delay={0.38}>Case studies</SectionTitle>}
             <SelectedWorkCards
-              layout={onGrid ? "horizontal" : "stacked"}
-              morph={!onGrid}
+              layout={onGrid ? "horizontal" : isV18Up ? "zoom" : "stacked"}
+              morph={!onGrid && !isTransition}
+              // So the pop-up can be reviewed; live, it's once every 12 hours
+              alwaysAsk={isV18Up && CAN_SWITCH}
               onModalStateChange={handlePasswordModalState}
             />
           </section>
@@ -347,12 +372,13 @@ export default function Home() {
               middle 4 in version 10 once they're wide enough for a row. Before that the rows highlight
               and open a modal, and in version 2 their own 12px padding doesn't count towards the
               section gap. */}
-          <section id="experience" tabIndex={-1} aria-label="Experience" className={cn("scroll-mt-20 outline-none!", onGrid && "md:grid md:grid-cols-12 md:gap-x-6")}>
+          <section id="experience" tabIndex={-1} {...sectionName("experience", "Experience")} className={cn("relative scroll-mt-20 outline-none!", titles && "mt-3", titles === "margin" && "lg:mt-0", onGrid && "md:grid md:grid-cols-12 md:gap-x-6")}>
+          {titles && <SectionTitle id="experience-label" variant={titles} delay={0.44} className="lg:mt-3.5">Experience</SectionTitle>}
           <motion.div
             {...block(0.44, prefersReducedMotion)}
             className={cn(
               "flex flex-col",
-              !onGrid && "-mx-2 sm:-mx-3",
+              !onGrid && !isTransition && "-mx-2 sm:-mx-3",
               version === 2 && "-my-3",
               onGrid && "max-md:mx-auto max-md:w-full max-md:max-w-[588px] md:col-span-6 md:col-start-4",
               version === 10 && "min-[70rem]:col-span-4 min-[70rem]:col-start-5"
@@ -369,6 +395,15 @@ export default function Home() {
                   ))}
                 </ul>
               </>
+            ) : isTransition ? (
+              // Under a title, the first row's own padding would push it away
+              <ul className={cn("flex flex-col", titles && "-mt-3", titles === "margin" && "lg:mt-0")}>
+                {experience.map((exp) => (
+                  <li key={exp.company} className="flex items-center justify-between gap-1 py-3">
+                    <ExperienceRowContent exp={exp} hug />
+                  </li>
+                ))}
+              </ul>
             ) : (
             <AnimatedBackground
               enableHover={!isTouch}
@@ -408,44 +443,51 @@ export default function Home() {
           </section>
 
           {/* Testimonials */}
-          <section id="testimonials" tabIndex={-1} aria-label="Testimonials" className={cn("scroll-mt-20 outline-none!", textColumn)}>
+          <section id="testimonials" tabIndex={-1} {...sectionName("testimonials", "Testimonials")} className={cn("relative scroll-mt-20 outline-none!", textColumn)}>
+            {titles && <SectionTitle id="testimonials-label" variant={titles} delay={0.52} className="lg:mt-1">Testimonials</SectionTitle>}
             <motion.div {...block(0.52, prefersReducedMotion)}>
               {/* Remounts because it measures its height for the column it's in */}
-              <Testimonials key={onGrid ? "grid" : "column"} />
+              <Testimonials key={onGrid ? "grid" : "column"} align={titles === "caps" ? "left" : "center"} />
             </motion.div>
           </section>
 
-          {/* Social links */}
-          <motion.div {...block(0.56, prefersReducedMotion)} className={cn("flex flex-wrap justify-between gap-2 sm:gap-x-6", version === 1 && "mt-2", textColumn)}>
-            {socials.map((s) => (
-              <DirectionalUnderline
-                as="a"
-                key={s.label}
-                href={s.href}
-                target={s.href.startsWith("mailto:") ? undefined : "_blank"}
-                // Stays at 16px on phones: at 18px the four links no longer fit on one line
-                className="group flex items-center text-base font-medium in-data-[type-scale=large]:max-sm:text-[1rem]"
-                style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
-              >
-                {s.label}
-                <svg
-                  className="ml-[0.3em] size-[0.55em]"
-                  fill="none"
-                  viewBox="-1 -1 12 12"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
+          {/* Social links. Only version 21 gives them a title. */}
+          <section
+            aria-labelledby={titles === "caps" ? "connect-label" : undefined}
+            className={cn((version === 1 || isTransition) && "mt-2", titles === "caps" && "mt-3", textColumn)}
+          >
+            {titles === "caps" && <SectionTitle id="connect-label" variant={titles} delay={0.56}>Connect</SectionTitle>}
+            <motion.div {...block(0.56, prefersReducedMotion)} className="flex flex-wrap justify-between gap-2 sm:gap-x-6">
+              {socials.map((s) => (
+                <DirectionalUnderline
+                  as="a"
+                  key={s.label}
+                  href={s.href}
+                  target={s.href.startsWith("mailto:") ? undefined : "_blank"}
+                  // Stays at 16px on phones: at 18px the four links no longer fit on one line
+                  className="group flex items-center text-base font-medium in-data-[type-scale=large]:max-sm:text-[1rem]"
+                  style={{ lineHeight: 1.5, color: "var(--color-fg)" }}
                 >
-                  <path
-                    d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </DirectionalUnderline>
-            ))}
-          </motion.div>
+                  {s.label}
+                  <svg
+                    className="ml-[0.3em] size-[0.55em]"
+                    fill="none"
+                    viewBox="-1 -1 12 12"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004"
+                      stroke="currentColor"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </DirectionalUnderline>
+              ))}
+            </motion.div>
+          </section>
         </div>
       </div>}
 

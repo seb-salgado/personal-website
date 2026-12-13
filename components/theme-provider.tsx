@@ -1,9 +1,9 @@
 "use client";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
-import { useHomeVersion } from "@/components/home-version-switcher";
+import { isOnGrid, useHomeVersion } from "@/components/home-version-switcher";
 
-// From version 3 on, home is always light. Forcing it, rather than saving it as the visitor's choice, has
-// it in place before the first paint and leaves the theme picked in versions 1 and 2 alone.
+// On the grid, home is always light. Forcing it, rather than saving it as the visitor's choice, has
+// it in place before the first paint and leaves the theme picked in the other versions alone.
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [version] = useHomeVersion();
   return (
@@ -11,7 +11,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       attribute="class"
       defaultTheme="system"
       enableSystem
-      forcedTheme={version >= 3 ? "light" : undefined}
+      forcedTheme={isOnGrid(version) ? "light" : undefined}
     >
       {children}
     </NextThemesProvider>
