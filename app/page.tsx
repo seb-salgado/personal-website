@@ -24,22 +24,22 @@ import { cn } from "@/lib/utils";
 const sectionTitles: Partial<Record<HomeVersion, SectionTitleStyle>> = { 19: "above", 20: "margin", 21: "caps", 22: "rule" };
 
 // `hug` keeps the names on one line at their own width, so phones have room for the dates
-// next to version 3's larger text.
-function ExperienceRowContent({ exp, hug }: { exp: ExperienceItem; hug?: boolean }) {
+// next to version 3's larger text. The logo's corners scale with its size.
+function ExperienceRowContent({ exp, hug, logoSize = 38 }: { exp: ExperienceItem; hug?: boolean; logoSize?: number }) {
   return (
     <>
       <div className={cn("flex items-center gap-3", hug && "shrink-0")}>
         <div
           data-morph="logo"
           className="shrink-0 overflow-hidden flex items-center justify-center"
-          style={{ width: 38, height: 38, borderRadius: 10.36, backgroundColor: "var(--color-surface)" }}
+          style={{ width: logoSize, height: logoSize, borderRadius: logoSize * (10.36 / 38), backgroundColor: "var(--color-surface)" }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={exp.logo}
             alt={exp.company}
-            width={38}
-            height={38}
+            width={logoSize}
+            height={logoSize}
             className="w-full h-full object-contain"
           />
         </div>
@@ -80,6 +80,8 @@ export default function Home() {
   const onGrid = isOnGrid(version);
   // Iterations keep version 3's menu, bio and carousel and replace everything below.
   const iteration = isIteration(version);
+  // The page's side margins
+  const gutters = isV18Up ? "px-4 sm:px-6" : "px-6";
   const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
   const [surfOpen, setSurfOpen] = useState(false);
   const [surfPeeking, setSurfPeeking] = useState(false);
@@ -262,7 +264,8 @@ export default function Home() {
       <div
         data-home="hero"
         className={cn(
-          "relative mx-auto w-full px-6 flex flex-col gap-4",
+          "relative mx-auto w-full flex flex-col gap-4",
+          gutters,
           onGrid ? "min-h-[90svh] max-w-[636px] items-center justify-center pb-20 pt-[132px] text-center" : "max-w-[608px]"
         )}
       >
@@ -334,18 +337,19 @@ export default function Home() {
       {/* Selected Work: breaks out of the text column */}
       <motion.div data-home="carousel" {...block(0.32, prefersReducedMotion)} className={cn((version === 1 || isTransition) && "mt-6 md:mt-10", version === 2 && "mt-20", titles && "mt-9", titles === "caps" && "mt-12 md:mt-14")}>
         {titles && (
-          <div className="mx-auto w-full max-w-[608px] px-6">
+          <div className={cn("mx-auto w-full max-w-[608px]", gutters)}>
             <SectionTitle id="carousel-label" variant={titles} delay={0} fullBleed>Selected work</SectionTitle>
           </div>
         )}
-        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : isTransition ? 0.85 : 0.6} />}
+        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : isTransition ? 0.85 : 0.6} mobileScale={isV18Up ? 0.6 : undefined} />}
       </motion.div>
 
       {iteration && <HomeIteration version={version} onModalStateChange={handlePasswordModalState} />}
 
       {!iteration && <div
         className={cn(
-          "relative mx-auto w-full px-6",
+          "relative mx-auto w-full",
+          gutters,
           onGrid ? "max-w-[1248px]" : "max-w-[608px]",
           version === 1 || isTransition ? "mt-6 md:mt-10" : "mt-20",
           onGrid && "md:mt-32",
@@ -400,7 +404,7 @@ export default function Home() {
               <ul className={cn("flex flex-col", titles && "-mt-3", titles === "margin" && "lg:mt-0")}>
                 {experience.map((exp) => (
                   <li key={exp.company} className="flex items-center justify-between gap-1 py-3">
-                    <ExperienceRowContent exp={exp} hug />
+                    <ExperienceRowContent exp={exp} hug logoSize={isV18Up ? 44 : undefined} />
                   </li>
                 ))}
               </ul>

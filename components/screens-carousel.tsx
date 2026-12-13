@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import { BlossomCarousel, type BlossomCarouselHandle } from "@blossom-carousel/react";
 import "@blossom-carousel/react/style.css";
@@ -21,9 +21,10 @@ const REST = 150; // ms without movement before it takes over again
 // has moved half a set too far. That keeps it away from Blossom's own seam, which skips a
 // few pixels: fine in the middle of a fast throw, visible at this speed.
 //
-// `scale` is relative to a 393×852 phone screen. Remount (key) to change it: Blossom only
-// measures the slides again when the carousel itself resizes.
-export function ScreensCarousel({ scale }: { scale: number }) {
+// `scale` is relative to a 393×852 phone screen, and `mobileScale` replaces it below 640px.
+// Remount (key) to change them: Blossom only measures the slides again when the carousel
+// itself resizes, which crossing 640px does.
+export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number; mobileScale?: number }) {
   const carousel = useRef<BlossomCarouselHandle>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -121,7 +122,10 @@ export function ScreensCarousel({ scale }: { scale: number }) {
         {[...screens, ...screens].map((screen, i) => (
           // The gap is padding so every slide is the same exact width for the loop
           <li key={i} aria-hidden={i >= screens.length || undefined} className="shrink-0 px-2">
-            <figure className="flex flex-col gap-3" style={{ width: Math.round(393 * scale) }}>
+            <figure
+              className="flex w-(--screen-mobile) flex-col gap-3 sm:w-(--screen)"
+              style={{ "--screen": `${Math.round(393 * scale)}px`, "--screen-mobile": `${Math.round(393 * mobileScale)}px` } as CSSProperties}
+            >
               <div className="aspect-[393/852] w-full overflow-hidden rounded-xl bg-[var(--color-border)] dark:bg-[var(--color-surface)]">
                 {screen.src && (
                   // eslint-disable-next-line @next/next/no-img-element
