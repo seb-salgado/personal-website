@@ -15,64 +15,11 @@ import { JobExperienceModal, type ExperienceItem, type OriginRects } from "@/com
 import { SelectedWorkCards, SelectedWorkVideo, type PasswordModalState } from "@/components/selected-work-section";
 import { ScreensCarousel } from "@/components/screens-carousel";
 import { HomeNav } from "@/components/home-nav";
-import { HomeVersionSwitcher, useHomeVersion } from "@/components/home-version-switcher";
+import { HomeVersionSwitcher, isIteration, useHomeVersion } from "@/components/home-version-switcher";
+import { experience, socials } from "@/lib/home-content";
+import { HomeIteration } from "@/components/home-iterations";
 import { block } from "@/lib/reveal";
 import { cn } from "@/lib/utils";
-
-const experience: ExperienceItem[] = [
-  {
-    company: "Stealth AI Startup",
-    role: "Founding Designer",
-    period: "2025 – Current",
-    logo: "/assets/stealth-startup.svg",
-    description: "",
-    highlights: [],
-  },
-  {
-    company: "HOP Design",
-    role: "Sr. Product Designer",
-    period: "2023 – 25'",
-    logo: "/assets/hop-design.svg",
-    image: "/assets/sr-product-designer-hop-design.webp",
-    description: (
-      <>
-        Led end to end design across mobile and web for multiple clients. Mentored two designers and contributed to product direction. Selected work includes{" "}
-        <DirectionalUnderline as="a" href="https://apps.apple.com/us/app/allstays-camp-rv-camping/id370820516" target="_blank" rel="noopener noreferrer" className="inline-flex items-center font-medium whitespace-nowrap" style={{ color: "var(--color-fg)" }}>AllStays<svg className="ml-[0.3em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
-        <DirectionalUnderline as="a" href="https://apps.apple.com/us/app/fitness-ai-gym-workout-planner/id1446224156" target="_blank" rel="noopener noreferrer" className="inline-flex items-center font-medium whitespace-nowrap" style={{ color: "var(--color-fg)" }}>Fitness AI<svg className="ml-[0.3em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
-        <DirectionalUnderline as="a" href="https://www.padme.ai/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center font-medium whitespace-nowrap" style={{ color: "var(--color-fg)" }}>Padmé<svg className="ml-[0.3em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>, and{" "}
-        <DirectionalUnderline as="a" href="https://infinity-browsers.com/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center font-medium whitespace-nowrap" style={{ color: "var(--color-fg)" }}>Infinity Browsers<svg className="ml-[0.3em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>.
-      </>
-    ),
-    highlights: [],
-  },
-  {
-    company: "Tempest",
-    role: "Sr. Product Designer",
-    period: "2022 – 23'",
-    logo: "/assets/tempest.svg",
-    image: "/assets/sr-product-designer-tempest.webp",
-    description:
-      "Designed and shipped a privacy focused search engine and browser across iOS and desktop. Worked end to end from concept to launch. Led the design system across the product portfolio.",
-    highlights: [],
-  },
-  {
-    company: "44 Studio",
-    role: "UX/UI Designer",
-    period: "2020 – 22'",
-    logo: "/assets/44-studio.svg",
-    image: "/assets/ux-ui-designer-44-studio.webp",
-    description:
-      "Shipped multiple products across mobile and web, including 7 iOS apps and 4 dashboards. Operated across the full design process in fast moving startup environments. Team later acquired by Tempest.",
-    highlights: [],
-  },
-];
-
-const socials = [
-  { label: "X/Twitter", href: "https://x.com/sebsalgado2" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/sebastiao-salgado/" },
-  { label: "GitHub", href: "https://github.com/seb-salgado" },
-  { label: "Email", href: "mailto:hi@sebsalgado.com" },
-];
 
 // `hug` keeps the names on one line at their own width, so phones have room for the dates
 // next to version 3's larger text.
@@ -119,6 +66,8 @@ export default function Home() {
   // From version 3 on, the page sits on a 12 column, 1200px grid with 24px gutters. Text takes
   // the middle 6 columns (588px).
   const onGrid = version >= 3;
+  // Iterations keep version 3's menu, bio and carousel and replace everything below.
+  const iteration = isIteration(version);
   const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
   const [surfOpen, setSurfOpen] = useState(false);
   const [surfPeeking, setSurfPeeking] = useState(false);
@@ -279,10 +228,15 @@ export default function Home() {
     <main
       data-type-scale={onGrid ? "large" : undefined}
       className={cn(
-        "min-h-screen pb-10 md:pb-[60px] lg:pb-[80px] relative overflow-visible",
+        "min-h-screen relative overflow-visible",
+        !iteration && "pb-10 md:pb-[60px] lg:pb-[80px]",
         !onGrid && "pt-10 md:pt-[60px] lg:pt-[80px]"
       )}
-      style={{ backgroundColor: "var(--color-bg)" }}
+      style={{
+        backgroundColor: "var(--color-bg)",
+        // These are semi-bold where the others are medium
+        ...((version === 3 || version === 9 || version === 10) && { "--font-weight-medium": 600 }),
+      } as React.CSSProperties}
     >
       {onGrid && <HomeNav />}
 
@@ -290,6 +244,7 @@ export default function Home() {
           On the grid it fills 90% of the viewport, menu included, and the carousel starts right
           below. 132 = the 52px menu plus the 80px section gap, so the text centers between the two. */}
       <div
+        data-home="hero"
         className={cn(
           "relative mx-auto w-full px-6 flex flex-col gap-4",
           onGrid ? "min-h-[90svh] max-w-[636px] items-center justify-center pb-20 pt-[132px] text-center" : "max-w-[608px]"
@@ -361,11 +316,13 @@ export default function Home() {
       </div>
 
       {/* Selected Work: breaks out of the text column */}
-      <motion.div {...block(0.32, prefersReducedMotion)} className={cn(version === 1 && "mt-6 md:mt-10", version === 2 && "mt-20")}>
+      <motion.div data-home="carousel" {...block(0.32, prefersReducedMotion)} className={cn(version === 1 && "mt-6 md:mt-10", version === 2 && "mt-20")}>
         {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={version} scale={onGrid ? 0.9 : 0.6} />}
       </motion.div>
 
-      <div
+      {iteration && <HomeIteration version={version} onModalStateChange={handlePasswordModalState} />}
+
+      {!iteration && <div
         className={cn(
           "relative mx-auto w-full px-6",
           onGrid ? "max-w-[1248px]" : "max-w-[608px]",
@@ -377,15 +334,14 @@ export default function Home() {
 
           <section id="work" tabIndex={-1} aria-label="Work" className="scroll-mt-20 outline-none!">
             <SelectedWorkCards
-              layout={version === 5 ? "column" : onGrid ? "horizontal" : "stacked"}
-              title={version === 5 ? "Work" : undefined}
+              layout={onGrid ? "horizontal" : "stacked"}
               morph={!onGrid}
               onModalStateChange={handlePasswordModalState}
             />
           </section>
 
-          {/* Experience. From version 3 it's a plain list: on the middle 6 columns in version 3, on the
-              middle 4 in version 4 once they're wide enough for a row. Before that the rows highlight
+          {/* Experience. On the grid it's a plain list: on the middle 6 columns in version 3, on the
+              middle 4 in version 10 once they're wide enough for a row. Before that the rows highlight
               and open a modal, and in version 2 their own 12px padding doesn't count towards the
               section gap. */}
           <section id="experience" tabIndex={-1} aria-label="Experience" className={cn("scroll-mt-20 outline-none!", onGrid && "md:grid md:grid-cols-12 md:gap-x-6")}>
@@ -396,7 +352,7 @@ export default function Home() {
               !onGrid && "-mx-2 sm:-mx-3",
               version === 2 && "-my-3",
               onGrid && "max-md:mx-auto max-md:w-full max-md:max-w-[588px] md:col-span-6 md:col-start-4",
-              version === 4 && "min-[70rem]:col-span-4 min-[70rem]:col-start-5"
+              version === 10 && "min-[70rem]:col-span-4 min-[70rem]:col-start-5"
             )}
           >
             {onGrid ? (
@@ -488,7 +444,7 @@ export default function Home() {
             ))}
           </motion.div>
         </div>
-      </div>
+      </div>}
 
       <AnimatePresence>
         {surfPeeking && !surfOpen && (

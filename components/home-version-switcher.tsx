@@ -8,22 +8,28 @@ import { motion, useReducedMotion } from "motion/react";
 // 3: menu, 1200px grid, centered bio at 90% of the viewport, bigger carousel, horizontal
 //    work cards, 128px between sections (80px on mobile), text one size up,
 //    plain experience list, always light with no theme toggle
-// 4: version 3 with the experience list on 4 columns instead of 6
-// 5: version 3 with a "Work" title in the left 4 columns, and the work cards stacked in the
-//    other 8 with their titles in medium
-export const HOME_VERSIONS = [1, 2, 3, 4, 5] as const;
+// 4–8: five takes on everything below version 3's carousel (components/home-iterations)
+// 9: version 3 with section titles in the left 3 columns and their content in the other 9,
+//    experience as rows that open in place, three testimonials side by side, and semi-bold
+//    where the others are medium
+// 10: version 3 with the experience list on 4 columns instead of 6
+export const HOME_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export type HomeVersion = (typeof HOME_VERSIONS)[number];
 
 // What visitors get. The switcher only exists locally and on Vercel previews, so nothing
 // in progress shows on the live site until this changes.
 const LIVE_VERSION: HomeVersion = 1;
-const LATEST_VERSION: HomeVersion = 5;
+// The one being worked on, and what the switcher starts on
+const CURRENT_VERSION: HomeVersion = 9;
 const CAN_SWITCH =
   process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
-const DEFAULT_VERSION = CAN_SWITCH ? LATEST_VERSION : LIVE_VERSION;
+const DEFAULT_VERSION = CAN_SWITCH ? CURRENT_VERSION : LIVE_VERSION;
 
-// Named after the latest version, so adding one shows it instead of the last pick
-const STORAGE_KEY = `home-version-${LATEST_VERSION}`;
+export const isIteration = (version: HomeVersion) => version >= 4 && version !== 10;
+
+// Named after the number of versions, so adding one shows the current version instead of the
+// last pick
+const STORAGE_KEY = `home-version-${HOME_VERSIONS.length}`;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -33,7 +39,9 @@ function subscribe(listener: () => void) {
 
 function read(): HomeVersion {
   if (!CAN_SWITCH) return LIVE_VERSION;
-  const stored = Number(localStorage.getItem(STORAGE_KEY));
+  // ?v=5 wins over the saved pick, so two tabs can show two versions side by side
+  const param = Number(new URLSearchParams(window.location.search).get("v"));
+  const stored = param || Number(localStorage.getItem(STORAGE_KEY));
   return HOME_VERSIONS.find((v) => v === stored) ?? DEFAULT_VERSION;
 }
 
@@ -41,6 +49,9 @@ export function useHomeVersion() {
   const version = useSyncExternalStore(subscribe, read, () => DEFAULT_VERSION);
   const setVersion = useCallback((next: HomeVersion) => {
     localStorage.setItem(STORAGE_KEY, String(next));
+    if (new URLSearchParams(window.location.search).has("v")) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     listeners.forEach((listener) => listener());
   }, []);
   return [version, setVersion] as const;

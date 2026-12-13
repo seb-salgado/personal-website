@@ -8,12 +8,12 @@ import type { CaseStudyCardData } from "@/lib/case-study-cards"
 import { cn } from "@/lib/utils"
 
 /** horizontal: text in 4 of 12 columns on the left, cover in the other 8, from 768px up.
-    column: stacked, in an 8 column wide list next to a section title. */
+    column: stacked, in a 9 column wide list next to a section title. */
 export type CaseStudyCardLayout = "stacked" | "horizontal" | "column"
 
 function Cover({ study, layout }: { study: CaseStudyCardData; layout: CaseStudyCardLayout }) {
   // Twice the cover's widest size, for retina screens
-  const width = layout === "stacked" ? "w_1120" : "w_1584"
+  const width = { stacked: "w_1120", horizontal: "w_1584", column: "w_1788" }[layout]
   if (study.coverVideo) {
     return (
       <video

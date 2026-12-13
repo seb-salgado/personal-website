@@ -271,7 +271,8 @@ export function CaseStudyPasswordModal({ study, morph = true, origin, onClose, o
       <motion.div
         ref={layerRef}
         animate={layerControls}
-        // Portaled out of <main>, so it has to bring the text size along
+        // Portaled out of <main>, so it has to bring the text size and weight along
+        style={{ "--font-weight-medium": getComputedStyle(origin).getPropertyValue("--font-weight-medium") } as React.CSSProperties}
         data-type-scale={origin.closest<HTMLElement>("[data-type-scale]")?.dataset.typeScale}
         className={cn("fixed inset-y-0 left-0 right-[var(--scrollbar-gap,0px)] z-[10001]", !morph && "pointer-events-none")}
       >
