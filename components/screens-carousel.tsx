@@ -4,15 +4,122 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import { BlossomCarousel, type BlossomCarouselHandle } from "@blossom-carousel/react";
 import "@blossom-carousel/react/style.css";
+import { DirectionalUnderline } from "@/components/ui/directional-underline";
+import { cn } from "@/lib/utils";
 
-// Placeholders until the real screens are in: give an item a `src` and it replaces the gray.
-const screens: { caption: string; src?: string }[] = Array.from({ length: 10 }, () => ({
-  caption: "Placeholder",
-}));
+type Screen = { caption: string; src?: string; video?: string; href?: string; desktop?: boolean; av1?: boolean };
+
+// Each `src` is a phone mockup on a transparent background, exported at 1800×3680.
+// With a `video` (a path without its extension) it's the poster: the .webm is for every
+// browser but Safari, which only shows transparency in the HEVC .mov.
+// A `desktop` screen is a bare 8:5 screenshot, shown as tall as the phones. Its
+// `video` isn't transparent: the .webm keeps full color detail (4:4:4) so small text on
+// color stays sharp, and the .mp4 is for Safari and phones. With `av1` the .webm is AV1
+// instead, which can redraw film grain while playing: as real pixels it's 10× the size.
+const ready: Screen[] = [
+  { caption: "HYBRD", src: "/assets/carousel/hybrd.webp", href: "https://www.hybrd.com/" },
+  {
+    caption: "Leti",
+    src: "/assets/carousel/leti.webp",
+    video: "/assets/carousel/leti",
+    href: "https://apps.apple.com/us/app/leti-talk-reflect-grow/id6748580304",
+  },
+  {
+    caption: "Tipple",
+    src: "/assets/carousel/tipple.webp",
+    video: "/assets/carousel/tipple",
+    href: "https://apps.apple.com/us/app/tipple-alcohol-moderation-pet/id6762130998",
+  },
+  {
+    caption: "Padmé",
+    src: "/assets/carousel/padme.webp",
+    href: "https://medium.com/@sebastiaosalgado/redesigning-padm%C3%A9s-edge-ai-platform-83e4a6e38398",
+    desktop: true,
+  },
+  {
+    caption: "UI Sound Lab",
+    src: "/assets/carousel/ui-sound-lab.webp",
+    video: "/assets/carousel/ui-sound-lab",
+    href: "https://ui-sound-lab.sebsalgado.com/",
+    desktop: true,
+  },
+  {
+    caption: "Shader Playground",
+    src: "/assets/carousel/shader-playground.webp",
+    video: "/assets/carousel/shader-playground",
+    href: "https://shader-playground.sebsalgado.com/",
+    desktop: true,
+    av1: true,
+  },
+];
+
+// Gray placeholders fill the rest until the other screens are in.
+const screens: Screen[] = Array.from({ length: 10 }, (_, i) => ready[i] ?? { caption: "Placeholder" });
+
+const PHONE = { width: 1800, height: 3680 };
+const DESKTOP = { width: 7680, height: 4800 };
+const DESKTOP_FRAME = "rounded-xl outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10";
+
+// Whole pixels, because Blossom measures the slides in whole pixels.
+const screenWidth = (scale: number, desktop?: boolean) => {
+  const phone = Math.round(393 * scale);
+  return desktop ? Math.round(((phone * PHONE.height) / PHONE.width) * (DESKTOP.width / DESKTOP.height)) : phone;
+};
 
 const SPEED = 30; // px per second
 const RAMP = 400; // ms, how gently it picks up speed
 const REST = 150; // ms without movement before it takes over again
+
+// Plays only while it's on screen: every screen is in the page twice.
+function ScreenVideo({ video, poster, label, desktop, av1 }: { video: string; poster?: string; label: string; desktop?: boolean; av1?: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion) return;
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) el.play().catch(() => {});
+      else el.pause();
+    });
+    visibility.observe(el);
+    return () => {
+      visibility.disconnect();
+      el.pause();
+    };
+  }, [prefersReducedMotion]);
+
+  return (
+    <video
+      ref={ref}
+      aria-label={label}
+      poster={poster}
+      {...(desktop ? DESKTOP : PHONE)}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      className={cn("h-auto w-full", desktop && DESKTOP_FRAME)}
+    >
+      {desktop ? (
+        <>
+          <source
+            src={`${video}.webm`}
+            type={`video/webm; codecs="${av1 ? "av01.0.12M.10" : "vp09.01.51.08.03"}"`}
+            media="(min-width: 640px)"
+          />
+          <source src={`${video}.mp4`} type="video/mp4" />
+        </>
+      ) : (
+        <>
+          {/* Only Safari takes the QuickTime type; the others skip to the WebM */}
+          <source src={`${video}.mov`} type='video/quicktime; codecs="hvc1"' />
+          <source src={`${video}.webm`} type="video/webm" />
+        </>
+      )}
+    </video>
+  );
+}
 
 // Blossom owns the drag, the throw and the endless `repeat`; it has no autoplay, so the
 // drift is added here through native scrolling, which is what Blossom is built on.
@@ -21,7 +128,7 @@ const REST = 150; // ms without movement before it takes over again
 // has moved half a set too far. That keeps it away from Blossom's own seam, which skips a
 // few pixels: fine in the middle of a fast throw, visible at this speed.
 //
-// `scale` is relative to a 393×852 phone screen, and `mobileScale` replaces it below 640px.
+// `scale` is relative to a 393px wide phone, and `mobileScale` replaces it below 640px.
 // Remount (key) to change them: Blossom only measures the slides again when the carousel
 // itself resizes, which crossing 640px does.
 export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number; mobileScale?: number }) {
@@ -110,29 +217,53 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
   return (
     <section aria-label="Selected screens">
       {/* The 50% padding is what `repeat` sets once it loads; having it from the start
-          avoids a jump. The ! is there because Blossom's styles load after Tailwind's. */}
+          avoids a jump. The ! is there because Blossom's styles load after Tailwind's.
+          The bottom padding keeps the captions' hover underline from being clipped. */}
       <BlossomCarousel
         ref={carousel}
         as="ul"
         repeat
         load="always"
         tabIndex={0}
-        className="flex! scroll-auto! px-[50%] focus-visible:-outline-offset-2"
+        className="-mb-2 flex! scroll-auto! px-[50%] pb-2 focus-visible:-outline-offset-2"
       >
         {[...screens, ...screens].map((screen, i) => (
-          // The gap is padding so every slide is the same exact width for the loop
+          // The gap is padding so the slides add up to the exact width of the loop
           <li key={i} aria-hidden={i >= screens.length || undefined} className="shrink-0 px-2">
             <figure
               className="flex w-(--screen-mobile) flex-col gap-3 sm:w-(--screen)"
-              style={{ "--screen": `${Math.round(393 * scale)}px`, "--screen-mobile": `${Math.round(393 * mobileScale)}px` } as CSSProperties}
+              style={{ "--screen": `${screenWidth(scale, screen.desktop)}px`, "--screen-mobile": `${screenWidth(mobileScale, screen.desktop)}px` } as CSSProperties}
             >
-              <div className="aspect-[393/852] w-full overflow-hidden rounded-xl bg-[var(--color-border)] dark:bg-[var(--color-surface)]">
-                {screen.src && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={screen.src} alt={screen.caption} draggable={false} className="size-full object-cover" />
+              {screen.video ? (
+                <ScreenVideo video={screen.video} poster={screen.src} label={`${screen.caption} app screen`} desktop={screen.desktop} av1={screen.av1} />
+              ) : screen.src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={screen.src}
+                  alt={`${screen.caption} app screen`}
+                  {...(screen.desktop ? DESKTOP : PHONE)}
+                  draggable={false}
+                  className={cn("h-auto w-full", screen.desktop && DESKTOP_FRAME)}
+                />
+              ) : (
+                <div className="aspect-[1800/3680] w-full rounded-xl bg-[var(--color-border)] dark:bg-[var(--color-surface)]" />
+              )}
+              <figcaption className="text-sm leading-[1.3] text-[var(--color-fg-muted)]">
+                {screen.href ? (
+                  <DirectionalUnderline
+                    as="a"
+                    href={screen.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    tabIndex={i >= screens.length ? -1 : undefined}
+                  >
+                    {screen.caption}
+                  </DirectionalUnderline>
+                ) : (
+                  screen.caption
                 )}
-              </div>
-              <figcaption className="text-sm leading-[1.3] text-[var(--color-fg-muted)]">{screen.caption}</figcaption>
+              </figcaption>
             </figure>
           </li>
         ))}

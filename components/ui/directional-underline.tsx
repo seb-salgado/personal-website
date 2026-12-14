@@ -11,6 +11,8 @@ type DirectionalUnderlineProps = {
   href?: string
   target?: string
   rel?: string
+  tabIndex?: number
+  draggable?: boolean
   onClick?: (e: React.MouseEvent) => void
   onMouseEnter?: (e: React.MouseEvent) => void
   onMouseLeave?: (e: React.MouseEvent) => void
