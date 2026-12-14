@@ -20,16 +20,18 @@ interface SectionTitleProps {
   fullBleed?: boolean;
   /** Margin variant: lines the title up with the first line of what's next to it. */
   className?: string;
+  /** No fade of its own: something around it reveals it. */
+  still?: boolean;
   children: string;
 }
 
 // The section around it has to be `relative` for the margin variant.
-export function SectionTitle({ id, variant, delay, fullBleed = false, className, children }: SectionTitleProps) {
+export function SectionTitle({ id, variant, delay, fullBleed = false, className, still = false, children }: SectionTitleProps) {
   const reduced = useMotionPreference();
   const inMargin = variant === "margin" && !fullBleed;
   return (
     <motion.div
-      {...block(delay, reduced)}
+      {...(still ? { initial: false } : block(delay, reduced))}
       className={cn(
         "mb-4",
         variant === "rule" && "flex items-center gap-4",

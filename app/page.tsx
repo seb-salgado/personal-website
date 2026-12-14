@@ -19,6 +19,9 @@ import { CAN_SWITCH, HomeVersionSwitcher, isIteration, isOnGrid, useHomeVersion,
 import { experience, socials } from "@/lib/home-content";
 import { HomeIteration } from "@/components/home-iterations";
 import { block } from "@/lib/reveal";
+import { useHomeReveal } from "@/components/home-reveal/use-home-reveal";
+import { RevealSwitcher } from "@/components/home-reveal/reveal-switcher";
+import { Word, Words } from "@/components/home-reveal/words";
 import { cn } from "@/lib/utils";
 
 const sectionTitles: Partial<Record<HomeVersion, SectionTitleStyle>> = { 19: "above", 20: "margin", 21: "caps", 22: "rule" };
@@ -111,6 +114,10 @@ export default function Home() {
   const cardY = useMotionValue(0);
   const cardSpringsRef = useRef<{ x: AnimationPlaybackControls | null; y: AnimationPlaybackControls | null }>({ x: null, y: null });
   const prefersReducedMotion = useMotionPreference();
+  // Version 21's hero comes in with its own reveal. With it on, the fades here are off.
+  const reveal = useHomeReveal(version === 21);
+  const revealing = reveal.id !== 0;
+  const still = (opacity = 1) => ({ initial: false as const, animate: { opacity } });
 
   const SHADERS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1776636361/shader-playground-walkthrough_a9sotg.mp4";
   const TOOLS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1775757301/ui-sound-lab-walkthrough_nrszl7.mp4";
@@ -250,6 +257,10 @@ export default function Home() {
 
   return (
     <main
+      // Remounts to turn the fades on or off, and to play them again
+      key={revealing ? "reveal" : reveal.run}
+      ref={reveal.root}
+      data-reveal={revealing ? "pending" : undefined}
       data-font={neueMontreal ? "neue-montreal" : undefined}
       data-design={version >= 11 && version <= 15 ? version : undefined}
       data-type-scale={onGrid || isV18Up ? "large" : undefined}
@@ -281,22 +292,23 @@ export default function Home() {
         {/* Name + Title */}
         <div className={cn("flex", onGrid ? "items-center" : "w-[210px] flex-col gap-0.5")}>
           <motion.h1
-            {...block(0, prefersReducedMotion)}
+            {...(revealing ? still() : block(0, prefersReducedMotion))}
             className={cn(isV18Up ? "font-semibold" : "font-medium", "text-base", onGrid && "flex items-center gap-2.5")}
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
             {/* Placeholder photo */}
             {onGrid && <span aria-hidden="true" className="size-8 shrink-0 rounded-full bg-[var(--color-border)]" />}
-            Sebastião Salgado
+            <Words on={revealing}>Sebastião Salgado</Words>
           </motion.h1>
           {!onGrid && <motion.p
             initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
             animate={{ opacity: 0.54, filter: "blur(0px)" }}
             transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.08 }}
+            {...(revealing && still(0.54))}
             className="text-sm"
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
-            Founding Product Designer
+            <Words on={revealing}>Founding Product Designer</Words>
           </motion.p>}
         </div>
 
@@ -305,12 +317,13 @@ export default function Home() {
           initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
           animate={{ opacity: 1, filter: "blur(0px)" }}
           transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
+          {...(revealing && still())}
           onMouseEnter={() => { if (!isTouch) setPreviewsWanted(true); }}
         >
           {!onGrid && (
             <>
               <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty", color: "var(--color-fg-muted)" }}>
-                Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.
+                <Words on={revealing}>Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.</Words>
               </p>
               <div className="h-[0.75em]" />
             </>
@@ -318,9 +331,9 @@ export default function Home() {
           <p className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
             {/* On the grid the bio is one running paragraph */}
             {onGrid && "Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes. "}
-            In my free time, I build{" "}
-            <DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}
-            <DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,{" "}<span className="whitespace-nowrap">and{" "}
+            <Words on={revealing}>In my free time, I build</Words>{" "}
+            <Word on={revealing}><DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,</Word>{" "}
+            <Word on={revealing}><DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,</Word>{" "}<Word on={revealing}><span className="whitespace-nowrap">and{" "}
             <Toggle
               data-surf-toggle
               pressed={surfOpen}
@@ -338,24 +351,27 @@ export default function Home() {
               onMouseLeave={() => { if (!isTouch) setSurfPeeking(false); }}
             >
               surf
-            </Toggle>.</span>
+            </Toggle>.</span></Word>
           </p>
         </motion.div>
       </div>
 
       {/* Selected Work: breaks out of the text column */}
-      <motion.div data-home="carousel" {...block(0.32, prefersReducedMotion)} className={cn((version === 1 || isTransition) && "mt-6 md:mt-10", version === 2 && "mt-20", titles && "mt-9", titles === "caps" && "mt-12 md:mt-14")}>
+      <motion.div data-home="carousel" {...(revealing ? still() : block(0.32, prefersReducedMotion))} className={cn((version === 1 || isTransition) && "mt-6 md:mt-10", version === 2 && "mt-20", titles && "mt-9", titles === "caps" && "mt-12 md:mt-14")}>
         {titles && (
           <div className={cn("mx-auto w-full", columnWidth, gutters)}>
-            <SectionTitle id="carousel-label" variant={titles} delay={0} fullBleed>Selected work</SectionTitle>
+            <div data-reveal-word={revealing || undefined} className={cn(revealing && "w-fit")}>
+              <SectionTitle id="carousel-label" variant={titles} delay={0} still={revealing} fullBleed>Selected work</SectionTitle>
+            </div>
           </div>
         )}
-        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : isTransition ? 0.85 : 0.6} mobileScale={isV18Up ? 0.6 : undefined} />}
+        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : isTransition ? 0.85 : 0.6} mobileScale={isV18Up ? 0.6 : undefined} holdDrift={reveal.holdDrift} />}
       </motion.div>
 
       {iteration && <HomeIteration version={version} onModalStateChange={handlePasswordModalState} />}
 
       {!iteration && <div
+        data-reveal-rest={revealing || undefined}
         className={cn(
           "relative mx-auto w-full",
           gutters,
@@ -696,6 +712,7 @@ export default function Home() {
         onClose={() => { setSelectedExperience(null); originRectsRef.current = null; }}
         onExitComplete={() => setModalClosing(false)}
       />
+      {version === 21 && <RevealSwitcher {...reveal} />}
       <HomeVersionSwitcher version={version} onChange={setVersion} />
     </main>
   );

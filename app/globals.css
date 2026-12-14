@@ -70,6 +70,20 @@ body:has([data-font="neue-montreal"]) [role="dialog"] {
   }
 }
 
+/* The home hero until its reveal starts (components/home-reveal) */
+[data-reveal] :is([data-reveal-word], [data-reveal-rest], [data-home="carousel"] li) {
+  visibility: hidden;
+}
+
+/* How the page arrives. If the scripts never load, everything shows after 4 seconds anyway. */
+[data-reveal="pending"] :is([data-reveal-word], [data-reveal-rest], [data-home="carousel"] li) {
+  animation: reveal-fallback 1ms 4s forwards;
+}
+
+@keyframes reveal-fallback {
+  to { visibility: visible; }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {

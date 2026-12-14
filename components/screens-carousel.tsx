@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { useReducedMotion } from "motion/react";
 import { BlossomCarousel, type BlossomCarouselHandle } from "@blossom-carousel/react";
 import "@blossom-carousel/react/style.css";
@@ -176,7 +176,9 @@ const runway = (scale: number) =>
 // `scale` is relative to a 393px wide phone, and `mobileScale` replaces it below 640px.
 // Remount (key) to change them: Blossom only measures the slides again when the carousel
 // itself resizes, which crossing 640px does.
-export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number; mobileScale?: number }) {
+//
+// It doesn't drift while `holdDrift` is true: that's for a reveal that places the slides itself.
+export function ScreensCarousel({ scale, mobileScale = scale, holdDrift }: { scale: number; mobileScale?: number; holdDrift?: RefObject<boolean> }) {
   const carousel = useRef<BlossomCarouselHandle>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -241,7 +243,7 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
       const x = el.scrollLeft;
       if (pressed || Math.abs(x - lastX) > 0.1) movedAt = now;
       lastX = x;
-      if (now - movedAt < REST) {
+      if (now - movedAt < REST || holdDrift?.current) {
         speed = 0;
         return;
       }
@@ -295,7 +297,7 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
       el.removeEventListener("touchend", onTouchEnd);
       el.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, holdDrift]);
 
   return (
     <section aria-label="Selected screens">
