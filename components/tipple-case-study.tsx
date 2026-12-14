@@ -24,7 +24,7 @@ const DRY_DAY_STREAK_VIDEO = deviceVideo("v1797128836/v2-dry-day-streak-and-cale
 
 // Body text that continues the section above it, after a figure or table.
 function Prose({ children }: { children: ReactNode }) {
-  return <div className="max-w-column mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.4em]">{children}</div>
+  return <div className="max-w-column mx-auto flex flex-col gap-2 text-base font-normal text-[var(--color-fg)] leading-[1.5em]">{children}</div>
 }
 
 // A results table with its footnote, in the text column.
