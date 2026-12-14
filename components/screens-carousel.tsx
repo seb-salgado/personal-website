@@ -7,7 +7,7 @@ import "@blossom-carousel/react/style.css";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
 import { cn } from "@/lib/utils";
 
-type Screen = { caption: string; src?: string; video?: string; href?: string; desktop?: boolean; av1?: boolean };
+type Screen = { caption: string; src: string; video?: string; href: string; desktop?: boolean; av1?: boolean };
 
 // Each `src` is a phone mockup on a transparent background, exported at 1800×3680.
 // With a `video` (a path without its extension) it's the poster: the .webm is for every
@@ -16,13 +16,20 @@ type Screen = { caption: string; src?: string; video?: string; href?: string; de
 // `video` isn't transparent: the .webm keeps full color detail (4:4:4) so small text on
 // color stays sharp, and the .mp4 is for Safari and phones. With `av1` the .webm is AV1
 // instead, which can redraw film grain while playing: as real pixels it's 10× the size.
-const ready: Screen[] = [
-  { caption: "HYBRD", src: "/assets/carousel/hybrd.webp", href: "https://www.hybrd.com/" },
+const screens: Screen[] = [
   {
     caption: "Leti",
     src: "/assets/carousel/leti.webp",
     video: "/assets/carousel/leti",
     href: "https://apps.apple.com/us/app/leti-talk-reflect-grow/id6748580304",
+  },
+  { caption: "HYBRD", src: "/assets/carousel/hybrd.webp", href: "https://www.hybrd.com/" },
+  {
+    caption: "UI Sound Lab",
+    src: "/assets/carousel/ui-sound-lab.webp",
+    video: "/assets/carousel/ui-sound-lab",
+    href: "https://ui-sound-lab.sebsalgado.com/",
+    desktop: true,
   },
   {
     caption: "Tipple",
@@ -37,13 +44,6 @@ const ready: Screen[] = [
     desktop: true,
   },
   {
-    caption: "UI Sound Lab",
-    src: "/assets/carousel/ui-sound-lab.webp",
-    video: "/assets/carousel/ui-sound-lab",
-    href: "https://ui-sound-lab.sebsalgado.com/",
-    desktop: true,
-  },
-  {
     caption: "Shader Playground",
     src: "/assets/carousel/shader-playground.webp",
     video: "/assets/carousel/shader-playground",
@@ -52,9 +52,6 @@ const ready: Screen[] = [
     av1: true,
   },
 ];
-
-// Gray placeholders fill the rest until the other screens are in.
-const screens: Screen[] = Array.from({ length: 10 }, (_, i) => ready[i] ?? { caption: "Placeholder" });
 
 const PHONE = { width: 1800, height: 3680 };
 const DESKTOP = { width: 7680, height: 4800 };
@@ -236,7 +233,7 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
             >
               {screen.video ? (
                 <ScreenVideo video={screen.video} poster={screen.src} label={`${screen.caption} app screen`} desktop={screen.desktop} av1={screen.av1} />
-              ) : screen.src ? (
+              ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={screen.src}
@@ -245,24 +242,18 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
                   draggable={false}
                   className={cn("h-auto w-full", screen.desktop && DESKTOP_FRAME)}
                 />
-              ) : (
-                <div className="aspect-[1800/3680] w-full rounded-xl bg-[var(--color-border)] dark:bg-[var(--color-surface)]" />
               )}
               <figcaption className="text-sm leading-[1.3] text-[var(--color-fg-muted)]">
-                {screen.href ? (
-                  <DirectionalUnderline
-                    as="a"
-                    href={screen.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    draggable={false}
-                    tabIndex={i >= screens.length ? -1 : undefined}
-                  >
-                    {screen.caption}
-                  </DirectionalUnderline>
-                ) : (
-                  screen.caption
-                )}
+                <DirectionalUnderline
+                  as="a"
+                  href={screen.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                  tabIndex={i >= screens.length ? -1 : undefined}
+                >
+                  {screen.caption}
+                </DirectionalUnderline>
               </figcaption>
             </figure>
           </li>
