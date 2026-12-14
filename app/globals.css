@@ -17,18 +17,12 @@
 
 @font-face {
   font-family: "PP Neue Montreal";
-  src: url("/fonts/pp-neue-montreal/PPNeueMontreal-Semibold.otf") format("opentype");
+  src: url("/fonts/pp-neue-montreal/PPNeueMontreal-Semibold.woff2") format("woff2");
   font-weight: 600;
   font-display: swap;
 }
 
-@font-face {
-  font-family: "PP Neue Montreal";
-  src: url("/fonts/pp-neue-montreal/PPNeueMontreal-Italic.otf") format("opentype");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
+/* No italic yet: it isn't licensed, so the browser slants the regular for the testimonials. */
 
 /* The case study dialog renders in a portal outside the home page. */
 [data-font="neue-montreal"],

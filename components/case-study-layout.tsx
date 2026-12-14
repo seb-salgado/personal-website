@@ -4,7 +4,6 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { CaseStudyBreadcrumb } from "@/components/case-study-breadcrumb"
 import { Reveal } from "@/components/case-study-primitives"
-import { hasNeueMontreal } from "@/components/home-version-switcher"
 import { DirectionalUnderline } from "@/components/ui/directional-underline"
 import { cn } from "@/lib/utils"
 
@@ -27,7 +26,7 @@ export function CaseStudyLayout({
 }) {
   return (
     <main
-      data-font={hasNeueMontreal ? "neue-montreal" : undefined}
+      data-font="neue-montreal"
       data-type-scale="large"
       className={cn("min-h-screen flex items-start justify-center px-6 pt-10 md:pt-[60px] lg:pt-[80px] pb-10 md:pb-[60px] lg:pb-[80px]", className)}
     >

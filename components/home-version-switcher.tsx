@@ -23,25 +23,22 @@ import { ChevronDown } from "lucide-react";
 // 19–22: version 18 with small section titles (components/section-title.tsx): above the
 //     section, in the left margin, version 19 in 13px capitals with left-aligned testimonials
 //     and a bit more space between sections, and with a line
-export const hasNeueMontreal = process.env.NEXT_PUBLIC_HAS_NEUE_MONTREAL === "true";
 export const HOME_VERSIONS = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-  ...(hasNeueMontreal ? [16] as const : []),
-  17, 18, 19, 20, 21, 22,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
 ] as const;
 export type HomeVersion = (typeof HOME_VERSIONS)[number];
 
 // What visitors get. The switcher only exists locally and on Vercel previews, so nothing
 // in progress shows on the live site until this changes.
-const LIVE_VERSION: HomeVersion = 1;
+const LIVE_VERSION: HomeVersion = 21;
 // The one being worked on, and what the switcher starts on
 const CURRENT_VERSION: HomeVersion = 21;
 export const CAN_SWITCH =
   process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
 const DEFAULT_VERSION = CAN_SWITCH ? CURRENT_VERSION : LIVE_VERSION;
 
-// The menu, the 1200px grid and the always-light theme. Versions 1, 2 and 17 and up keep the live
-// site's narrow column and its light/dark toggle.
+// The menu, the 1200px grid and the always-light theme. Versions 1, 2 and 17 and up have the
+// narrow column and the light/dark toggle.
 export const isOnGrid = (version: HomeVersion) => version >= 3 && version < 17;
 export const isIteration = (version: HomeVersion) => version >= 4 && version !== 10 && version < 17;
 

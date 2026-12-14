@@ -15,7 +15,7 @@ import { SelectedWorkCards, SelectedWorkVideo, type PasswordModalState } from "@
 import { ScreensCarousel } from "@/components/screens-carousel";
 import { SectionTitle, type SectionTitleStyle } from "@/components/section-title";
 import { HomeNav } from "@/components/home-nav";
-import { CAN_SWITCH, hasNeueMontreal, HomeVersionSwitcher, isIteration, isOnGrid, useHomeVersion, type HomeVersion } from "@/components/home-version-switcher";
+import { CAN_SWITCH, HomeVersionSwitcher, isIteration, isOnGrid, useHomeVersion, type HomeVersion } from "@/components/home-version-switcher";
 import { experience, socials } from "@/lib/home-content";
 import { HomeIteration } from "@/components/home-iterations";
 import { block } from "@/lib/reveal";
@@ -74,7 +74,7 @@ export default function Home() {
   const titles = sectionTitles[version];
   const sectionName = (id: string, label: string) =>
     titles ? { "aria-labelledby": `${id}-label` } : { "aria-label": label };
-  const neueMontreal = isV16 || (isTransition && hasNeueMontreal);
+  const neueMontreal = isV16 || isTransition;
   // From version 3 to 16, the page sits on a 12 column, 1200px grid with 24px
   // gutters. Text takes the middle 6 columns (588px).
   const onGrid = isOnGrid(version);

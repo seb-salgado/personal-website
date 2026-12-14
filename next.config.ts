@@ -1,15 +1,6 @@
 import type { NextConfig } from "next";
-import { existsSync } from "node:fs";
-
-// Only offer the typeface trial on machines with the local font files.
-const hasNeueMontreal =
-  process.env.NODE_ENV === "development" &&
-  ["Regular.woff2", "Medium.woff2", "Semibold.otf", "Italic.otf"].every((file) =>
-    existsSync(`public/fonts/pp-neue-montreal/PPNeueMontreal-${file}`)
-  );
 
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_HAS_NEUE_MONTREAL: String(hasNeueMontreal) },
   devIndicators: false,
   async redirects() {
     return [
