@@ -10,10 +10,11 @@ import { cn } from "@/lib/utils";
 type Screen = { caption: string; src: string; video?: string; href: string; desktop?: boolean; av1?: boolean };
 
 // Each `src` is a phone mockup on a transparent background, exported at 1800×3680.
-// With a `video` (a path without its extension) it's the poster: the .webm is for every
-// browser but Safari, which only shows transparency in the HEVC .mov.
+// With a `video` (a path without its extension) both are only what's on the phone's screen,
+// and the bezel image goes on top. Don't bake the bezel into a transparent video: Safari
+// on iPhone draws the color hidden in its transparent parts.
 // A `desktop` screen is a bare 8:5 screenshot, shown as tall as the phones. Its
-// `video` isn't transparent: the .webm keeps full color detail (4:4:4) so small text on
+// `video` comes in two files: the .webm keeps full color detail (4:4:4) so small text on
 // color stays sharp, and the .mp4 is for Safari and phones. With `av1` the .webm is AV1
 // instead, which can redraw film grain while playing: as real pixels it's 10× the size.
 const screens: Screen[] = [
@@ -54,6 +55,9 @@ const screens: Screen[] = [
 ];
 
 const PHONE = { width: 1800, height: 3680 };
+// The part of the mockup the video covers: the bezel's opening plus a bit, so its edge is
+// always behind the solid ring.
+const PHONE_SCREEN = { x: 80, y: 80, width: 1640, height: 3520, radius: 240 };
 const DESKTOP = { width: 7680, height: 4800 };
 const DESKTOP_FRAME = "rounded-xl outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10";
 
@@ -86,35 +90,48 @@ function ScreenVideo({ video, poster, label, desktop, av1 }: { video: string; po
     };
   }, [prefersReducedMotion]);
 
-  return (
+  const player = (
     <video
       ref={ref}
       aria-label={label}
       poster={poster}
-      {...(desktop ? DESKTOP : PHONE)}
+      width={(desktop ? DESKTOP : PHONE_SCREEN).width}
+      height={(desktop ? DESKTOP : PHONE_SCREEN).height}
       muted
       loop
       playsInline
       preload="metadata"
-      className={cn("h-auto w-full", desktop && DESKTOP_FRAME)}
+      className={desktop ? cn("h-auto w-full", DESKTOP_FRAME) : "absolute max-w-none"}
+      style={
+        desktop
+          ? undefined
+          : {
+              left: `${(PHONE_SCREEN.x / PHONE.width) * 100}%`,
+              top: `${(PHONE_SCREEN.y / PHONE.height) * 100}%`,
+              width: `${(PHONE_SCREEN.width / PHONE.width) * 100}%`,
+              height: `${(PHONE_SCREEN.height / PHONE.height) * 100}%`,
+              borderRadius: `${(PHONE_SCREEN.radius / PHONE_SCREEN.width) * 100}% / ${(PHONE_SCREEN.radius / PHONE_SCREEN.height) * 100}%`,
+            }
+      }
     >
-      {desktop ? (
-        <>
-          <source
-            src={`${video}.webm`}
-            type={`video/webm; codecs="${av1 ? "av01.0.12M.10" : "vp09.01.51.08.03"}"`}
-            media="(min-width: 640px)"
-          />
-          <source src={`${video}.mp4`} type="video/mp4" />
-        </>
-      ) : (
-        <>
-          {/* Only Safari takes the QuickTime type; the others skip to the WebM */}
-          <source src={`${video}.mov`} type='video/quicktime; codecs="hvc1"' />
-          <source src={`${video}.webm`} type="video/webm" />
-        </>
+      {desktop && (
+        <source
+          src={`${video}.webm`}
+          type={`video/webm; codecs="${av1 ? "av01.0.12M.10" : "vp09.01.51.08.03"}"`}
+          media="(min-width: 640px)"
+        />
       )}
+      <source src={`${video}.mp4`} type="video/mp4" />
     </video>
+  );
+
+  if (desktop) return player;
+  return (
+    <div className="relative">
+      {player}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/assets/carousel/bezel.webp" alt="" {...PHONE} draggable={false} className="relative h-auto w-full" />
+    </div>
   );
 }
 
