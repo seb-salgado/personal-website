@@ -24,14 +24,21 @@ function read(): RevealId {
 
 const SLOW = 0.2;
 
-// Once per visit: coming back from a case study, or reloading, gets the quick fade
-const SEEN_KEY = "home-reveal-seen";
-// Storage can be blocked
-function wasSeen() {
-  try { return sessionStorage.getItem(SEEN_KEY) !== null; } catch { return false; }
-}
-function markSeen() {
-  try { sessionStorage.setItem(SEEN_KEY, "1"); } catch {}
+// Once per page load: a reload plays it again, and coming back from a case study, which
+// doesn't load the page again, gets the quick fade
+let played = false;
+
+const isReload = () =>
+  (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
+
+// A reload starts at the top, like a first load, instead of where the page was scrolled to
+function startAtTop() {
+  history.scrollRestoration = "manual";
+  window.scrollTo({ top: 0, behavior: "instant" });
+  // Back to normal once the browser is past the point where it restores the position
+  const reset = () => setTimeout(() => { history.scrollRestoration = "auto"; }, 500);
+  if (document.readyState === "complete") reset();
+  else window.addEventListener("load", reset, { once: true });
 }
 
 export function useHomeReveal(enabled: boolean) {
@@ -62,6 +69,7 @@ export function useHomeReveal(enabled: boolean) {
     skipped.current = el.dataset.reveal === "pending" && !!word && getComputedStyle(word).visibility === "visible";
     if (skipped.current) delete el.dataset.reveal;
     else el.dataset.reveal = "ready";
+    if (!played && !replayed.current && isReload()) startAtTop();
   }, [id, run]);
 
   // After the carousel has put its slides in place
@@ -71,10 +79,10 @@ export function useHomeReveal(enabled: boolean) {
     let stopped = false;
     holdDrift.current = true;
     // Also quick when the browser brings the page back scrolled down
-    const quick = !replayed.current && (wasSeen() || window.scrollY > window.innerHeight / 2);
+    const quick = !replayed.current && (played || window.scrollY > window.innerHeight / 2);
     (quick ? Promise.resolve() : readyForReveal(el)).then(() => {
       if (stopped) return;
-      markSeen();
+      played = true;
       const reveal = playReveal(el, id, { reduced, rate: rate.current, quick });
       playing.current = reveal;
       delete el.dataset.reveal;
