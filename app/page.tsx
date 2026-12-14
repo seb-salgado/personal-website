@@ -100,6 +100,8 @@ export default function Home() {
   const surfPausedByModal = useRef(false);
   const [videoModal, setVideoModal] = useState<{ src: string; scale: number; offsetX: number; offsetY: number; frameDataUrl: string | null } | null>(null);
   const [activeProject, setActiveProject] = useState<'shaders' | 'tools' | null>(null);
+  // The hover previews are 15 MB, so they only load once the pointer reaches the bio
+  const [previewsWanted, setPreviewsWanted] = useState(false);
   const [cardSnappedHidden, setCardSnappedHidden] = useState(false);
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null);
   const [modalClosing, setModalClosing] = useState(false);
@@ -112,6 +114,10 @@ export default function Home() {
 
   const SHADERS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1776636361/shader-playground-walkthrough_a9sotg.mp4";
   const TOOLS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1775757301/ui-sound-lab-walkthrough_nrszl7.mp4";
+
+  // The first frame, at twice the card's size
+  const previewPoster = (src: string) =>
+    src.replace("q_auto,f_auto,vc_auto", "so_0,w_512,q_auto,f_jpg").replace(/\.mp4$/, ".jpg");
 
   const CARD_W = 256;
   const CARD_H = 144;
@@ -299,6 +305,7 @@ export default function Home() {
           initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
           animate={{ opacity: 1, filter: "blur(0px)" }}
           transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
+          onMouseEnter={() => { if (!isTouch) setPreviewsWanted(true); }}
         >
           {!onGrid && (
             <>
@@ -613,7 +620,8 @@ export default function Home() {
               ref={shadersVideoRef}
               autoPlay muted loop playsInline crossOrigin="anonymous"
               className="absolute inset-0 w-full h-full object-cover block"
-              src={SHADERS_VIDEO_SRC}
+              src={previewsWanted ? SHADERS_VIDEO_SRC : undefined}
+              poster={previewsWanted ? previewPoster(SHADERS_VIDEO_SRC) : undefined}
               animate={{ opacity: activeProject === 'shaders' ? 1 : 0 }}
               transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
             />
@@ -621,7 +629,8 @@ export default function Home() {
               ref={toolsVideoRef}
               autoPlay muted loop playsInline crossOrigin="anonymous"
               className="absolute inset-0 w-full h-full object-cover block"
-              src={TOOLS_VIDEO_SRC}
+              src={previewsWanted ? TOOLS_VIDEO_SRC : undefined}
+              poster={previewsWanted ? previewPoster(TOOLS_VIDEO_SRC) : undefined}
               animate={{ opacity: activeProject === 'tools' ? 1 : 0 }}
               transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
             />

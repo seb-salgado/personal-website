@@ -14,8 +14,9 @@ type Screen = { caption: string; src: string; video?: string; href: string; desk
 // and the bezel image goes on top. Don't bake the bezel into a transparent video: Safari
 // on iPhone draws the color hidden in its transparent parts.
 // A `desktop` screen is a bare 8:5 screenshot, shown as tall as the phones. Its
-// `video` comes in two files: the .webm keeps full color detail (4:4:4) so small text on
-// color stays sharp, and the .mp4 is for Safari and phones. With `av1` the .webm is AV1
+// `video` comes in three files: the .webm keeps full color detail (4:4:4) so small text on
+// color stays sharp, the .mp4 is for Safari, and the -mobile.mp4 is smaller, for phones.
+// Every .mp4 has to be H.264 level 5.2 or lower: iPhones may not play anything above. With `av1` the .webm is AV1
 // instead, which can redraw film grain while playing: as real pixels it's 10× the size.
 const screens: Screen[] = [
   {
@@ -71,7 +72,8 @@ const SPEED = 30; // px per second
 const RAMP = 400; // ms, how gently it picks up speed
 const REST = 150; // ms without movement before it takes over again
 
-// Plays only while it's on screen: every screen is in the page twice.
+// Plays only while it's on screen, or about to be, so it has time to load: every screen is
+// in the page twice.
 function ScreenVideo({ video, poster, label, desktop, av1 }: { video: string; poster?: string; label: string; desktop?: boolean; av1?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -79,13 +81,30 @@ function ScreenVideo({ video, poster, label, desktop, av1 }: { video: string; po
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion) return;
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) el.play().catch(() => {});
+    const rail = el.closest("ul");
+    let near = false;
+    let onPage = false;
+    const update = () => {
+      if (near && onPage) el.play().catch(() => {});
       else el.pause();
-    });
-    visibility.observe(el);
+    };
+    // A quick swipe can report several changes at once; only the last one counts
+    const slide = new IntersectionObserver(
+      (entries) => { near = entries[entries.length - 1].isIntersecting; update(); },
+      { root: rail, rootMargin: "0px 50%" }
+    );
+    const page = new IntersectionObserver(
+      (entries) => { onPage = entries[entries.length - 1].isIntersecting; update(); },
+      { rootMargin: "50% 0px" }
+    );
+    slide.observe(el);
+    if (rail) page.observe(rail);
+    // In case the first try came too early
+    el.addEventListener("canplay", update);
     return () => {
-      visibility.disconnect();
+      slide.disconnect();
+      page.disconnect();
+      el.removeEventListener("canplay", update);
       el.pause();
     };
   }, [prefersReducedMotion]);
@@ -115,11 +134,14 @@ function ScreenVideo({ video, poster, label, desktop, av1 }: { video: string; po
       }
     >
       {desktop && (
-        <source
-          src={`${video}.webm`}
-          type={`video/webm; codecs="${av1 ? "av01.0.12M.10" : "vp09.01.51.08.03"}"`}
-          media="(min-width: 640px)"
-        />
+        <>
+          <source
+            src={`${video}.webm`}
+            type={`video/webm; codecs="${av1 ? "av01.0.12M.10" : "vp09.01.51.08.03"}"`}
+            media="(min-width: 640px)"
+          />
+          <source src={`${video}-mobile.mp4`} type="video/mp4" media="(max-width: 639px)" />
+        </>
       )}
       <source src={`${video}.mp4`} type="video/mp4" />
     </video>
