@@ -68,6 +68,9 @@ const screenWidth = (scale: number, desktop?: boolean) => {
   return desktop ? Math.round(((phone * PHONE.height) / PHONE.width) * (DESKTOP.width / DESKTOP.height)) : phone;
 };
 
+const GAP = 16; // px between slides, half on each side (px-2)
+const LOOPS = 20; // how many times the slides fit in the track
+
 const SPEED = 30; // px per second
 const RAMP = 400; // ms, how gently it picks up speed
 const REST = 150; // ms without movement before it takes over again
@@ -157,12 +160,18 @@ function ScreenVideo({ video, poster, label, desktop, av1 }: { video: string; po
   );
 }
 
-// Blossom owns the drag, the throw and the endless `repeat`; it has no autoplay, so the
-// drift is added here through native scrolling, which is what Blossom is built on.
+// The length of the track after the slides, which are in it twice
+const runway = (scale: number) =>
+  (LOOPS - 1) * 2 * screens.reduce((sum, screen) => sum + screenWidth(scale, screen.desktop) + GAP, 0);
+
+// Blossom owns the drag and the throw; it has no autoplay, so the drift is added here
+// through native scrolling, which is what Blossom is built on.
 //
-// The screens are rendered twice and the drift jumps back by exactly one set whenever it
-// has moved half a set too far. That keeps it away from Blossom's own seam, which skips a
-// few pixels: fine in the middle of a fast throw, visible at this speed.
+// The endless loop is ours too. Blossom's `repeat` jumps back when a swipe gets to the end,
+// and places the slides a frame later, so the carousel went blank for a moment; on iPhone
+// the jump also stopped the swipe. Here the track is many loops long and starts in the
+// middle, and every slide moves to the spot closest to what's on screen. They move while
+// they're far out of view, and nothing has to jump during a swipe.
 //
 // `scale` is relative to a 393px wide phone, and `mobileScale` replaces it below 640px.
 // Remount (key) to change them: Blossom only measures the slides again when the carousel
@@ -175,11 +184,45 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
     const el = carousel.current?.element;
     if (!el) return;
 
-    const setWidth = () =>
-      (el.children[screens.length] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+    const slides = Array.from(el.children) as HTMLElement[];
+    let centers: number[] = []; // of the slides, before they're moved
+    let loops: number[] = []; // how many loops each slide is moved
+    let loop = 0; // px, both sets of slides
+    let width = 0;
 
-    if (el.scrollLeft === 0) el.scrollTo({ left: setWidth(), behavior: "instant" });
-    if (prefersReducedMotion) return;
+    const place = () => {
+      const center = el.scrollLeft + width / 2;
+      slides.forEach((slide, i) => {
+        const n = Math.round((center - centers[i]) / loop);
+        if (n === loops[i]) return;
+        loops[i] = n;
+        slide.style.translate = `${n * loop}px 0`;
+      });
+    };
+
+    const measure = () => {
+      const start = slides[0].offsetLeft;
+      const newLoop = (slides[screens.length].offsetLeft - start) * 2;
+      if (newLoop <= 0 || (newLoop === loop && el.clientWidth === width)) return;
+      // Keeps the same spot in the middle when the size changes
+      const at = loop ? (el.scrollLeft + width / 2) / loop : LOOPS / 2;
+      loop = newLoop;
+      width = el.clientWidth;
+      centers = slides.map((slide) => slide.offsetLeft - start + slide.offsetWidth / 2);
+      loops = [];
+      el.scrollTo({ left: at * loop - width / 2, behavior: "instant" });
+      place();
+    };
+
+    measure();
+    const size = new ResizeObserver(measure);
+    size.observe(el);
+    el.addEventListener("scroll", place, { passive: true });
+    const stopLoop = () => {
+      size.disconnect();
+      el.removeEventListener("scroll", place);
+    };
+    if (prefersReducedMotion) return stopLoop;
 
     let raf = 0;
     let last = 0;
@@ -203,14 +246,17 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
         return;
       }
 
-      const set = setWidth();
-      if (set <= 0) return;
+      if (!loop) return;
       if (speed === 0) pos = x;
       speed += (SPEED - speed) * (1 - Math.exp(-dt / RAMP));
       pos += (speed * dt) / 1000;
-      if (pos >= set * 1.5) pos -= set;
-      else if (pos < set * 0.5) pos += set;
+      // Back to the middle of the track long before it ends. It's whole loops, so the same
+      // slides end up in the same place.
+      const away = Math.round((pos + width / 2) / loop - LOOPS / 2);
+      const recenter = Math.abs(away) > LOOPS / 4;
+      if (recenter) pos -= away * loop;
       el.scrollTo({ left: pos, behavior: "instant" });
+      if (recenter) place();
       lastX = el.scrollLeft;
     };
 
@@ -239,6 +285,7 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
     visibility.observe(el);
 
     return () => {
+      stopLoop();
       cancelAnimationFrame(raf);
       visibility.disconnect();
       el.removeEventListener("pointerdown", onPointerDown);
@@ -252,16 +299,16 @@ export function ScreensCarousel({ scale, mobileScale = scale }: { scale: number;
 
   return (
     <section aria-label="Selected screens">
-      {/* The 50% padding is what `repeat` sets once it loads; having it from the start
-          avoids a jump. The ! is there because Blossom's styles load after Tailwind's.
-          The bottom padding keeps the captions' hover underline from being clipped. */}
+      {/* The ::after makes the track long enough for every loop. The ! is there because
+          Blossom's styles load after Tailwind's. The bottom padding keeps the captions'
+          hover underline from being clipped. */}
       <BlossomCarousel
         ref={carousel}
         as="ul"
-        repeat
         load="always"
         tabIndex={0}
-        className="-mb-2 flex! scroll-auto! px-[50%] pb-2 focus-visible:-outline-offset-2"
+        className="-mb-2 flex! scroll-auto! pb-2 after:w-(--runway-mobile) after:shrink-0 after:content-[''] focus-visible:-outline-offset-2 sm:after:w-(--runway)"
+        style={{ "--runway": `${runway(scale)}px`, "--runway-mobile": `${runway(mobileScale)}px` } as CSSProperties}
       >
         {[...screens, ...screens].map((screen, i) => (
           // The gap is padding so the slides add up to the exact width of the loop
