@@ -29,4 +29,4 @@ export const letiCard: CaseStudyCardData = {
   available: true,
 };
 
-export const caseStudyCards: CaseStudyCardData[] = [tippleCard, letiCard];
+export const caseStudyCards: CaseStudyCardData[] = [letiCard, tippleCard];
