@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import type { NextResponse } from "next/server";
 
 export const CASE_STUDIES_COOKIE = "case_studies_access";
 export const CASE_STUDIES_MAX_AGE = 60 * 60 * 12;
@@ -30,4 +31,15 @@ export async function verifyToken(token: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Unlocks the case studies for whoever receives this response. */
+export async function grantAccess(response: NextResponse): Promise<void> {
+  response.cookies.set(CASE_STUDIES_COOKIE, await signToken(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: CASE_STUDIES_MAX_AGE,
+    path: "/case-studies",
+  });
 }
