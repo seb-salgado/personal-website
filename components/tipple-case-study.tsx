@@ -39,7 +39,7 @@ function ResultsTable({ columns, rows, note }: { columns: Array<{ key: string; l
 
 export function TippleCaseStudy() {
   return (
-    <CaseStudyLayout readTime="8 min read" breadcrumbPage="Tipple">
+    <CaseStudyLayout readTime="8 min read" breadcrumbPage="Tipple" className="[&_:is(h1,h2,h3)]:font-semibold">
       <div className="flex flex-col gap-[32px] md:gap-[48px]">
         <div className="flex flex-col gap-[40px]">
           <Reveal index={1}>
@@ -51,7 +51,7 @@ export function TippleCaseStudy() {
 
           <div className="max-w-column mx-auto w-full flex flex-col gap-[16px]">
             <Reveal index={2}>
-              <h1 className="text-base font-medium text-[var(--color-fg)]">Tipple: a gamified app for drinking less</h1>
+              <h1 className="text-base text-[var(--color-fg)]">Tipple: a gamified app for drinking less</h1>
             </Reveal>
 
             <Reveal index={3}>
@@ -397,18 +397,18 @@ export function TippleCaseStudy() {
 
       <Reveal index={27}>
         <TextSection heading="Takeaways">
-          <h3 className="font-medium mt-1">Connecting virtual rewards with real world progress</h3>
+          <h3 className="mt-1">Connecting virtual rewards with real world progress</h3>
           <p>
             Virtual rewards can make progress feel tangible, while real world progress takes longer to materialize. I was surprised by how invested users became in Tipple’s world, from requesting new
             locations to caring deeply about their coins. This made me particularly interested in exploring both the potential and the limitations of virtual progression in supporting real world
             goals.
           </p>
-          <h3 className="font-medium mt-2">Clear product bets simplify prioritization</h3>
+          <h3 className="mt-2">Clear product bets simplify prioritization</h3>
           <p>
             Our core hypothesis was that an emotional connection with a character and its world could encourage adherence. Having a clear understanding of what made Tipple different gave us a
             framework for deciding what belonged in the MVP, where to invest and what could wait.
           </p>
-          <h3 className="font-medium mt-2">Designing for the product’s stage of maturity</h3>
+          <h3 className="mt-2">Designing for the product’s stage of maturity</h3>
           <p>
             Building Tipple taught me to become more comfortable with leaving parts of an experience deliberately underdeveloped. As the product matured, our priorities shifted from trial acquisition
             to paid conversion, renewal and growth optimization. Rather than trying to perfect the entire experience at once, we focused our efforts on the most consequential bottlenecks at each
@@ -422,7 +422,7 @@ export function TippleCaseStudy() {
       </Reveal>
 
       <Reveal index={28} className="max-w-column mx-auto flex flex-col gap-1 text-sm text-[var(--color-fg-muted)]">
-        <h2 className="font-medium">Acknowledgments</h2>
+        <h2>Acknowledgments</h2>
         <p className="font-normal leading-[1.4em]">The work shown here was made alongside three brilliant people: Will Wynne (CPO), Hakan Özdemir (full stack engineer) and Uģis Bērziņš (lead tech artist).</p>
       </Reveal>
 

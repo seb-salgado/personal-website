@@ -276,7 +276,7 @@ export default function Home() {
         <div className={cn("flex", onGrid ? "items-center" : "w-[210px] flex-col gap-0.5")}>
           <motion.h1
             {...block(0, prefersReducedMotion)}
-            className={cn("font-medium text-base", onGrid && "flex items-center gap-2.5")}
+            className={cn(isV18Up ? "font-semibold" : "font-medium", "text-base", onGrid && "flex items-center gap-2.5")}
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
             {/* Placeholder photo */}
