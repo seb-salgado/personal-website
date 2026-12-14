@@ -39,7 +39,8 @@ function ResultsTable({ columns, rows, note }: { columns: Array<{ key: string; l
 
 export function TippleCaseStudy() {
   return (
-    <CaseStudyLayout readTime="8 min read" breadcrumbPage="Tipple" className="[&_:is(h1,h2,h3)]:font-semibold">
+    // Semibold titles, except the one on the Leti card, which is a link
+    <CaseStudyLayout readTime="8 min read" breadcrumbPage="Tipple" className="[&_:is(h1,h2,h3):not(a_*)]:font-semibold">
       <div className="flex flex-col gap-[32px] md:gap-[48px]">
         <div className="flex flex-col gap-[40px]">
           <Reveal index={1}>

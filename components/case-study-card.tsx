@@ -93,7 +93,7 @@ export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCar
         horizontal && "md:order-first md:col-span-4 md:pt-0"
       )}>
         {/* Under a section title it stays at 500, where the home grid turns font-medium into 600 */}
-        <Title className={cn("text-base leading-[1.3] text-[var(--color-fg)]", inColumn ? "font-[500]" : layout === "zoom" ? "font-semibold" : "font-medium")}>
+        <Title className={cn("text-base leading-[1.3] text-[var(--color-fg)]", inColumn ? "font-[500]" : "font-medium")}>
           {study.title}
         </Title>
         <p className={cn("text-sm leading-[1.45] text-[var(--color-fg-muted)]", layout === "zoom" && "text-pretty")}>
