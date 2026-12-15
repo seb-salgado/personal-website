@@ -51,10 +51,13 @@ export default function RootLayout({
           <ThemeControl />
         </ThemeProvider>
         {umamiWebsiteId && (
-          // Umami analytics (cookieless). data-domains limits counting to the
-          // live site, so localhost and Vercel previews never show up in stats.
+          // Umami analytics (cookieless), loaded and sent through this domain (/u) so
+          // ad blockers don't drop it: see next.config.ts and app/u/api/send/route.ts.
+          // data-domains limits counting to the live site, so localhost and Vercel
+          // previews never show up in stats.
           <Script
-            src="https://cloud.umami.is/script.js"
+            src="/u/script.js"
+            data-host-url="/u"
             data-website-id={umamiWebsiteId}
             data-domains="sebsalgado.com,www.sebsalgado.com"
             strategy="afterInteractive"

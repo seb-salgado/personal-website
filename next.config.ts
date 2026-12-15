@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  async rewrites() {
+    return [
+      // Umami's tracker served from this domain, so ad blockers that block umami.is don't
+      // stop it. Its events go to app/u/api/send/route.ts.
+      { source: "/u/script.js", destination: "https://cloud.umami.is/script.js" },
+    ];
+  },
   async redirects() {
     return [
       // The case study was renamed from "Voiced" to "Leti"; keep old links working.
