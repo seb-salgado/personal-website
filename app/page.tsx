@@ -323,7 +323,7 @@ export default function Home() {
           {!onGrid && (
             <>
               <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty", color: "var(--color-fg-muted)" }}>
-                <Words on={revealing}>Founding product designer at a stealth AI company, building consumer wellness apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.</Words>
+                <Words on={revealing}>Founding product designer at a stealth AI company, building consumer apps from zero to one. I work close to product, shaping experiments across onboarding, activation, and retention with a focus on both user value and long term outcomes.</Words>
               </p>
               <div className="h-[0.75em]" />
             </>
