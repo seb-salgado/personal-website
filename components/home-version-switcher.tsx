@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
-import type { FooterReveal, StudyLayout } from "./home-studies/types";
+import type { FooterReveal, StudyLayout, WorkLayout } from "./home-studies/types";
 
 // 1: showreel video, original spacing
 // 2: screens carousel, 80px between sections
@@ -36,7 +36,7 @@ const LIVE_VERSION: HomeVersion = 21;
 // This branch kept V1–V9. Its V10 uses the layout shipped as V21 on main.
 // Keep preview numbers separate from the layout IDs used by the page and theme.
 // V20–V24 were retired. Their links fall through to the latest preview.
-const PREVIEWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35] as const;
+const PREVIEWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47] as const;
 type Preview = (typeof PREVIEWS)[number];
 const LATEST = PREVIEWS[PREVIEWS.length - 1];
 export const CAN_SWITCH =
@@ -74,6 +74,8 @@ type HomeDesign = {
   surfPeek?: boolean;
   typography?: "montreal";
   footer?: FooterReveal;
+  work?: WorkLayout;
+  sections?: "stacked";
 };
 // Keep the source layouts selectable alongside their Montréal counterparts.
 const montreal = { version: 23, surfPeek: true, typography: "montreal" } as const;
@@ -103,6 +105,26 @@ const designs: Partial<Record<Preview, HomeDesign>> = {
   33: { ...montreal, study: 30, footer: "gray" },
   34: { ...montreal, study: 30, footer: "paired" },
   35: { ...montreal, study: 30, footer: "paired-still" },
+  // V35 with a work section whose cover stays in place while the projects scroll: on the grid,
+  // as a wide colored panel, and as a list of six projects.
+  36: { ...montreal, study: 30, footer: "paired-still", work: "sticky" },
+  37: { ...montreal, study: 30, footer: "paired-still", work: "stage" },
+  38: { ...montreal, study: 30, footer: "paired-still", work: "index" },
+  // The same idea using only the site's type and colors: next to the
+  // text, between the title and the description, and next to a list of six projects.
+  39: { ...montreal, study: 30, footer: "paired-still", work: "beside" },
+  40: { ...montreal, study: 30, footer: "paired-still", work: "between" },
+  41: { ...montreal, study: 30, footer: "paired-still", work: "list" },
+  // V36 with V35's captions, then that with About and Testimonials on the center 6 columns.
+  42: { ...montreal, study: 30, footer: "paired-still", work: "sticky-plain" },
+  43: { ...montreal, study: 30, footer: "paired-still", work: "sticky-plain", sections: "stacked" },
+  // V43 with three ways to line up and change the work section's text and cover: text at the
+  // bottom edge, titles that stay, and a cover that changes sides.
+  44: { ...montreal, study: 30, footer: "paired-still", work: "bottom", sections: "stacked" },
+  45: { ...montreal, study: 30, footer: "paired-still", work: "titles", sections: "stacked" },
+  46: { ...montreal, study: 30, footer: "paired-still", work: "sides", sections: "stacked" },
+  // V44 with the text right under "Work", depth between the covers and the hero's text motion
+  47: { ...montreal, study: 30, footer: "paired-still", work: "under", sections: "stacked" },
 };
 
 export function useHomeDesign(): HomeDesign {

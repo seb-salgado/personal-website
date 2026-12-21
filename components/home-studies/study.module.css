@@ -444,3 +444,15 @@
   }
   .page[data-typography] .contact { padding-block: 32px; }
 }
+
+/* V43: About and Testimonials put the title above the text, both on the center 6 of 12
+   columns, so not every section reads as title left, content right. */
+.page[data-typography][data-sections="stacked"] {
+  --half: max(480px, 50% - 12px);
+  & .bio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    width: min(100%, var(--half));
+    margin-inline: auto;
+  }
+}

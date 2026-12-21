@@ -263,3 +263,9 @@ summary.row:focus-visible::before { opacity: 1; }
     & .period { align-self: baseline; }
   }
 }
+/* V43: title and quote on the center 6 columns. --half is in study.module.css. */
+:global([data-typography="montreal"][data-sections="stacked"]) .quotes[data-look] :is(h2, .slider) {
+  width: min(100%, var(--half));
+  max-width: none;
+  margin-inline: auto;
+}

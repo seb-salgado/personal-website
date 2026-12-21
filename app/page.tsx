@@ -77,6 +77,8 @@ export default function Home() {
       surfPeek={design.surfPeek}
       typography={design.typography}
       footer={design.footer}
+      work={design.work}
+      sections={design.sections}
     />
   );
   return <OriginalHome {...design} />;

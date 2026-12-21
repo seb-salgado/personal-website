@@ -7,7 +7,7 @@ import "@blossom-carousel/react/style.css";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
 import { cn } from "@/lib/utils";
 
-type Screen = { caption: string; src: string; video?: string; href: string; desktop?: boolean; av1?: boolean };
+export type Screen = { caption: string; src: string; video?: string; href: string; desktop?: boolean; av1?: boolean };
 
 // Each `src` is a phone mockup on a transparent background, exported at 1800×3680.
 // With a `video` (a path without its extension) both are only what's on the phone's screen,
@@ -18,7 +18,7 @@ type Screen = { caption: string; src: string; video?: string; href: string; desk
 // color stays sharp, the .mp4 is for Safari, and the -mobile.mp4 is smaller, for phones.
 // Every .mp4 has to be H.264 level 5.2 or lower: iPhones may not play anything above. With `av1` the .webm is AV1
 // instead, which can redraw film grain while playing: as real pixels it's 10× the size.
-const screens: Screen[] = [
+export const screens: Screen[] = [
   {
     caption: "Leti",
     src: "/assets/carousel/leti.webp",
@@ -55,10 +55,10 @@ const screens: Screen[] = [
   },
 ];
 
-const PHONE = { width: 1800, height: 3680 };
+export const PHONE = { width: 1800, height: 3680 };
 // The part of the mockup the video covers: the bezel's opening plus a bit, so its edge is
 // always behind the solid ring.
-const PHONE_SCREEN = { x: 80, y: 80, width: 1640, height: 3520, radius: 240 };
+export const PHONE_SCREEN = { x: 80, y: 80, width: 1640, height: 3520, radius: 240 };
 const DESKTOP = { width: 7680, height: 4800 };
 const DESKTOP_FRAME = "rounded-xl outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10";
 

@@ -1,0 +1,114 @@
+/* The work section of V39 to V41 (docs/work-section-exploration.md). Type and color come only
+   from app/typography.css and app/globals.css. Below 900px they're stacked cards; above it the
+   cover stays in place, and --cover keeps it and its text inside any window. */
+.section {
+  --gap: 24px;
+  container-type: inline-size;
+}
+.section > h2 { margin-bottom: 24px; }
+.section h3 { font: var(--type-body-m); font-weight: var(--type-medium); color: var(--color-fg); }
+.section p { max-width: 440px; color: var(--color-fg-muted); text-wrap: pretty; }
+.section ul { list-style: none; }
+
+.action, .names span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--type-body-s);
+}
+.action { font-weight: var(--type-medium); color: var(--color-fg); }
+.section svg { width: 16px; height: 16px; transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .section a:hover svg { transform: translate(2px, -2px); }
+}
+
+.pin, .inlineCover {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.layer { position: absolute; inset: 0; background: var(--color-surface); }
+.layer, .inlineCover { display: grid; grid-template: 100% / 100%; place-items: center; }
+.layer[data-hidden], .notes [data-hidden] { visibility: hidden; }
+.section .phone { height: 86%; width: auto; }
+.section .desktop {
+  width: 84%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border-radius: 12px;
+  outline: 1px solid rgb(0 0 0 / .1);
+  outline-offset: -1px;
+}
+
+/* Small windows */
+.rail, .list .pin, .notes { display: none; }
+.entries, .names { display: grid; gap: 48px; }
+.inlineCover { margin-bottom: 16px; }
+.text { display: block; }
+.section h3 + p, .section h3 + div { margin-top: 4px; }
+.text .action { margin-top: 12px; }
+.between { width: calc(100% - 2 * var(--gutter)); margin-inline: auto; }
+.names a { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; }
+.names .inlineCover, .names .inlineText { grid-column: 1 / -1; }
+.names .inlineText { margin-top: 4px; }
+.names span { color: var(--color-fg-tertiary); }
+
+@media (min-width: 900px) {
+  .inlineCover, .names .inlineText { display: none; }
+  .rail { display: block; }
+  .grid, .stage {
+    --column: calc((100cqi - 11 * var(--gap)) / 12);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  /* As wide as its columns, or as tall as the window allows, whichever is smaller */
+  .beside .grid, .stage { --cover: min(100svh - 144px, (8 * var(--column) + 7 * var(--gap)) * .75); }
+  .between .grid { --cover: min(100svh - 144px, (6 * var(--column) + 5 * var(--gap)) * .75); }
+  .pin { position: relative; height: var(--cover); }
+  .rail .pin, .stage, .beside .text { position: sticky; top: calc((100svh - var(--cover)) / 2); }
+
+  /* V39. Each project holds for a moment before the next one's line starts to rise. */
+  .beside .entries { grid-area: 1 / 1 / auto / span 4; display: block; }
+  .beside .rail { grid-area: 1 / 5 / auto / span 8; }
+  .beside .rail .pin { margin-left: auto; }
+  .beside li { height: calc(var(--cover) + 40svh); }
+  .beside .text { padding-block: 20px 32px; border-top: 1px solid var(--color-border); }
+  .beside h3 { font: var(--type-headline-m); letter-spacing: var(--tracking-headline-m); text-wrap: balance; }
+  .beside h3 + p { margin-top: 12px; }
+  .beside .text .action { margin-top: 24px; }
+
+  /* V40 */
+  .between { width: min(1440px, 100% - 2 * var(--gutter)); }
+  .between .rail { grid-area: 1 / 4 / auto / span 6; }
+  .between .rail .pin { margin-inline: auto; }
+  .between .entries { grid-area: 1 / 1 / auto / -1; gap: 16svh; }
+  .between li { height: var(--cover); }
+  .between .text {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: center;
+    height: 100%;
+  }
+  .between h3 { grid-column: span 3; font: var(--type-headline-m); letter-spacing: var(--tracking-headline-m); text-wrap: balance; }
+  .between h3 + div { grid-column: 10 / span 3; margin: 0; }
+  .between .rail { z-index: 1; pointer-events: none; }
+  .between .pin { pointer-events: auto; }
+
+  /* V41 */
+  .runway { height: calc(min(100svh - 144px, (8 * (100cqi - 264px) / 12 + 168px) * .75) + var(--count) * 40svh); }
+  /* 8 and 4 columns, until a short window shrinks the cover and the list takes the rest. */
+  .stage { height: var(--cover); grid-template: auto 1fr / calc(var(--cover) * 4 / 3) 1fr; }
+  .list .pin { display: block; grid-area: 1 / 1 / span 2; }
+  .names { grid-area: 1 / 2; display: block; }
+  .names li { border-bottom: 1px solid var(--color-border); }
+  .names li:first-child { border-top: 1px solid var(--color-border); }
+  .names a { padding-block: clamp(8px, 1.6svh, 14px); }
+  .names h3 { font: var(--type-headline-s); letter-spacing: var(--tracking-headline-s); color: var(--color-fg-tertiary); }
+  .names [data-active] :is(h3, span) { color: var(--color-fg); }
+  .notes { grid-area: 2 / 2; display: grid; align-items: end; }
+  .notes p { grid-area: 1 / 1; }
+}

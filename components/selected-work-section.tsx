@@ -30,8 +30,7 @@ export function SelectedWorkVideo() {
 
 export type PasswordModalState = "open" | "closing" | "closed";
 
-interface SelectedWorkCardsProps {
-  layout?: CaseStudyCardLayout;
+interface CaseStudyGateOptions {
   /** Whether the password modal opens out of the clicked card. */
   morph?: boolean;
   /** Ask for the password even when this browser already entered it. */
@@ -39,9 +38,9 @@ interface SelectedWorkCardsProps {
   onModalStateChange: (state: PasswordModalState) => void;
 }
 
-export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph = true, alwaysAsk = false, onModalStateChange }: SelectedWorkCardsProps) {
+/** Asks for the password when a case study link is clicked. Render `modal` once next to the links. */
+export function useCaseStudyGate({ morph = true, alwaysAsk = false, onModalStateChange }: CaseStudyGateOptions) {
   const router = useRouter();
-  const prefersReducedMotion = useMotionPreference();
   const [selected, setSelected] = useState<CaseStudyCardData | null>(null);
   const originRef = useRef<HTMLAnchorElement | null>(null);
   const unlockedRef = useRef(false);
@@ -75,6 +74,32 @@ export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph
     onModalStateChange("closed");
   }, [onModalStateChange]);
 
+  const modal = selected && originRef.current && (
+    <CaseStudyPasswordModal
+      key={selected.slug}
+      study={selected}
+      morph={morph}
+      origin={originRef.current}
+      onCloseStart={() => onModalStateChange("closing")}
+      onClose={handleClose}
+      onUnlock={() => {
+        unlockedRef.current = true;
+        router.push(`/case-studies/${selected.slug}`);
+      }}
+    />
+  );
+
+  return { selected, handleClick, modal };
+}
+
+interface SelectedWorkCardsProps extends CaseStudyGateOptions {
+  layout?: CaseStudyCardLayout;
+}
+
+export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph = true, alwaysAsk, onModalStateChange }: SelectedWorkCardsProps) {
+  const prefersReducedMotion = useMotionPreference();
+  const { selected, handleClick, modal } = useCaseStudyGate({ morph, alwaysAsk, onModalStateChange });
+
   return (
     <>
       <motion.div {...block(0.38, prefersReducedMotion)}>
@@ -88,20 +113,7 @@ export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph
         />
       </motion.div>
 
-      {selected && originRef.current && (
-        <CaseStudyPasswordModal
-          key={selected.slug}
-          study={selected}
-          morph={morph}
-          origin={originRef.current}
-          onCloseStart={() => onModalStateChange("closing")}
-          onClose={handleClose}
-          onUnlock={() => {
-            unlockedRef.current = true;
-            router.push(`/case-studies/${selected.slug}`);
-          }}
-        />
-      )}
+      {modal}
     </>
   );
 });

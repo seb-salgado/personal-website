@@ -1,0 +1,129 @@
+/* The work section of V44 to V47 (docs/work-section-exploration.md) */
+.section {
+  --gap: 24px;
+  --move: cubic-bezier(.77, 0, .18, 1);
+  container-type: inline-size;
+}
+.section > h2 { margin-bottom: 24px; }
+.section h3 { font: var(--type-body-m); font-weight: var(--type-medium); margin-bottom: 4px; }
+.section p { color: var(--muted); text-wrap: pretty; }
+.section :is(h3, p) { max-width: 440px; }
+.section ul { list-style: none; }
+
+.cover, .card {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+/* Small windows */
+.track { display: none; }
+.stacked { display: grid; gap: 48px; }
+.card { margin-bottom: 16px; }
+
+@media (min-width: 900px) {
+  .stacked { display: none; }
+  .track {
+    /* 8 columns wide, or as tall as the window allows, whichever is smaller */
+    --cover: min(100svh - 144px, (8 * (100cqi - 11 * var(--gap)) / 12 + 7 * var(--gap)) * .75);
+    --column: calc((100cqi - 11 * var(--gap)) / 12 * 4 + 3 * var(--gap));
+    --step: 70svh;
+    display: block;
+    height: calc(var(--cover) + var(--count) * var(--step));
+  }
+  .stage {
+    --pos: 0;
+    position: sticky;
+    top: calc((100svh - var(--cover)) / 2);
+    height: var(--cover);
+  }
+  .cover { position: absolute; inset: 0 0 auto auto; height: var(--cover); }
+  .layer {
+    /* 0 to 1 while a project comes in, then 0 to 1 while the next one replaces it */
+    --in: clamp(0, var(--pos) - var(--i) + 1, 1);
+    --out: clamp(0, var(--pos) - var(--i), 1);
+    position: absolute;
+    inset: 0;
+    background: var(--color-surface);
+  }
+  .texts { position: relative; width: var(--column); height: 100%; }
+
+  /* V44. The offsets line the letters up with the cover's edges, instead of their line boxes. */
+  .bottom > h2 { position: absolute; clip-path: inset(50%); }
+  .title { position: absolute; top: -7px; }
+  .bottom .layer { transform: translateY(calc((1 - var(--in)) * 100% - var(--out) * 24%)); }
+  .bottom .text { position: absolute; inset: auto 0 -6px; }
+  .bottom .text > * { overflow: hidden; }
+  .bottom .text span { display: block; transition: transform 640ms var(--move); }
+  .bottom .text p span { transition-delay: 60ms; }
+  .bottom .text:not([data-place="here"]) { pointer-events: none; }
+  .bottom [data-place="next"] span { transform: translateY(101%); }
+  .bottom [data-place="past"] span { transform: translateY(-101%); }
+
+  /* V45 */
+  .titles .text {
+    --in: clamp(0, var(--pos) - var(--i) + 1, 1);
+    --out: clamp(0, var(--pos) - var(--i), 1);
+    position: absolute;
+    inset: -6px 0 auto;
+    transform: translateY(calc(var(--waiting, 0px) + (var(--docked, 0px) - var(--waiting, 0px)) * var(--in)));
+  }
+  .titles .text { pointer-events: none; }
+  .titles :is(.text h3, .text[data-place="here"]) { pointer-events: auto; }
+  .titles h3 { transition: color 300ms ease; }
+  .titles .text:not([data-place="here"]) h3 { color: var(--color-fg-tertiary); }
+  /* Gone before the next title gets there, and back once this one is nearly in place */
+  .titles p { opacity: calc(clamp(0, (var(--in) - .7) / .3, 1) - clamp(0, (var(--out) - .25) / .3, 1)); }
+  .titles .layer { clip-path: inset(calc((1 - var(--in)) * 100%) 0 0); }
+
+  /* V46 */
+  .sides .track { --step: 60svh; }
+  .sides .text { position: absolute; top: -6px; width: var(--column); transition: opacity 0s; }
+  .sides .text[data-side="right"] { right: 0; }
+  /* Covered by then, except for what shows past the cover's rounded corner */
+  .sides .text:not([data-place="here"]) { opacity: 0; transition-delay: 860ms; }
+  .slider { position: absolute; inset: 0; pointer-events: none; transition: transform 900ms var(--move); }
+  .slider .cover { pointer-events: auto; }
+  .slider[data-side="left"] { transform: translateX(calc(var(--cover) * 4 / 3 - 100%)); }
+  .sides .layer { transition: clip-path 900ms var(--move); }
+  .sides .layer[data-place="next"] { clip-path: inset(0 0 0 100%); }
+  .sides .layer:not([data-place="next"]) { clip-path: inset(0); }
+
+  /* V47 */
+  .under > h2 { position: absolute; clip-path: inset(50%); }
+  .under .texts { top: -7px; display: grid; align-content: start; gap: 24px; }
+  .under .text { grid-area: 2 / 1; }
+  .under .text:not([data-place="here"]) { pointer-events: none; }
+  /* The hero's Rise: 1000ms, 70ms between lines, 10ms between words. Each word moves
+     inside a mask of its own line, so the leaving text never runs into the line above or below.
+     The mask stands still: moving it too can get out of step on a busy page. */
+  .word { display: inline-block; clip-path: inset(0 -8px); }
+  .word span {
+    --rise: 1000ms cubic-bezier(.19, 1, .22, 1) calc(var(--line, 0) * 70ms + var(--in-line, 0) * 10ms);
+    display: inline-block;
+    transition: transform var(--rise);
+  }
+  [data-place="next"] .word span { transform: translateY(101%); }
+  [data-place="past"] .word span { transform: translateY(-101%); }
+  .under .layer {
+    border-radius: 14px;
+    /* Scaled up a little so the blur's soft edges stay out of the frame */
+    transform: translateY(calc((1 - var(--in)) * 100% - var(--out) * 24%)) scale(calc(1 + var(--out) * .06));
+    filter: blur(calc(var(--out) * 14px));
+  }
+  .under .layer > * { border-radius: inherit; }
+  /* Barely there: the blur already sets the covers apart. Upwards, where the last cover is. */
+  .under .layer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: clamp(0, var(--in) * 8, 1);
+    box-shadow: 0 -2px 8px rgb(0 0 0 / .02), 0 -12px 40px rgb(0 0 0 / .04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section :is(.text, .text *, .slider, .layer) { transition: none; }
+}

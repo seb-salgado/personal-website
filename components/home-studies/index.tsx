@@ -10,7 +10,15 @@ import { Navigation } from "./navigation";
 import { Hero, RiseHero } from "./hero";
 import { Experience, Quotes } from "./people";
 import { Surf } from "./surf";
-import type { FooterReveal, StudyLayout } from "./types";
+import type { FooterReveal, StudyLayout, WorkLayout } from "./types";
+import { BesideWork } from "./work/beside";
+import { BetweenWork } from "./work/between";
+import { ListWork } from "./work/list";
+import { StickyWork } from "./work/first/sticky";
+import { StickyPlainWork } from "./work/first/sticky-plain";
+import { BottomWork, SidesWork, TitlesWork, UnderWork } from "./work/motion";
+import { StageWork } from "./work/first/stage";
+import { IndexWork } from "./work/first/project-index";
 import { SurfPair } from "./surf-pair";
 import { SurfPeek } from "./surf-peek";
 import s from "./study.module.css";
@@ -61,24 +69,36 @@ interface HomeStudyProps {
   surfPeek?: boolean;
   typography?: "montreal";
   footer?: FooterReveal;
+  work?: WorkLayout;
+  /** Titles above the text in About and Testimonials, on 6 columns. */
+  sections?: "stacked";
 }
 
-export default function HomeStudy({ study, surfPeek, typography, footer }: HomeStudyProps) {
+const workSections = {
+  sticky: StickyWork, "sticky-plain": StickyPlainWork, stage: StageWork, index: IndexWork,
+  beside: BesideWork, between: BetweenWork, list: ListWork,
+  bottom: BottomWork, titles: TitlesWork, sides: SidesWork, under: UnderWork,
+};
+
+export default function HomeStudy({ study, surfPeek, typography, footer, work, sections }: HomeStudyProps) {
   const [blocked, setBlocked] = useState(false);
   const onModal = useCallback((state: PasswordModalState) => setBlocked(state !== "closed"), []);
   const minimal = study === 30;
   const previews = useProjectPreviews("underlined");
   const base = minimal ? 15 : study;
+  const WorkSection = work && workSections[work];
   const sideDevice = !surfPeek && (base === 16 || base === 18);
   const content = (
     <>
       <Navigation study={base} minimal={minimal} />
       {minimal ? <RiseHero /> : <Hero study={base} />}
       <div className={s.sections}>
-        <section id="work" tabIndex={-1} className={`study-width ${s.work}`}>
-          <h2 className="study-heading">{minimal ? "Work" : "Case studies"}</h2>
-          <SelectedWorkCards layout="wide-zoom" morph={false} onModalStateChange={onModal} />
-        </section>
+        {WorkSection ? <WorkSection onModalStateChange={onModal} /> : (
+          <section id="work" tabIndex={-1} className={`study-width ${s.work}`}>
+            <h2 className="study-heading">{minimal ? "Work" : "Case studies"}</h2>
+            <SelectedWorkCards layout="wide-zoom" morph={false} onModalStateChange={onModal} />
+          </section>
+        )}
         <section id="about" tabIndex={-1} className={`study-width ${s.about}`}>
           <Bio sideDevice={sideDevice} previews={minimal ? previews : undefined} />
           {sideDevice && <Surf study={base} blocked={blocked} />}
@@ -91,7 +111,7 @@ export default function HomeStudy({ study, surfPeek, typography, footer }: HomeS
   );
   const surfBlocked = blocked || previews.open || previews.closing;
   return (
-    <main id="top" tabIndex={-1} className={s.page} data-study={study} data-footer={footer} data-font="neue-montreal" data-typography={typography}>
+    <main id="top" tabIndex={-1} className={s.page} data-study={study} data-footer={footer} data-sections={sections} data-font="neue-montreal" data-typography={typography}>
       {footer ? <div className={s.sheet}>{content}</div> : content}
       {previews.overlay}
       {footer === "paired" || footer === "paired-still" ? <SurfPair key={footer} blocked={surfBlocked} parallax={footer === "paired"} />

@@ -1,0 +1,170 @@
+/* The work section of V36 to V38 (docs/work-section-exploration.md). Up to 900px they're
+   stacked cards; above it the cover stays in place and always fits the window. */
+.section {
+  --radius: 14px;
+  --gap: 24px;
+  container-type: inline-size;
+}
+.section > h2 { margin-bottom: 24px; }
+.section :is(h3, h4) { font: var(--type-body-m); font-weight: var(--type-medium); }
+.section p { color: var(--muted); max-width: 440px; text-wrap: pretty; }
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--type-body-s);
+  font-weight: var(--type-medium);
+}
+.action svg, .button svg { width: 1.15em; height: 1.15em; transition: transform 200ms var(--ease-out); }
+
+/* Media */
+.phone { position: relative; aspect-ratio: 1800 / 3680; }
+.phone > img { position: relative; display: block; width: 100%; height: 100%; }
+.phone video { position: absolute; max-width: none; }
+.desktop { width: 86%; height: auto; aspect-ratio: 8 / 5; border-radius: 10px; object-fit: cover; box-shadow: 0 0 0 1px #0000001a; }
+.tile { display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: var(--radius); }
+.tile .phone { height: 86%; width: auto; }
+
+/* Stacked, for small windows */
+.inlineCover, .stacked .tile { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); margin-bottom: 16px; }
+.inlineCover { background: var(--color-surface); }
+.rail, .track { display: none; }
+.entry, .item { display: block; }
+.columns > :first-child, .stacked { display: grid; gap: 48px; }
+.entry .action, .item .action { margin-top: 8px; }
+
+@media (min-width: 900px) {
+  .inlineCover, .stacked { display: none; }
+  .rail, .track { display: block; }
+  .columns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .columns > :first-child { display: block; }
+
+  /* As wide as its columns, or as tall as the window allows, whichever is smaller */
+  .columns { --column: calc((100cqi - 11 * var(--gap)) / 12); }
+  .rail { grid-row: 1; }
+  .pin {
+    position: sticky;
+    top: calc((100svh - var(--cover)) / 2);
+    height: var(--cover);
+    aspect-ratio: 4 / 3;
+    margin-left: auto;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  .layer { position: absolute; inset: 0; border-radius: 0; }
+  .layer:not([data-active="true"]) { visibility: hidden; }
+
+  /* V36 */
+  .sticky .columns { --cover: min(100svh - 128px, (8 * var(--column) + 7 * var(--gap)) * .75); }
+  .sticky .columns > :first-child { grid-column: 1 / span 4; }
+  .sticky .rail { grid-column: 5 / span 8; }
+  .sticky .entry { min-height: var(--cover); }
+  .sticky .entry + .entry { margin-top: 96px; }
+  .sticky .entry h3 {
+    font: var(--type-headline-l);
+    letter-spacing: var(--tracking-headline-l);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .sticky .entry h4 { margin-bottom: 4px; }
+  .sticky .entry .action { margin-top: 20px; }
+
+  /* V38 */
+  .index .columns { --cover: min(100svh - 128px, (7 * var(--column) + 6 * var(--gap)) * .75); --row: clamp(176px, 27svh, 248px); }
+  .index .columns > :first-child { grid-column: 1 / span 5; }
+  .index .rail { grid-column: 6 / span 7; }
+  .index .item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: start;
+    height: var(--row);
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    --tone: color-mix(in srgb, var(--ink) 46%, var(--paper));
+    color: var(--tone);
+  }
+  .index [data-active="true"] .item { --tone: var(--ink); border-color: var(--ink); }
+  .index .item h3 {
+    grid-column: 1 / -1;
+    font: var(--type-headline-l);
+    letter-spacing: var(--tracking-headline-l);
+    white-space: nowrap;
+  }
+  .index .item p { color: inherit; font: var(--type-body-s); margin-top: 12px; }
+  .index .item .action { margin-top: 12px; }
+
+  /* V37 */
+  .track {
+    --inset: 16px;
+    --height: calc(100svh - 2 * var(--inset));
+    width: min(1520px, 100% - 2 * var(--inset));
+    height: calc(var(--height) + (var(--count) - 1) * 100svh);
+    margin-inline: auto;
+  }
+  .stage {
+    position: sticky;
+    top: var(--inset);
+    height: var(--height);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: center;
+    padding-inline: max(var(--gutter) - var(--inset), (100% - 1200px) / 2);
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--tint);
+    transition: background-color 600ms var(--ease-out);
+  }
+  .names { display: grid; gap: 4px; }
+  .stage .names h3 { font: var(--type-headline-l); letter-spacing: var(--tracking-headline-l); }
+  .names li { color: color-mix(in srgb, var(--ink) 48%, var(--tint)); transition: color 300ms ease; }
+  .names [data-active="true"] { color: var(--ink); }
+  .phones { position: relative; height: 100%; }
+  .phones > a {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: transform 700ms cubic-bezier(.77, 0, .18, 1);
+  }
+  .phones [data-place="above"] { transform: translateY(-100%); }
+  .phones [data-place="below"] { transform: translateY(100%); }
+  .phones .phone { height: calc(100% - 96px); width: auto; }
+  .notes { display: grid; justify-self: end; max-width: 300px; }
+  .notes > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 200ms; }
+  .notes > [data-active="true"] { opacity: 1; visibility: visible; transition-delay: 250ms; }
+  .stage .notes h4 { font: var(--type-headline-s); letter-spacing: var(--tracking-headline-s); margin-bottom: 8px; }
+  .stage .notes p { color: var(--ink); }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 24px;
+    padding: 10px 18px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    font: var(--type-body-s);
+    font-weight: var(--type-medium);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.entry, .item):hover .action svg, .button:hover svg { transform: translate(2px, -2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section * { transition: none !important; }
+}
+
+/* V42: the same text as V35's captions */
+.section.plain .entry h3 {
+  font: var(--type-body-m);
+  font-weight: var(--type-medium);
+  letter-spacing: normal;
+  max-width: 440px;
+  padding: 0;
+  margin: 0 0 4px;
+  border: 0;
+}
