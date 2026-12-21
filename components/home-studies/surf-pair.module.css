@@ -1,7 +1,10 @@
 .footer {
   --width: min(420px, 82vw, max(240px, (100svh - 380px) * 1.05));
   position: relative;
-  height: max(100svh, 480px);
+  /* Keeps the text and the device clear of the small print, with the same room above. On short
+     phones the device is at its smallest and the footer grows a little past the screen. */
+  min-height: max(100svh, 480px);
+  padding-block: 72px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -16,6 +19,16 @@
   position: absolute;
   inset: 20px;
   pointer-events: none;
+}
+/* On the page's side margins. As far from the bottom as the header's text is from the top. */
+.print {
+  position: absolute;
+  inset: auto 0 30px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font: var(--type-body-s);
+  color: #17181aa8;
 }
 .device {
   position: relative;

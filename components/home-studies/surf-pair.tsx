@@ -63,6 +63,11 @@ export function SurfPair({ blocked, parallax }: { blocked: boolean; parallax: bo
       }}
     >
       <div className={s.bounds} ref={bounds} />
+      <div className={`study-width ${s.print}`}>
+        {/* The page is prerendered, so the year can differ after New Year */}
+        <p suppressHydrationWarning>© {new Date().getFullYear()} Sebastião Salgado</p>
+        <p>Lisbon, Portugal</p>
+      </div>
       <motion.div style={still ? undefined : { y: textY }}>
         <FindMe light />
       </motion.div>
