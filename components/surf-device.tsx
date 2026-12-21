@@ -15,18 +15,35 @@ const VIDEOS = [
 ];
 const VOLUME_MAX = 16;
 
+// Embedded devices are 420px wide. Keep the 4K originals for the standalone player.
+const EMBEDDED_VIDEOS = VIDEOS.map(src =>
+  src.replace("q_auto,f_auto,vc_auto", "c_fill,w_840,h_440,q_auto,f_mp4,vc_h264").replace(/\.mov$/, ".mp4")
+);
+export function surfStill(index: number, width: number) {
+  return VIDEOS[index]
+    .replace("q_auto,f_auto,vc_auto", `so_0,w_${width},q_auto,f_jpg`)
+    .replace(/\.(mp4|mov)$/, ".jpg");
+}
+
 export interface SurfDeviceHandle {
   isPlaying: () => boolean;
   pause: () => void;
   resume: () => void;
+  selectClip: (index: number) => void;
+  video: () => HTMLVideoElement | null;
 }
 
-export interface SurfDeviceProps {
-  onClose: () => void;
-}
+export type SurfDeviceProps =
+  | { onClose: () => void; active?: never; onClipChange?: never }
+  | { onClose?: () => void; active: boolean; onClipChange?: (index: number) => void };
 
-const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, ref) => {
+export const surfClipCount = VIDEOS.length;
+
+const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose, active, onClipChange }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const manualPlayback = useRef<boolean | null>(null);
+  const embedded = active !== undefined;
+  const clips = embedded ? EMBEDDED_VIDEOS : VIDEOS;
   const rotaryRef = useRef<HTMLDivElement>(null);
   const slider1Ref = useRef<HTMLDivElement>(null);
   const knob1Ref = useRef<HTMLDivElement>(null);
@@ -37,12 +54,6 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
   const volResetTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const screenOffTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hasInteractedRef = useRef(false);
-
-  useImperativeHandle(ref, () => ({
-    isPlaying: () => videoRef.current ? !videoRef.current.paused : false,
-    pause: () => videoRef.current?.pause(),
-    resume: () => videoRef.current?.play().catch(() => {}),
-  }));
 
   const [volumeLevel, setVolumeLevel] = useState(0);
   const prefersReducedMotion = useReducedMotion();
@@ -59,14 +70,26 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    video.src = VIDEOS[0];
+    video.src = clips[0];
     video.muted = true;
     video.volume = 0;
-    video.play().catch(() => {});
-  }, []);
+    if (!embedded) video.play().catch(() => {});
+  }, [clips, embedded]);
+
+  // Respect an explicit pause or play across viewport exits and modal opens.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!embedded || !video) return;
+    if (active && (manualPlayback.current ?? !prefersReducedMotion)) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [embedded, active, prefersReducedMotion]);
 
   // Preload all videos so navigation is instant
   useEffect(() => {
+    if (embedded) return;
     const preloads = VIDEOS.slice(1).map(url => {
       const v = document.createElement("video");
       v.preload = "auto";
@@ -76,7 +99,7 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
       return v;
     });
     return () => preloads.forEach(v => { v.src = ""; });
-  }, []);
+  }, [embedded]);
 
   // Volume indicator — directional entry/exit with blur+scale (Emil style)
   useEffect(() => {
@@ -88,7 +111,9 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
 
     // Entry: slide in from right, 200ms
     if (prefersReducedMotion) {
-      el.style.transition = `opacity 200ms ${easing}`;
+      el.style.transition = "none";
+      el.style.transform = "none";
+      el.style.filter = "none";
       el.style.opacity = "1";
     } else {
       el.style.transition = [
@@ -109,7 +134,7 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
 
       // Exit: slide out to left, 150ms (faster than entry)
       if (prefersReducedMotion) {
-        el.style.transition = `opacity 150ms ${easing}`;
+        el.style.transition = "none";
         el.style.opacity = "0";
       } else {
         el.style.transition = [
@@ -147,10 +172,24 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
     const video = videoRef.current;
     if (!video) return;
     setCurrentVideoIndex(index);
+    onClipChange?.(index);
     setIsVideoLoading(true);
-    video.src = VIDEOS[index];
+    manualPlayback.current = true;
+    setScreenOff(false);
+    video.src = clips[index];
     video.play().catch(() => {});
-  }, []);
+  }, [clips, onClipChange]);
+
+  useImperativeHandle(ref, () => ({
+    isPlaying: () => videoRef.current ? !videoRef.current.paused : false,
+    pause: () => videoRef.current?.pause(),
+    resume: () => {
+      manualPlayback.current = true;
+      videoRef.current?.play().catch(() => {});
+    },
+    selectClip: loadVideo,
+    video: () => videoRef.current,
+  }), [loadVideo]);
 
   const handlePrev = useCallback(() => {
     playClick();
@@ -161,6 +200,8 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
     playClick();
     const video = videoRef.current;
     if (!video) return;
+    manualPlayback.current = video.paused;
+    setScreenOff(false);
     if (video.paused) video.play().catch(() => {});
     else video.pause();
   }, [playClick]);
@@ -221,7 +262,7 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
             borderRadius: "2px",
             transform: `scaleY(${volumeLevel / VOLUME_MAX})`,
             transformOrigin: "bottom",
-            transition: "transform 80ms cubic-bezier(0.23,1,0.32,1)",
+            transition: prefersReducedMotion ? "none" : "transform 80ms cubic-bezier(0.23,1,0.32,1)",
           }}
         />
       </div>
@@ -232,11 +273,13 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
           className="relative w-[6px] h-[56px] bg-[#C4C6C7] dark:bg-[#2B2E34] rounded-r shadow-[inset_0_1px_0_rgba(255,255,255,0.6),-2px_2px_6px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.15),-2px_2px_6px_rgba(0,0,0,0.5)] active:-translate-x-[2px] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),-1px_1px_4px_rgba(0,0,0,0.2)] dark:active:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),-1px_1px_4px_rgba(0,0,0,0.6)] transition-transform cursor-pointer before:content-[''] before:absolute before:-top-3 before:-bottom-3 before:left-0 before:-right-3"
           aria-label="Volume Up"
           onPointerDown={handleVolumeUp}
+          onClick={e => { if (!e.detail) handleVolumeUp(); }}
         />
         <button
           className="relative w-[6px] h-[56px] bg-[#C4C6C7] dark:bg-[#2B2E34] rounded-r shadow-[inset_0_1px_0_rgba(255,255,255,0.6),-2px_2px_6px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.15),-2px_2px_6px_rgba(0,0,0,0.5)] active:-translate-x-[2px] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),-1px_1px_4px_rgba(0,0,0,0.2)] dark:active:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),-1px_1px_4px_rgba(0,0,0,0.6)] transition-transform cursor-pointer before:content-[''] before:absolute before:-top-3 before:-bottom-3 before:left-0 before:-right-3"
           aria-label="Volume Down"
           onPointerDown={handleVolumeDown}
+          onClick={e => { if (!e.detail) handleVolumeDown(); }}
         />
       </div>
 
@@ -250,11 +293,27 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
               ref={videoRef}
               className="w-full h-full"
               style={{ objectFit: "cover" }}
+              // Lets the water footer read its frames
+              crossOrigin={embedded ? "anonymous" : undefined}
               muted
               loop
               playsInline
-              autoPlay
+              autoPlay={!embedded}
+              preload={embedded ? "none" : undefined}
+              poster={embedded ? surfStill(currentVideoIndex, 840) : undefined}
               onCanPlay={() => setIsVideoLoading(false)}
+              onError={e => {
+                // Cloudinary may still be preparing a new rendition on first request.
+                const video = e.currentTarget;
+                if (embedded && video.src === clips[currentVideoIndex]) {
+                  video.src = VIDEOS[currentVideoIndex];
+                  if (active && (manualPlayback.current ?? !prefersReducedMotion)) {
+                    video.play().catch(() => {});
+                  }
+                } else {
+                  setIsVideoLoading(false);
+                }
+              }}
             />
           </div>
           <div className="absolute inset-[1px] border-[1.5px] border-gunmetal-800 rounded-t-[31px] rounded-b-[4px] pointer-events-none shadow-[inset_0_0_0_1px_rgba(0,0,0,0.5)]" />
@@ -262,7 +321,7 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
             className="absolute inset-[1px] rounded-t-[31px] rounded-b-[4px] bg-black pointer-events-none z-10"
             style={{
               opacity: screenOff || isVideoLoading ? 1 : 0,
-              transition: screenOff
+              transition: prefersReducedMotion ? "none" : screenOff
                 ? "opacity 100ms cubic-bezier(0.23, 1, 0.32, 1)"
                 : isVideoLoading
                 ? "opacity 60ms linear"
@@ -322,8 +381,20 @@ const SurfDevice = forwardRef<SurfDeviceHandle, SurfDeviceProps>(({ onClose }, r
             <button
               className="w-16 h-16 rounded-full bg-[#F5F6F7] dark:bg-gunmetal-900 border border-[#C8CACD] dark:border-gunmetal-800 shadow-[inset_0_1px_2px_rgba(0,0,0,0.08),0_1px_0_rgba(255,255,255,1)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-center cursor-pointer active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.12)] dark:active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.9)] text-[#464749] dark:text-[#8a919c]"
               aria-label="Power"
+              aria-pressed={onClose ? undefined : !screenOff}
               onClick={() => {
                 playClick();
+                if (!onClose) {
+                  manualPlayback.current = screenOff;
+                  if (screenOff) videoRef.current?.play().catch(() => {});
+                  else videoRef.current?.pause();
+                  setScreenOff(!screenOff);
+                  return;
+                }
+                if (embedded) {
+                  onClose();
+                  return;
+                }
                 setScreenOff(true);
                 clearTimeout(screenOffTimerRef.current);
                 screenOffTimerRef.current = setTimeout(() => onClose(), 120);

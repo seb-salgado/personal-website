@@ -1,0 +1,273 @@
+.section {
+  --width: min(420px, 82vw, calc((100dvh - 92px) * 1.05));
+  position: relative;
+  padding-top: clamp(70px, 13svh, 164px);
+  text-align: center;
+  overflow: clip;
+}
+.note {
+  font: 400 clamp(1.5rem, 3.1vw, 3.25rem)/1.1 var(--display);
+  letter-spacing: -0.042em;
+  padding-inline: 12px;
+}
+.note > span:first-child {
+  display: block;
+  color: var(--muted);
+}
+:global([data-typography="montreal"]) .section {
+  padding-top: clamp(48px, 6vw, 72px);
+}
+:global([data-typography="montreal"]) .note {
+  font: var(--type-headline-m);
+  letter-spacing: var(--tracking-headline-m);
+}
+:global([data-typography="montreal"]) .dock {
+  margin-top: 48px;
+}
+.underline {
+  position: relative;
+  white-space: nowrap;
+}
+.underline svg {
+  color: var(--accent);
+  position: absolute;
+  top: 96%;
+  width: 104%;
+  height: 0.27em;
+  left: -2%;
+}
+.dock {
+  width: var(--width);
+  height: calc(var(--width) * 0.425);
+  margin: clamp(48px, 7svh, 84px) auto 0;
+  position: relative;
+}
+/* Allow for the entire 220px screen plus the tilt of the 420px device. */
+:global([data-study="30"]) .dock {
+  height: calc(var(--width) * .58);
+}
+/* Keep the viewport edge at the dock during macOS and iOS rubber-banding. */
+:global(html):has(:global([data-study="30"]) .section) {
+  overscroll-behavior-y: none;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+}
+.frame {
+  pointer-events: auto;
+  width: var(--width);
+  aspect-ratio: 420 / 400;
+  position: relative;
+  user-select: none;
+}
+.shell {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.62%;
+  transform: rotate(-4deg);
+  box-shadow:
+    0 20px 50px -12px #11284038,
+    0 4px 12px #17263618;
+}
+.device {
+  width: 420px;
+  transform-origin: top left;
+}
+.play,
+.close {
+  position: absolute;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.play {
+  inset: 0;
+  border-radius: inherit;
+  place-items: start;
+  padding: 5%;
+}
+/* Keep the icon-free trigger centered on the screen, above the fold. */
+.play:empty {
+  bottom: 45%;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.play span,
+.close {
+  border-radius: 50%;
+  color: white;
+  background: #19242e66;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px #ffffff42;
+}
+.play span {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+  transform: rotate(4deg);
+}
+.close {
+  right: 12px;
+  top: 12px;
+  width: 36px;
+  height: 36px;
+}
+.close::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.shell button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.section:not([data-state="peek"]) .stage {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  align-items: end;
+  padding-bottom: min(7svh, 64px);
+}
+.section:not([data-state="peek"]) .frame {
+  cursor: grab;
+  touch-action: none;
+}
+.section:not([data-state="peek"]) .frame:active {
+  cursor: grabbing;
+}
+.section:not([data-state="peek"]) .play {
+  opacity: 0;
+  pointer-events: none;
+}
+.section[data-state="open"] .shell {
+  transform: none;
+  box-shadow:
+    0 28px 68px -15px #1128404d,
+    0 4px 12px #17263621;
+}
+.section[data-state="open"] .note {
+  opacity: 0;
+}
+@media (max-width: 680px) {
+  .note {
+    font-size: min(6.6vw, 32px);
+  }
+  .section {
+    padding-top: 9svh;
+  }
+  .play span {
+    width: 40px;
+    height: 40px;
+  }
+  .section:not([data-state="peek"]) .stage {
+    padding-bottom: 68px;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .section[data-state="peek"] .shell:hover {
+    transform: translateY(-18px) rotate(-2deg);
+  }
+  .play:hover span,
+  .close:hover {
+    background: #1726359c;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell {
+    transition:
+      transform 320ms cubic-bezier(0.22, 0.85, 0.25, 1),
+      box-shadow 320ms ease;
+  }
+  .note,
+  .play {
+    transition: opacity 160ms ease;
+  }
+  .play span,
+  .close {
+    transition: background 160ms ease;
+  }
+}
+
+/* V31 and V32: a black footer that stays at the bottom of the viewport while the page
+   lifts off it. It has to fit in the viewport, so short screens scroll to it instead. */
+.section.reveal {
+  --accent: #fff;
+  position: sticky;
+  bottom: 0;
+  /* Reach up behind the page's rounded corners */
+  margin-top: calc(var(--corner) * -1);
+  padding-top: calc(clamp(72px, 11svh, 112px) + var(--corner));
+  background: #08090a;
+  color: #fff;
+}
+.section.reveal .dock { margin-top: clamp(48px, 7svh, 72px); }
+.reveal .findMe { transition: opacity 160ms ease, visibility 160ms; }
+.reveal:not([data-state="peek"]) .stage {
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0 0 min(7svh, 64px);
+  overflow: visible;
+  color: inherit;
+  background: none;
+}
+.reveal[data-state="open"] .findMe { opacity: 0; visibility: hidden; }
+@media (max-height: 600px) {
+  .section.reveal { position: relative; }
+}
+.water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* V33: light gray, almost as tall as the screen. The text sits in the middle of the space
+   above the device, so it moves up as the device rises and stays readable. */
+.section.gray {
+  --accent: #17181a;
+  --open-gap: min(7svh, 64px);
+  /* Leave room for the text above the open device */
+  --width: min(420px, 82vw, max(240px, (100svh - 340px) * 1.05));
+  display: flex;
+  flex-direction: column;
+  height: max(90svh, 460px);
+  padding-top: 0;
+  background: var(--floor);
+  color: #17181a;
+}
+.section.gray .findMe {
+  margin-block: auto;
+  opacity: 1;
+  visibility: visible;
+}
+.section.gray .dock { flex: none; margin-top: 0; }
+.section.gray .shell {
+  box-shadow:
+    0 32px 64px -20px #1c212b52,
+    0 6px 14px #1c212b1f;
+}
+.section.gray[data-state="open"] .findMe {
+  translate: 0 calc((var(--width) * .58 - var(--width) / 1.05 - var(--open-gap)) / 2);
+}
+@media (max-width: 680px) {
+  .section.gray { --open-gap: 68px; }
+  .section.gray:not([data-state="peek"]) .stage { padding-bottom: 68px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* In step with the device, which opens in 440ms and closes in 320ms */
+  .section.gray .findMe { transition: translate 320ms cubic-bezier(.32, 0, .2, 1); }
+  .section.gray[data-state="open"] .findMe { transition: translate 440ms cubic-bezier(.2, .88, .25, 1); }
+}

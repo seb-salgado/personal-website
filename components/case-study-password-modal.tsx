@@ -4,6 +4,7 @@ import { motion, useAnimation, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import styles from "./case-study-password-modal.module.css";
 import { CaseStudyCard } from "@/components/case-study-card";
 import { Button } from "@/components/ui/button";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
@@ -274,7 +275,8 @@ export function CaseStudyPasswordModal({ study, morph = true, origin, onClose, o
         // Portaled out of <main>, so it has to bring the text size and weight along
         style={{ "--font-weight-medium": getComputedStyle(origin).getPropertyValue("--font-weight-medium") } as React.CSSProperties}
         data-type-scale={origin.closest<HTMLElement>("[data-type-scale]")?.dataset.typeScale}
-        className={cn("fixed inset-y-0 left-0 right-[var(--scrollbar-gap,0px)] z-[10001]", !morph && "pointer-events-none")}
+        data-typography={origin.closest<HTMLElement>("[data-typography]")?.dataset.typography}
+        className={cn(styles.layer, "fixed inset-y-0 left-0 right-[var(--scrollbar-gap,0px)] z-[10001]", !morph && "pointer-events-none")}
       >
         {morph && (
           <motion.div ref={cardRef} animate={cardControls} aria-hidden className="pointer-events-none absolute">

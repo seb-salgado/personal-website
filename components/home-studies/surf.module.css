@@ -1,0 +1,194 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  scroll-margin-top: 15svh;
+}
+.section:focus { outline: none }
+.section h2 {
+  font-size: clamp(36px, 5.2vw, 88px);
+  line-height: 1;
+  letter-spacing: -.05em;
+  font-weight: 500;
+}
+.box {
+  position: relative;
+  width: min(90%, 420px);
+  aspect-ratio: 420 / 400;
+}
+.device {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.62%;
+  box-shadow: 0 30px 60px -22px #0f243c55, 0 7px 15px -4px #0f243c1f;
+}
+.scale {
+  width: 420px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+}
+.scale button:focus-visible { outline: 2px solid #0967d1 }
+
+.sky {
+  background: linear-gradient(#edf6f6, #a4d6ef);
+  padding-block: clamp(96px, 10vw, 170px);
+  overflow: clip;
+}
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(5vw, 72px);
+  border-radius: 0 0 5vw 5vw;
+  background: white;
+}
+.sky h2 {
+  grid-area: 1 / 1;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr min(31vw, 420px) 1fr;
+  text-align: center;
+  font-size: 9.6vw;
+  color: #173a53;
+  letter-spacing: -.046em;
+}
+.sky h2 span:last-child { grid-column: 3 }
+.sky .box {
+  grid-area: 1 / 1;
+  width: min(31vw, 420px);
+}
+
+.margin, .night {
+  gap: 30px;
+  align-content: center;
+}
+.margin .device { transform: rotate(5deg) }
+.margin p {
+  font: italic 20px/1.2 var(--display);
+  text-align: center;
+  letter-spacing: -.025em;
+}
+
+.prints {
+  overflow: clip;
+  gap: clamp(48px, 7vw, 100px);
+  padding: 48px 0 clamp(120px, 10vw, 170px);
+}
+.prints .box { width: min(36vw, 420px) }
+.left, .right {
+  position: absolute;
+  width: 85%;
+  height: 94%;
+  top: 4%;
+  padding: 2.8%;
+  cursor: pointer;
+  border-radius: 3%;
+  box-shadow: 0 25px 48px -16px #28150938, 0 2px 6px #38281914;
+  transform: translateX(var(--offset)) rotate(var(--angle));
+}
+.left {
+  left: 0;
+  background: #ffea65;
+  --offset: -85%;
+  --angle: -12deg;
+}
+.right {
+  right: 0;
+  background: #ff693c;
+  --offset: 85%;
+  --angle: 9deg;
+}
+.prints img {
+  width: 100%;
+  height: 87%;
+  object-fit: cover;
+  border-radius: 2%;
+}
+.prints span {
+  display: block;
+  line-height: 1;
+  margin-top: 4%;
+  font-size: clamp(14px, 1.65vw, 25px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  text-align: left;
+}
+.right span { text-align: right }
+.prints button:focus-visible { z-index: 1 }
+
+.night .device {
+  box-shadow: 0 20px 60px #010811c4, 0 0 105px #438db544;
+}
+.night p {
+  width: min(90%, 420px);
+  display: flex;
+  justify-content: space-between;
+  color: #a4d8ff;
+  font: 12px/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.ocean {
+  grid-template-columns: 1.35fr 1fr;
+  padding: clamp(96px, 10vw, 180px) 6vw;
+  background: #223b43;
+  color: white;
+  overflow: clip;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  opacity: .56;
+}
+.ocean h2 {
+  font-weight: 400;
+  font-size: clamp(38px, 4.55vw, 88px);
+  text-wrap: balance;
+}
+
+@media (max-width: 800px) {
+  .sky, .ocean {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    text-align: center;
+  }
+  .sky h2 {
+    display: block;
+    grid-area: auto;
+    font-size: 13vw;
+  }
+  .sky .box { grid-area: auto; width: min(86%, 400px) }
+  .prints .box { width: min(74vw, 380px) }
+  .prints h2 { font-size: 8.6vw }
+  .left { --offset: -37% }
+  .right { --offset: 37% }
+  .prints span { display: none }
+  .prints img { height: 100% }
+  .ocean .box { width: min(100%, 400px) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .device, .left, .right {
+    transition: transform 650ms cubic-bezier(.18,.87,.23,1);
+  }
+  .sky[data-visible="false"] .device { transform: translateY(57%) rotate(-7deg) }
+  .margin[data-visible="false"] .device { transform: translateX(83%) rotate(18deg) }
+  .night[data-visible="false"] .device { transform: perspective(900px) rotateX(22deg) scale(.93) }
+  .prints[data-visible="false"] :is(.left, .right) { transform: translateY(6%) rotate(0) }
+  .ocean[data-visible="false"] .device { transform: translateY(22%) rotate(4deg) }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .margin .device:hover { transform: rotate(0); transition-duration: 260ms }
+  .prints :is(.left, .right):hover {
+    transform: translate(var(--offset), -7%) rotate(calc(var(--angle) * .75));
+    transition-duration: 250ms;
+  }
+}

@@ -1,0 +1,24 @@
+/* Opt in at a content boundary. Color and emphasis are independent of size.
+   The headlines interpolate from 390px to 1100px at a 16px root size. */
+[data-typography="montreal"] {
+  --type-family: "PP Neue Montreal", var(--font-geist), system-ui, sans-serif;
+  --type-medium: 500;
+  --type-headline-l: 400 clamp(2.25rem, 1.5625rem + 2.82vw, 3.5rem) / clamp(2.375rem, 1.6875rem + 2.82vw, 3.625rem) var(--type-family);
+  --type-headline-m: 500 clamp(1.625rem, 1.419rem + .845vw, 2rem) / clamp(1.875rem, 1.669rem + .845vw, 2.25rem) var(--type-family);
+  --type-headline-s: 500 1.25rem / 1.5rem var(--type-family);
+  --type-body-l: 400 1.125rem / 1.75rem var(--type-family);
+  --type-body-m: 400 1rem / 1.5rem var(--type-family);
+  --type-body-s: 400 .875rem / 1.25rem var(--type-family);
+  --tracking-headline-l: -.035em;
+  --tracking-headline-m: -.025em;
+  --tracking-headline-s: -.015em;
+  --tracking-body-l: -.005em;
+  font: var(--type-body-m);
+  font-synthesis: none;
+}
+
+@media (max-width: 40rem) {
+  [data-typography="montreal"] {
+    --type-body-l: 400 1.0625rem / 1.625rem var(--type-family);
+  }
+}

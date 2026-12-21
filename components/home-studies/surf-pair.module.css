@@ -1,0 +1,72 @@
+.footer {
+  --width: min(420px, 82vw, max(240px, (100svh - 380px) * 1.05));
+  position: relative;
+  height: max(100svh, 480px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(40px, 7svh, 72px);
+  background: var(--floor);
+  color: #17181a;
+  overflow: clip;
+}
+/* How far the device can be dragged. The gap leaves room for its corners when it tilts back. */
+.bounds {
+  position: absolute;
+  inset: 20px;
+  pointer-events: none;
+}
+.device {
+  position: relative;
+  flex: none;
+  width: var(--width);
+  aspect-ratio: 420 / 400;
+  user-select: none;
+}
+.body {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.62%;
+  box-shadow:
+    0 32px 64px -20px #1c212b52,
+    0 6px 14px #1c212b1f;
+}
+/* V34 sets its tilt from the scroll, except with reduced motion. */
+.body[data-tilted="true"] { rotate: -4deg; }
+/* Out of flow, so its unscaled height cannot stretch the frame */
+.scale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 420px;
+  transform-origin: top left;
+}
+.device button:focus-visible {
+  outline: 3px solid #17181a;
+  outline-offset: 3px;
+}
+/* Keep the viewport edge at the footer during macOS and iOS rubber-banding. */
+:global(html):has(.footer) { overscroll-behavior-y: none; }
+/* Sticks to the viewport while the page lifts off it. It has to fit there, so short screens
+   scroll to it instead. */
+@media (min-height: 541px) {
+  .footer { position: sticky; bottom: 0; }
+}
+
+/* V35: tilted at rest, straight while in use */
+@media (hover: hover) and (pointer: fine) {
+  .device[data-loose="true"] { cursor: grab; }
+  .device[data-loose="true"]:active { cursor: grabbing; }
+  /* Straightening pulls the corners in, so reach past them to keep the hover steady. */
+  .device[data-loose="true"]:hover::before {
+    content: "";
+    position: absolute;
+    inset: -18px;
+  }
+  .device[data-loose="true"]:is(:hover, :active) .body { rotate: 0deg; }
+}
+.device[data-loose="true"]:has(:focus-visible) .body { rotate: 0deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .device[data-loose="true"] .body { transition: rotate 380ms cubic-bezier(.22, .85, .25, 1); }
+}

@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useMotionPreference } from "@/hooks/use-motion-preference";
 import { CaseStudyCardList, type CaseStudyCardLayout } from "@/components/case-study-card";
 import { CaseStudyPasswordModal } from "@/components/case-study-password-modal";
 import { caseStudyCards, type CaseStudyCardData } from "@/lib/case-study-cards";
@@ -40,7 +41,7 @@ interface SelectedWorkCardsProps {
 
 export const SelectedWorkCards = memo(function SelectedWorkCards({ layout, morph = true, alwaysAsk = false, onModalStateChange }: SelectedWorkCardsProps) {
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMotionPreference();
   const [selected, setSelected] = useState<CaseStudyCardData | null>(null);
   const originRef = useRef<HTMLAnchorElement | null>(null);
   const unlockedRef = useRef(false);

@@ -221,8 +221,11 @@ const timelines: Record<Exclude<RevealId, 0>, (stage: Stage) => Result> = {
 // What every page had before, and what the home page has once its reveal has been seen:
 // each block fades in, 80ms apart
 function quickFade(root: HTMLElement, animate: Stage["animate"], reduced: boolean) {
-  const bio = root.querySelector("[data-home=hero] > :nth-child(2)");
-  const blocks = [root.querySelector("h1"), root.querySelector("h1 + p"), bio, root.querySelector("[data-home=carousel]"), root.querySelector("[data-reveal-rest]")];
+  const byline = root.querySelector("[data-home=byline]");
+  const blocks = byline
+    ? [byline, root.querySelector("h1")]
+    : [root.querySelector("h1"), root.querySelector("h1 + p"), root.querySelector("[data-home=hero] > :nth-child(2)")];
+  blocks.push(root.querySelector("[data-home=carousel]"), root.querySelector("[data-reveal-rest]"));
   blocks.forEach((el, i) => {
     if (!el) return;
     // No end keyframe, so each one lands on its own opacity

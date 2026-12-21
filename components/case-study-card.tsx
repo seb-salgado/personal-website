@@ -1,19 +1,22 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react"
+import { useMotionPreference } from "@/hooks/use-motion-preference"
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { AnimatedBackground } from "@/components/motion-primitives/animated-background"
 import type { CaseStudyCardData } from "@/lib/case-study-cards"
 import { cn } from "@/lib/utils"
 
 /** zoom: like stacked, but hovering zooms the cover instead of moving a highlight.
+    wide-zoom: full-width zoom cover with the caption in the first four columns.
     horizontal: text in 4 of 12 columns on the left, cover in the other 8, from 768px up.
     column: stacked, in a 9 column wide list next to a section title. */
-export type CaseStudyCardLayout = "stacked" | "zoom" | "horizontal" | "column" | "spacious-column"
+export type CaseStudyCardLayout = "stacked" | "zoom" | "wide-zoom" | "horizontal" | "column" | "spacious-column"
 
 // These have no highlight, so they don't need the padding for it
-const zoomsCover = (layout: CaseStudyCardLayout) => layout === "zoom" || layout === "spacious-column"
+const isZoomLayout = (layout: CaseStudyCardLayout) => layout === "zoom" || layout === "wide-zoom"
+const zoomsCover = (layout: CaseStudyCardLayout) => isZoomLayout(layout) || layout === "spacious-column"
 
 export function CaseStudyCover({ study, layout, videoRef }: {
   study: CaseStudyCardData
@@ -21,7 +24,7 @@ export function CaseStudyCover({ study, layout, videoRef }: {
   videoRef?: React.RefObject<HTMLVideoElement | null>
 }) {
   // Twice the cover's widest size, for retina screens
-  const width = { stacked: "w_1120", zoom: "w_1200", horizontal: "w_1584", column: "w_1788", "spacious-column": "w_1788" }[layout]
+  const width = { stacked: "w_1120", zoom: "w_1200", "wide-zoom": "w_2400", horizontal: "w_1584", column: "w_1788", "spacious-column": "w_1788" }[layout]
   if (study.coverVideo) {
     return (
       <video
@@ -64,6 +67,27 @@ export function CaseStudyCover({ study, layout, videoRef }: {
   )
 }
 
+// Keep the existing public poster when motion is reduced, and don't decode
+// the case study loop while the reader is elsewhere on the page.
+export function VisibleCover({ study, layout = "horizontal" }: { study: CaseStudyCardData; layout?: CaseStudyCardLayout }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const reduced = useMotionPreference();
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || reduced) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [reduced]);
+  return <CaseStudyCover study={study} layout={layout} videoRef={ref} />;
+}
+
 interface CaseStudyCardProps {
   study: CaseStudyCardData
   cover?: ReactNode
@@ -75,28 +99,32 @@ interface CaseStudyCardProps {
 // render a still copy of the card to morph out of.
 export function CaseStudyCard({ study, cover, layout = "stacked" }: CaseStudyCardProps) {
   const horizontal = layout === "horizontal"
+  const wide = layout === "wide-zoom"
   const inColumn = layout === "column" || layout === "spacious-column"
-  const Title = inColumn || layout === "zoom" ? "h3" : "h2"
+  const Title = inColumn || isZoomLayout(layout) ? "h3" : "h2"
   return (
-    <div className={cn(!zoomsCover(layout) && "p-3", horizontal && "md:grid md:grid-cols-12 md:gap-x-6")}>
+    <div className={cn(!zoomsCover(layout) && "p-3", (horizontal || wide) && "md:grid md:grid-cols-12 md:gap-x-6")}>
       <div
+        data-card-media
         className={cn(
           "aspect-[4/3] w-full overflow-hidden rounded-lg bg-[var(--color-surface)]",
+          wide && "md:col-span-full",
           horizontal && "md:col-span-8"
         )}
       >
-        {cover ?? <CaseStudyCover study={study} layout={layout} />}
+        {cover ?? (wide ? <VisibleCover study={study} layout={layout} /> : <CaseStudyCover study={study} layout={layout} />)}
       </div>
-      <div className={cn(
+      <div data-card-caption className={cn(
         "flex flex-col gap-1",
         layout === "spacious-column" ? "pt-4 md:pt-6" : "pt-3",
+        wide && "md:col-span-6 lg:col-span-4",
         horizontal && "md:order-first md:col-span-4 md:pt-0"
       )}>
         {/* Under a section title it stays at 500, where the home grid turns font-medium into 600 */}
         <Title className={cn("text-base leading-[1.3] text-[var(--color-fg)]", inColumn ? "font-[500]" : "font-medium")}>
           {study.title}
         </Title>
-        <p className={cn("text-sm leading-[1.45] text-[var(--color-fg-muted)]", layout === "zoom" && "text-pretty")}>
+        <p className={cn("text-sm leading-[1.45] text-[var(--color-fg-muted)]", isZoomLayout(layout) && "text-pretty")}>
           {study.description}
         </p>
       </div>

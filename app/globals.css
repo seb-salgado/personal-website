@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
+@import "./typography.css";
 
 @font-face {
   font-family: "PP Neue Montreal";
@@ -189,6 +190,48 @@ body:has([data-design]) [role="dialog"] [data-slot="field"] > div:first-child {
 [data-type-scale="large"] {
   --text-base: 1.125rem;
   --text-sm: 1rem;
+}
+
+/* V12–V14 keep the navigation, carousel captions and experience rows at V11's scale. */
+[data-type-study] [data-home="hero"],
+[data-type-study] #work .case-study-zoom {
+  --text-base: 1.5rem;
+  --text-sm: 1.125rem;
+}
+
+[data-type-study] #work h3 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: 0.25rem;
+}
+
+[data-type-study] #testimonials {
+  --text-base: 1.5rem;
+  --quote-leading: 1.35;
+}
+
+[data-type-study="quote-20"] #testimonials {
+  --text-base: 1.25rem;
+  --quote-leading: 1.45;
+}
+
+/* V14 uses only 24, 18 and 16px. Weight and color distinguish the smaller labels. */
+[data-type-study="minimal"] section h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  text-transform: none;
+  color: var(--color-fg-muted);
+}
+
+[data-type-study="minimal"] #work h3 {
+  font-weight: 600;
+}
+
+[data-type-study="minimal"] #testimonials em {
+  font-style: normal;
+  color: var(--color-fg);
+  letter-spacing: -0.015em;
 }
 
 .dark {

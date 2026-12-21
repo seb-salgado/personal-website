@@ -1,0 +1,103 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { HomeVersionSwitcher } from "@/components/home-version-switcher";
+import { useProjectPreviews } from "@/components/home/project-previews";
+import { SelectedWorkCards, type PasswordModalState } from "@/components/selected-work-section";
+import { socials } from "@/lib/home-content";
+import { Navigation } from "./navigation";
+import { Hero, RiseHero } from "./hero";
+import { Experience, Quotes } from "./people";
+import { Surf } from "./surf";
+import type { FooterReveal, StudyLayout } from "./types";
+import { SurfPair } from "./surf-pair";
+import { SurfPeek } from "./surf-peek";
+import s from "./study.module.css";
+
+function Project({ slug, children }: { slug: string; children: string }) {
+  return (
+    <a className={s.project} href={`https://${slug}.sebsalgado.com/`} target="_blank" rel="noopener noreferrer">
+      {children}<ArrowUpRight aria-hidden />
+      <img alt="" loading="lazy" src={`/assets/carousel/${slug}.webp`} />
+    </a>
+  );
+}
+
+function Bio({ sideDevice, previews }: { sideDevice: boolean; previews?: ReturnType<typeof useProjectPreviews> }) {
+  return (
+    <div className={s.bio} onMouseEnter={previews?.preload}>
+      <h2 className="study-heading">About</h2>
+      <div>
+        <p>Founding product designer at a stealth AI company, building consumer apps from zero to one.</p>
+        <p>I work closely with the product team on experiments across onboarding, activation, and retention, with a focus on user value and long-term outcomes.</p>
+        <p>
+          In my free time, I build{" "}
+          {previews ? previews.link("tools") : <Project slug="ui-sound-lab">UI Sound Lab</Project>} and{" "}
+          {previews ? previews.link("shaders") : <Project slug="shader-playground">Shader Playground</Project>}
+          {sideDevice ? "." : <>, and I <a className={previews ? undefined : s.surfLink} href="#surf">surf</a>.</>}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Contact({ backToTop }: { backToTop: boolean }) {
+  return (
+    <footer id="contact" tabIndex={-1} className={`study-width ${s.contact}`}>
+      <a className={s.email} href="mailto:hi@sebsalgado.com">hi@sebsalgado.com<ArrowUpRight strokeWidth={1.5} aria-hidden /></a>
+      <div>
+        {socials.filter(({ label }) => label !== "Email").map(({ label, href }) => (
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight aria-hidden /></a>
+        ))}
+        {backToTop && <a href="#top">Back to top<ArrowUp aria-hidden /></a>}
+      </div>
+    </footer>
+  );
+}
+
+interface HomeStudyProps {
+  study: StudyLayout;
+  surfPeek?: boolean;
+  typography?: "montreal";
+  footer?: FooterReveal;
+}
+
+export default function HomeStudy({ study, surfPeek, typography, footer }: HomeStudyProps) {
+  const [blocked, setBlocked] = useState(false);
+  const onModal = useCallback((state: PasswordModalState) => setBlocked(state !== "closed"), []);
+  const minimal = study === 30;
+  const previews = useProjectPreviews("underlined");
+  const base = minimal ? 15 : study;
+  const sideDevice = !surfPeek && (base === 16 || base === 18);
+  const content = (
+    <>
+      <Navigation study={base} minimal={minimal} />
+      {minimal ? <RiseHero /> : <Hero study={base} />}
+      <div className={s.sections}>
+        <section id="work" tabIndex={-1} className={`study-width ${s.work}`}>
+          <h2 className="study-heading">{minimal ? "Work" : "Case studies"}</h2>
+          <SelectedWorkCards layout="wide-zoom" morph={false} onModalStateChange={onModal} />
+        </section>
+        <section id="about" tabIndex={-1} className={`study-width ${s.about}`}>
+          <Bio sideDevice={sideDevice} previews={minimal ? previews : undefined} />
+          {sideDevice && <Surf study={base} blocked={blocked} />}
+        </section>
+        <Experience study={base} />
+        <Quotes study={base} plain={minimal} />
+        {!footer && <Contact backToTop={!minimal} />}
+      </div>
+    </>
+  );
+  const surfBlocked = blocked || previews.open || previews.closing;
+  return (
+    <main id="top" tabIndex={-1} className={s.page} data-study={study} data-footer={footer} data-font="neue-montreal" data-typography={typography}>
+      {footer ? <div className={s.sheet}>{content}</div> : content}
+      {previews.overlay}
+      {footer === "paired" || footer === "paired-still" ? <SurfPair key={footer} blocked={surfBlocked} parallax={footer === "paired"} />
+        : surfPeek ? <SurfPeek key={footer ? "reveal" : "peek"} blocked={surfBlocked} minimal={minimal} footer={footer} />
+        : !sideDevice && <Surf study={base} blocked={blocked} />}
+      <HomeVersionSwitcher />
+    </main>
+  );
+}

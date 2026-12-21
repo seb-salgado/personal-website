@@ -67,10 +67,13 @@ export function Testimonials({ align = "center" }: { align?: "center" | "left" }
 
   useLayoutEffect(() => {
     if (!measureRef.current) return;
-    const heights = Array.from(measureRef.current.children).map(
-      (el) => (el as HTMLElement).offsetHeight
-    );
-    setMinHeight(Math.max(...heights));
+    const cards = Array.from(measureRef.current.children);
+    const measure = () => setMinHeight(Math.max(...cards.map((card) => card.getBoundingClientRect().height)));
+    measure();
+    // Remeasure after a font loads, a viewport change or a switch between type sizes.
+    const observer = new ResizeObserver(measure);
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
   }, []);
   const prefersReducedMotion = useReducedMotion();
   const direction = useRef(1);
@@ -196,8 +199,8 @@ export function Testimonials({ align = "center" }: { align?: "center" | "left" }
       {/* Hidden measurement container — renders all full cards to find the tallest */}
       <div ref={measureRef} aria-hidden className="invisible absolute w-full pointer-events-none h-0 overflow-hidden">
         {testimonials.map((t, i) => (
-          <div key={i} className="flex flex-col items-center text-center">
-            <p className="text-base" style={{ lineHeight: 1.5, textWrap: "pretty" }}>
+          <div key={i} className={cn("flex flex-col", align === "center" && "items-center text-center")}>
+            <p className="text-base" style={{ lineHeight: "var(--quote-leading, 1.5)", textWrap: "pretty" }}>
               <em>{t.quote}</em>
             </p>
             <div className="h-[0.75em]" />
@@ -231,7 +234,7 @@ export function Testimonials({ align = "center" }: { align?: "center" | "left" }
         >
           <p
             className="text-base"
-            style={{ lineHeight: 1.5, color: "var(--color-fg-muted)", textWrap: "pretty" }}
+            style={{ lineHeight: "var(--quote-leading, 1.5)", color: "var(--color-fg-muted)", textWrap: "pretty" }}
           >
             <em>{t.quote}</em>
           </p>

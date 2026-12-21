@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
+import type { FooterReveal, StudyLayout } from "./home-studies/types";
 
 // 1: showreel video, original spacing
 // 2: screens carousel, 80px between sections
@@ -23,28 +24,29 @@ import { ChevronDown } from "lucide-react";
 // 19–22: version 18 with small section titles (components/section-title.tsx): above the
 //     section, in the left margin, version 19 in 13px capitals with left-aligned testimonials
 //     and a bit more space between sections, and with a line
+// 23: preview V11 combines the grid hero with full-width covers and the V21 text column.
 export const HOME_VERSIONS = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
 ] as const;
 export type HomeVersion = (typeof HOME_VERSIONS)[number];
 
 // What visitors get. The switcher only exists locally and on Vercel previews, so nothing
 // in progress shows on the live site until this changes.
 const LIVE_VERSION: HomeVersion = 21;
-// The one being worked on, and what the switcher starts on
-const CURRENT_VERSION: HomeVersion = 21;
+// This branch kept V1–V9. Its V10 uses the layout shipped as V21 on main.
+// Keep preview numbers separate from the layout IDs used by the page and theme.
+// V20–V24 were retired. Their links fall through to the latest preview.
+const PREVIEWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35] as const;
+type Preview = (typeof PREVIEWS)[number];
+const LATEST = PREVIEWS[PREVIEWS.length - 1];
 export const CAN_SWITCH =
   process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
-const DEFAULT_VERSION = CAN_SWITCH ? CURRENT_VERSION : LIVE_VERSION;
 
-// The menu, the 1200px grid and the always-light theme. Versions 1, 2 and 17 and up have the
-// narrow column and the light/dark toggle.
-export const isOnGrid = (version: HomeVersion) => version >= 3 && version < 17;
+// The menu, the 1200px grid and the always-light theme.
+export const isOnGrid = (version: HomeVersion) => (version >= 3 && version < 17) || version === 23;
 export const isIteration = (version: HomeVersion) => version >= 4 && version !== 10 && version < 17;
 
-// Named after the number of versions, so adding one shows the current version instead of the
-// last pick
-const STORAGE_KEY = `home-version-${HOME_VERSIONS.length}`;
+const STORAGE_KEY = `home-redesign-${LATEST}`;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -52,37 +54,94 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-function read(): HomeVersion {
-  if (!CAN_SWITCH) return LIVE_VERSION;
+function read(): Preview {
+  if (!CAN_SWITCH) return LATEST;
   // ?v=5 wins over the saved pick, so two tabs can show two versions side by side
   const param = Number(new URLSearchParams(window.location.search).get("v"));
   const stored = param || Number(localStorage.getItem(STORAGE_KEY));
-  return HOME_VERSIONS.find((v) => v === stored) ?? DEFAULT_VERSION;
+  return PREVIEWS.find((v) => v === stored) ?? LATEST;
 }
 
-export function useHomeVersion() {
-  const version = useSyncExternalStore(subscribe, read, () => DEFAULT_VERSION);
-  const setVersion = useCallback((next: HomeVersion) => {
-    localStorage.setItem(STORAGE_KEY, String(next));
-    if (new URLSearchParams(window.location.search).has("v")) {
-      window.history.replaceState(null, "", window.location.pathname);
-    }
-    listeners.forEach((listener) => listener());
-  }, []);
-  return [version, setVersion] as const;
+function usePreview() {
+  return useSyncExternalStore(subscribe, read, () => LATEST);
 }
 
-interface HomeVersionSwitcherProps {
+// V11–V14 share a layout so comparing typography keeps the carousel and active quote in place.
+type HomeDesign = {
   version: HomeVersion;
-  onChange: (version: HomeVersion) => void;
+  typeStudy?: "quote-20" | "quote-24" | "minimal";
+  study?: StudyLayout;
+  surfPeek?: boolean;
+  typography?: "montreal";
+  footer?: FooterReveal;
+};
+// Keep the source layouts selectable alongside their Montréal counterparts.
+const montreal = { version: 23, surfPeek: true, typography: "montreal" } as const;
+const designs: Partial<Record<Preview, HomeDesign>> = {
+  10: { version: 21 },
+  11: { version: 23 },
+  12: { version: 23, typeStudy: "quote-20" },
+  13: { version: 23, typeStudy: "quote-24" },
+  14: { version: 23, typeStudy: "minimal" },
+  // The new directions use the same light grid base, each with its own palette.
+  15: { version: 23, study: 15 },
+  16: { version: 23, study: 16 },
+  17: { version: 23, study: 17 },
+  18: { version: 23, study: 18 },
+  19: { version: 23, study: 19 },
+  25: { version: 23, study: 17, surfPeek: true },
+  26: { ...montreal, study: 15 },
+  27: { ...montreal, study: 16 },
+  28: { ...montreal, study: 17 },
+  29: { ...montreal, study: 19 },
+  30: { ...montreal, study: 30 },
+  // V30 with one footer that the page lifts off: flat black, then black water.
+  31: { ...montreal, study: 30, footer: "black" },
+  32: { ...montreal, study: 30, footer: "water" },
+  // V31 in light gray with a square edge: the device peeking, then whole and rising with the
+  // text at full screen height, then that same footer without parallax and with a device to drag.
+  33: { ...montreal, study: 30, footer: "gray" },
+  34: { ...montreal, study: 30, footer: "paired" },
+  35: { ...montreal, study: 30, footer: "paired-still" },
+};
+
+export function useHomeDesign(): HomeDesign {
+  const preview = usePreview();
+  if (!CAN_SWITCH) return { version: LIVE_VERSION };
+  return designs[preview] ?? { version: HOME_VERSIONS.find(v => v === preview) ?? LIVE_VERSION };
 }
 
-export function HomeVersionSwitcher({ version, onChange }: HomeVersionSwitcherProps) {
+export function useHomeVersion(): HomeVersion {
+  return useHomeDesign().version;
+}
+
+function setPreview(next: Preview) {
+  localStorage.setItem(STORAGE_KEY, String(next));
+  const url = new URL(window.location.href);
+  if (designs[next]?.study) {
+    const footer = document.getElementById("surf")?.getBoundingClientRect();
+    const compare = (designs[next].surfPeek || designs[next].study === 17) &&
+      footer && footer.bottom > 0 && footer.top < window.innerHeight * 0.9;
+    url.searchParams.set("v", String(next));
+    url.hash = compare ? "surf" : "";
+    window.history.replaceState(null, "", url);
+    if (compare) requestAnimationFrame(() => document.getElementById("surf")?.scrollIntoView({ behavior: "instant" }));
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  } else if (url.searchParams.has("v")) {
+    url.searchParams.delete("v");
+    if (url.hash === "#surf") url.hash = "";
+    window.history.replaceState(null, "", url);
+  }
+  listeners.forEach((listener) => listener());
+}
+
+export function HomeVersionSwitcher() {
+  const version = usePreview();
   if (!CAN_SWITCH) return null;
 
   return (
     // Let the last footer link scroll clear of the fixed control on small screens.
-    <div className="h-8 md:h-4 lg:h-0">
+    <div className={designs[version]?.study ? undefined : "h-8 md:h-4 lg:h-0"}>
       <div
         data-surf-ignore
         className="fixed bottom-4 right-[calc(1rem+var(--scrollbar-gap,0px))] z-50 text-[var(--color-fg)]"
@@ -91,10 +150,10 @@ export function HomeVersionSwitcher({ version, onChange }: HomeVersionSwitcherPr
         <select
           aria-label="Home screen version"
           value={version}
-          onChange={(event) => onChange(HOME_VERSIONS[event.currentTarget.selectedIndex])}
+          onChange={(event) => setPreview(PREVIEWS[event.currentTarget.selectedIndex])}
           className="h-9 w-20 cursor-pointer appearance-none rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)] pl-3 pr-8 text-[0.875rem] font-[500] tabular-nums shadow-sm transition-colors hover:bg-[var(--color-surface)] pointer-coarse:h-11 pointer-coarse:text-[1rem]"
         >
-          {HOME_VERSIONS.map((v) => (
+          {PREVIEWS.map((v) => (
             <option key={v} value={v}>V{v}</option>
           ))}
         </select>

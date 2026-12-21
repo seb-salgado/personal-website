@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CAN_SWITCH } from "@/components/home-version-switcher";
+import { CAN_SWITCH, type HomeVersion } from "@/components/home-version-switcher";
 import { useMotionPreference } from "@/hooks/use-motion-preference";
 import { REVEALS, playReveal, readyForReveal, type RevealId } from "./variants";
 
 // What visitors get. Like the home versions, the others only exist locally and on previews.
 const LIVE_REVEAL: RevealId = 1;
 
-// A new name when LIVE_REVEAL changes, so it shows instead of the last pick
-const STORAGE_KEY = "home-reveal-live-1";
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -15,18 +13,19 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-function read(): RevealId {
-  if (!CAN_SWITCH) return LIVE_REVEAL;
-  // ?reveal=3 wins over the saved pick, so two tabs can show two of them
-  const saved = new URLSearchParams(window.location.search).get("reveal") ?? localStorage.getItem(STORAGE_KEY);
-  return REVEALS.find(({ id }) => String(id) === saved)?.id ?? LIVE_REVEAL;
+// Keep the animation tools out of the way unless a preview explicitly requests them.
+function read(): RevealId | null {
+  if (!CAN_SWITCH) return null;
+  const param = new URLSearchParams(window.location.search).get("reveal");
+  return REVEALS.find(({ id }) => String(id) === param)?.id ?? null;
 }
 
 const SLOW = 0.2;
 
 // Once per page load: a reload plays it again, and coming back from a case study, which
 // doesn't load the page again, gets the quick fade
-let played = false;
+type RevealPage = HomeVersion | "v30";
+let lastPlayed: RevealPage | null = null;
 
 const isReload = () =>
   (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
@@ -41,9 +40,10 @@ function startAtTop() {
   else window.addEventListener("load", reset, { once: true });
 }
 
-export function useHomeReveal(enabled: boolean) {
-  const picked = useSyncExternalStore(subscribe, read, () => LIVE_REVEAL);
-  const id = enabled ? picked : 0;
+export function useHomeReveal(version: RevealPage | null) {
+  const enabled = version !== null;
+  const picked = useSyncExternalStore(subscribe, read, () => null);
+  const id = enabled ? picked ?? LIVE_REVEAL : 0;
   const reduced = useMotionPreference();
   const root = useRef<HTMLElement>(null);
   const holdDrift = useRef(false);
@@ -69,8 +69,8 @@ export function useHomeReveal(enabled: boolean) {
     skipped.current = el.dataset.reveal === "pending" && !!word && getComputedStyle(word).visibility === "visible";
     if (skipped.current) delete el.dataset.reveal;
     else el.dataset.reveal = "ready";
-    if (!played && !replayed.current && isReload()) startAtTop();
-  }, [id, run]);
+    if (lastPlayed === null && !replayed.current && isReload() && !location.hash) startAtTop();
+  }, [id, run, version]);
 
   // After the carousel has put its slides in place
   useEffect(() => {
@@ -79,10 +79,10 @@ export function useHomeReveal(enabled: boolean) {
     let stopped = false;
     holdDrift.current = true;
     // Also quick when the browser brings the page back scrolled down
-    const quick = !replayed.current && (played || window.scrollY > window.innerHeight / 2);
+    const quick = !replayed.current && (lastPlayed === version || window.scrollY > window.innerHeight / 2);
     (quick ? Promise.resolve() : readyForReveal(el)).then(() => {
       if (stopped) return;
-      played = true;
+      lastPlayed = version;
       const reveal = playReveal(el, id, { reduced, rate: rate.current, quick });
       playing.current = reveal;
       delete el.dataset.reveal;
@@ -96,7 +96,7 @@ export function useHomeReveal(enabled: boolean) {
       playing.current?.stop();
       playing.current = null;
     };
-  }, [id, run, reduced]);
+  }, [id, run, reduced, version]);
 
   const replay = useCallback(() => {
     replayed.current = true;
@@ -106,15 +106,12 @@ export function useHomeReveal(enabled: boolean) {
 
   const setId = useCallback((next: RevealId) => {
     replayed.current = true;
-    localStorage.setItem(STORAGE_KEY, String(next));
     const url = new URL(window.location.href);
-    if (url.searchParams.has("reveal")) {
-      url.searchParams.delete("reveal");
-      window.history.replaceState(null, "", url);
-    }
+    url.searchParams.set("reveal", String(next));
+    window.history.replaceState(null, "", url);
     window.scrollTo({ top: 0, behavior: "instant" });
     listeners.forEach((listener) => listener());
   }, []);
 
-  return { id, setId, run, replay, slow, setSlow, root, holdDrift };
+  return { id, setId, run, replay, slow, setSlow, root, holdDrift, showControls: enabled && picked !== null };
 }

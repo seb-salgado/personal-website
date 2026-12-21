@@ -1,13 +1,12 @@
 "use client";
 
 import { useMotionPreference } from "@/hooks/use-motion-preference";
-import { motion, AnimatePresence, useMotionValue, animate, type AnimationPlaybackControls } from "motion/react";
+import { motion, AnimatePresence, useMotionValue } from "motion/react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatedBackground } from "@/components/motion-primitives/animated-background";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
 import { Toggle } from "@/components/ui/toggle";
-import { Play } from "lucide-react";
-import { VideoPlayer } from "@/components/ui/video-player";
+import { useProjectPreviews } from "@/components/home/project-previews";
 import SurfDevice, { SurfDeviceHandle } from "@/components/surf-device";
 import { Testimonials } from "@/components/testimonials";
 import { JobExperienceModal, type ExperienceItem, type OriginRects } from "@/components/job-experience-modal";
@@ -15,7 +14,7 @@ import { SelectedWorkCards, SelectedWorkVideo, type PasswordModalState } from "@
 import { ScreensCarousel } from "@/components/screens-carousel";
 import { SectionTitle, type SectionTitleStyle } from "@/components/section-title";
 import { HomeNav } from "@/components/home-nav";
-import { CAN_SWITCH, HomeVersionSwitcher, isIteration, isOnGrid, useHomeVersion, type HomeVersion } from "@/components/home-version-switcher";
+import { CAN_SWITCH, HomeVersionSwitcher, isIteration, isOnGrid, useHomeDesign, type HomeVersion } from "@/components/home-version-switcher";
 import { experience, socials } from "@/lib/home-content";
 import { HomeIteration } from "@/components/home-iterations";
 import { block } from "@/lib/reveal";
@@ -23,8 +22,11 @@ import { useHomeReveal } from "@/components/home-reveal/use-home-reveal";
 import { RevealSwitcher } from "@/components/home-reveal/reveal-switcher";
 import { Word, Words } from "@/components/home-reveal/words";
 import { cn } from "@/lib/utils";
+import dynamic from "next/dynamic";
 
-const sectionTitles: Partial<Record<HomeVersion, SectionTitleStyle>> = { 19: "above", 20: "margin", 21: "caps", 22: "rule" };
+const HomeStudy = dynamic(() => import("@/components/home-studies"));
+
+const sectionTitles: Partial<Record<HomeVersion, SectionTitleStyle>> = { 19: "above", 20: "margin", 21: "caps", 22: "rule", 23: "caps" };
 
 // `hug` keeps the names on one line at their own width, so phones have room for the dates
 // next to version 3's larger text. The logo's corners scale with its size.
@@ -67,7 +69,20 @@ function ExperienceRowContent({ exp, hug, logoSize = 38 }: { exp: ExperienceItem
 }
 
 export default function Home() {
-  const [version, setVersion] = useHomeVersion();
+  const design = useHomeDesign();
+  if (design.study) return (
+    <HomeStudy
+      key={design.study}
+      study={design.study}
+      surfPeek={design.surfPeek}
+      typography={design.typography}
+      footer={design.footer}
+    />
+  );
+  return <OriginalHome {...design} />;
+}
+
+function OriginalHome({ version, typeStudy }: ReturnType<typeof useHomeDesign>) {
   const isV16 = version === 16;
   // The live layout with the carousel, the case study cards and a plain experience list
   const isTransition = version >= 17;
@@ -78,106 +93,36 @@ export default function Home() {
   const sectionName = (id: string, label: string) =>
     titles ? { "aria-labelledby": `${id}-label` } : { "aria-label": label };
   const neueMontreal = isV16 || isTransition;
-  // From version 3 to 16, the page sits on a 12 column, 1200px grid with 24px
-  // gutters. Text takes the middle 6 columns (588px).
+  // Preview V11 keeps the grid hero and uses all 12 columns for the covers only.
   const onGrid = isOnGrid(version);
+  const wideCards = version === 23;
+  const gridBody = onGrid && !wideCards;
   // Iterations keep version 3's menu, bio and carousel and replace everything below.
   const iteration = isIteration(version);
   // The page's side margins
   const gutters = isV18Up ? "px-4 sm:px-6" : "px-6";
   // The text column plus its 24px gutters. Version 18 up has larger text, so a wider column.
   const columnWidth = isV18Up ? "max-w-[calc(var(--container-column)+48px)]" : "max-w-[608px]";
-  const textColumn = onGrid && "mx-auto w-full max-w-[588px]";
+  const textColumn = wideCards ? "mx-auto w-full max-w-column" : onGrid && "mx-auto w-full max-w-[588px]";
+  const carouselTitle = !onGrid && titles;
   const [surfOpen, setSurfOpen] = useState(false);
   const [surfPeeking, setSurfPeeking] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const showRaf   = useRef<number | undefined>(undefined);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const previews = useProjectPreviews();
   const surfDeviceRef = useRef<HTMLDivElement>(null);
   const constraintsRef = useRef<HTMLDivElement>(null);
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
-  const shadersVideoRef = useRef<HTMLVideoElement>(null);
-  const toolsVideoRef   = useRef<HTMLVideoElement>(null);
   const surfHandleRef = useRef<SurfDeviceHandle>(null);
   const surfPausedByModal = useRef(false);
-  const [videoModal, setVideoModal] = useState<{ src: string; scale: number; offsetX: number; offsetY: number; frameDataUrl: string | null } | null>(null);
-  const [activeProject, setActiveProject] = useState<'shaders' | 'tools' | null>(null);
-  // The hover previews are 15 MB, so they only load once the pointer reaches the bio
-  const [previewsWanted, setPreviewsWanted] = useState(false);
-  const [cardSnappedHidden, setCardSnappedHidden] = useState(false);
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null);
   const [modalClosing, setModalClosing] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const originRectsRef = useRef<OriginRects | null>(null);
-  const cardX = useMotionValue(0);
-  const cardY = useMotionValue(0);
-  const cardSpringsRef = useRef<{ x: AnimationPlaybackControls | null; y: AnimationPlaybackControls | null }>({ x: null, y: null });
   const prefersReducedMotion = useMotionPreference();
-  // Version 21's hero comes in with its own reveal. With it on, the fades here are off.
-  const reveal = useHomeReveal(version === 21);
+  // V10 and V11 share the same entrance. Disable the individual fades while it plays.
+  const reveal = useHomeReveal(version === 21 || wideCards ? version : null);
   const revealing = reveal.id !== 0;
   const still = (opacity = 1) => ({ initial: false as const, animate: { opacity } });
-
-  const SHADERS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1776636361/shader-playground-walkthrough_a9sotg.mp4";
-  const TOOLS_VIDEO_SRC = "https://res.cloudinary.com/dcewfztrv/video/upload/q_auto,f_auto,vc_auto/v1775757301/ui-sound-lab-walkthrough_nrszl7.mp4";
-
-  // The first frame, at twice the card's size
-  const previewPoster = (src: string) =>
-    src.replace("q_auto,f_auto,vc_auto", "so_0,w_512,q_auto,f_jpg").replace(/\.mp4$/, ".jpg");
-
-  const CARD_W = 256;
-  const CARD_H = 144;
-
-  const handleProjectEnter = (project: 'shaders' | 'tools', e: React.MouseEvent) => {
-    clearTimeout(hideTimer.current);
-    cancelAnimationFrame(showRaf.current!);
-    const el = e.currentTarget as HTMLElement;
-    const rect = el.getBoundingClientRect();
-    const newX = rect.left + rect.width / 2 - CARD_W / 2;
-    const newY = rect.top - CARD_H - 12;
-    if (activeProject === null) {
-      // Stop any lingering spring animations so .set() has uncontested ownership.
-      cardSpringsRef.current.x?.stop();
-      cardSpringsRef.current.y?.stop();
-      cardSpringsRef.current = { x: null, y: null };
-      // Pre-position using current rect so the card is never at (0,0).
-      cardX.set(newX);
-      cardY.set(newY);
-      // Re-measure inside RAF: by this point any font-load layout shift that
-      // happened since mouseenter has already settled, giving the correct position.
-      showRaf.current = requestAnimationFrame(() => {
-        const freshRect = el.getBoundingClientRect();
-        cardX.set(freshRect.left + freshRect.width / 2 - CARD_W / 2);
-        cardY.set(freshRect.top - CARD_H - 12);
-        setActiveProject(project);
-      });
-    } else {
-      // Spring between positions when card is already visible
-      if (prefersReducedMotion) {
-        cardX.set(newX);
-        cardY.set(newY);
-      } else {
-        cardSpringsRef.current.x = animate(cardX, newX, { type: 'spring', stiffness: 400, damping: 35 });
-        cardSpringsRef.current.y = animate(cardY, newY, { type: 'spring', stiffness: 400, damping: 35 });
-      }
-      setActiveProject(project);
-    }
-  };
-
-  const startHideTimer = () => {
-    cancelAnimationFrame(showRaf.current!);
-    cardSpringsRef.current.x?.stop();
-    cardSpringsRef.current.y?.stop();
-    cardSpringsRef.current = { x: null, y: null };
-    hideTimer.current = setTimeout(() => setActiveProject(null), 200);
-  };
-
-  const closeModal = () => {
-    setModalClosing(true);
-    setCardSnappedHidden(false);
-    setVideoModal(null);
-  };
 
   const handlePasswordModalState = useCallback((state: PasswordModalState) => {
     setPasswordModalOpen(state !== "closed");
@@ -206,16 +151,15 @@ export default function Home() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (videoModal) closeModal();
-        else if (surfOpen && !passwordModalOpen) closeSurf();
+        if (!previews.open && surfOpen && !passwordModalOpen) closeSurf();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [surfOpen, videoModal, passwordModalOpen]);
+  }, [surfOpen, previews.open, passwordModalOpen]);
 
   useEffect(() => {
-    const modalOpen = !!(videoModal || selectedExperience || passwordModalOpen);
+    const modalOpen = !!(previews.open || selectedExperience || passwordModalOpen);
     if (modalOpen) {
       if (surfHandleRef.current?.isPlaying()) {
         surfHandleRef.current.pause();
@@ -227,26 +171,7 @@ export default function Home() {
         surfPausedByModal.current = false;
       }
     }
-  }, [videoModal, selectedExperience, passwordModalOpen]);
-
-  useEffect(() => {
-    const handlePageShow = (e: PageTransitionEvent) => {
-      if (!e.persisted) return;
-      // bfcache restore: Framer Motion's RAF loop restarts and can replay stale
-      // animation state from the previous session. Reset everything so the next
-      // hover starts clean.
-      cancelAnimationFrame(showRaf.current!);
-      clearTimeout(hideTimer.current);
-      cardSpringsRef.current.x?.stop();
-      cardSpringsRef.current.y?.stop();
-      cardSpringsRef.current = { x: null, y: null };
-      cardX.set(0);
-      cardY.set(0);
-      setActiveProject(null);
-    };
-    window.addEventListener('pageshow', handlePageShow);
-    return () => window.removeEventListener('pageshow', handlePageShow);
-  }, [cardX, cardY]);
+  }, [previews.open, selectedExperience, passwordModalOpen]);
 
   useEffect(() => {
     // Their experience list doesn't open, so the images are never shown
@@ -258,11 +183,12 @@ export default function Home() {
   return (
     <main
       // Remounts to turn the fades on or off, and to play them again
-      key={revealing ? "reveal" : reveal.run}
+      key={revealing ? `reveal-${version}` : reveal.run}
       ref={reveal.root}
       data-reveal={revealing ? "pending" : undefined}
       data-font={neueMontreal ? "neue-montreal" : undefined}
       data-design={version >= 11 && version <= 15 ? version : undefined}
+      data-type-study={typeStudy}
       data-type-scale={onGrid || isV18Up ? "large" : undefined}
       className={cn(
         "min-h-screen relative overflow-visible",
@@ -285,7 +211,9 @@ export default function Home() {
         className={cn(
           "relative mx-auto w-full flex flex-col gap-4",
           gutters,
-          onGrid ? "min-h-[90svh] max-w-[636px] items-center justify-center pb-20 pt-[132px] text-center" : columnWidth
+          onGrid ? "min-h-[90svh] max-w-[636px] items-center justify-center pb-20 pt-[132px] text-center" : columnWidth,
+          typeStudy && "gap-5",
+          typeStudy === "minimal" && "max-w-[738px] gap-6"
         )}
       >
 
@@ -293,12 +221,12 @@ export default function Home() {
         <div className={cn("flex", onGrid ? "items-center" : "w-[210px] flex-col gap-0.5")}>
           <motion.h1
             {...(revealing ? still() : block(0, prefersReducedMotion))}
-            className={cn(isV18Up ? "font-semibold" : "font-medium", "text-base", onGrid && "flex items-center gap-2.5")}
+            className={cn(isV18Up ? "font-semibold" : "font-medium", "text-base", onGrid && "flex items-center gap-2.5", typeStudy && "gap-3 tracking-[-0.02em]")}
             style={{ lineHeight: 1.3, color: "var(--color-fg)" }}
           >
             {/* Placeholder photo */}
-            {onGrid && <span aria-hidden="true" className="size-8 shrink-0 rounded-full bg-[var(--color-border)]" />}
-            <Words on={revealing}>Sebastião Salgado</Words>
+            {onGrid && <span aria-hidden="true" data-reveal-word={revealing || undefined} className={cn("shrink-0 rounded-full bg-[var(--color-border)]", typeStudy ? "size-11" : "size-8")} />}
+            <span><Words on={revealing}>Sebastião Salgado</Words></span>
           </motion.h1>
           {!onGrid && <motion.p
             initial={{ opacity: 0, ...(prefersReducedMotion ? {} : { filter: "blur(8px)" }) }}
@@ -318,7 +246,7 @@ export default function Home() {
           animate={{ opacity: 1, filter: "blur(0px)" }}
           transition={{ duration: prefersReducedMotion ? 0.2 : 0.4, ease: [0.23, 1, 0.32, 1], delay: 0.16 }}
           {...(revealing && still())}
-          onMouseEnter={() => { if (!isTouch) setPreviewsWanted(true); }}
+          onMouseEnter={typeStudy ? undefined : previews.preload}
         >
           {!onGrid && (
             <>
@@ -328,12 +256,20 @@ export default function Home() {
               <div className="h-[0.75em]" />
             </>
           )}
+          {typeStudy ? (
+            <p className="text-base text-balance leading-[1.35] tracking-[-0.012em] text-[var(--color-fg-muted)]">
+              <span className={cn(typeStudy === "minimal" && "text-[var(--color-fg)]")}>
+                <Words on={revealing}>Founding product designer at a startup in stealth mode, building consumer apps from zero to one.</Words>
+              </span>{" "}
+              <Words on={revealing}>I&nbsp;work closely with the product team to ship experiments across onboarding, activation, and&nbsp;retention.</Words>
+            </p>
+          ) : (
           <p className="text-base" style={{ lineHeight: 1.5, color: "var(--color-fg-muted)" }}>
             {/* On the grid the bio is one running paragraph */}
-            {onGrid && "Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes. "}
+            {onGrid && <><Words on={revealing}>Founding product designer at a startup in stealth mode, building consumer apps from 0 to 1. I work close to product, shipping experiments across onboarding, activation, and retention with a focus on both user value and long-term outcomes.</Words>{" "}</>}
             <Words on={revealing}>In my free time, I build</Words>{" "}
-            <Word on={revealing}><DirectionalUnderline as="a" href="https://ui-sound-lab.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('tools', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>UI Sound Lab<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,</Word>{" "}
-            <Word on={revealing}><DirectionalUnderline as="a" href="https://shader-playground.sebsalgado.com/" target="_blank" className="font-medium inline-flex items-center whitespace-nowrap text-base" style={{ color: 'var(--color-fg)' }} onMouseEnter={(e) => { if (!isTouch) handleProjectEnter('shaders', e); }} onMouseLeave={!isTouch ? startHideTimer : undefined}>Shader Playground<svg className="ml-[0.3em] mr-[0.15em] size-[0.55em]" fill="none" viewBox="-1 -1 12 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></DirectionalUnderline>,</Word>{" "}<Word on={revealing}><span className="whitespace-nowrap">and{" "}
+            <Word on={revealing}>{previews.link("tools", "text-base")},</Word>{" "}
+            <Word on={revealing}>{previews.link("shaders", "text-base")},</Word>{" "}<Word on={revealing}><span className="whitespace-nowrap">and{" "}
             <Toggle
               data-surf-toggle
               pressed={surfOpen}
@@ -353,19 +289,20 @@ export default function Home() {
               surf
             </Toggle>.</span></Word>
           </p>
+          )}
         </motion.div>
       </div>
 
       {/* Selected Work: breaks out of the text column */}
-      <motion.div data-home="carousel" {...(revealing ? still() : block(0.32, prefersReducedMotion))} className={cn((version === 1 || isTransition) && "mt-6 md:mt-10", version === 2 && "mt-20", titles && "mt-9", titles === "caps" && "mt-12 md:mt-14")}>
-        {titles && (
+      <motion.div data-home="carousel" {...(revealing ? still() : block(0.32, prefersReducedMotion))} className={cn(!onGrid && (version === 1 || isTransition) && "mt-6 md:mt-10", version === 2 && "mt-20", carouselTitle && "mt-9", carouselTitle === "caps" && "mt-12 md:mt-14")}>
+        {carouselTitle && (
           <div className={cn("mx-auto w-full", columnWidth, gutters)}>
             <div data-reveal-word={revealing || undefined} className={cn(revealing && "w-fit")}>
-              <SectionTitle id="carousel-label" variant={titles} delay={0} still={revealing} fullBleed>Selected work</SectionTitle>
+              <SectionTitle id="carousel-label" variant={carouselTitle} delay={0} still={revealing} fullBleed>Selected work</SectionTitle>
             </div>
           </div>
         )}
-        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : isTransition ? 0.85 : 0.6} mobileScale={isV18Up ? 0.6 : undefined} holdDrift={reveal.holdDrift} />}
+        {version === 1 ? <SelectedWorkVideo /> : <ScreensCarousel key={isV16 ? 9 : version} scale={onGrid ? 0.9 : isTransition ? 0.85 : 0.6} mobileScale={!onGrid && isV18Up ? 0.6 : undefined} holdDrift={reveal.holdDrift} />}
       </motion.div>
 
       {iteration && <HomeIteration version={version} onModalStateChange={handlePasswordModalState} />}
@@ -376,20 +313,26 @@ export default function Home() {
           "relative mx-auto w-full",
           gutters,
           onGrid ? "max-w-[1248px]" : columnWidth,
-          version === 1 || isTransition ? "mt-6 md:mt-10" : "mt-20",
-          onGrid && "md:mt-32",
-          titles && "mt-9",
-          titles === "caps" && "mt-12 md:mt-14"
+          wideCards ? "mt-40" : [
+            version === 1 || isTransition ? "mt-6 md:mt-10" : "mt-20",
+            onGrid && "md:mt-32",
+            titles && "mt-9",
+            titles === "caps" && "mt-12 md:mt-14"
+          ]
         )}
       >
         {/* Version 21: 48px above each title, 56px from 768px up. Below the first one, 12px of it is
             the experience section's margin or its last row's padding. */}
-        <div className={cn("flex flex-col", version === 1 || isTransition ? "gap-6" : "gap-20", onGrid && "md:gap-32", titles === "caps" && "gap-9 md:gap-11")}>
+        <div className={cn("flex flex-col", wideCards ? "gap-40" : [
+          version === 1 || isTransition ? "gap-6" : "gap-20",
+          onGrid && "md:gap-32",
+          titles === "caps" && "gap-9 md:gap-11"
+        ])}>
 
           <section id="work" tabIndex={-1} {...sectionName("work", "Work")} className="relative scroll-mt-20 outline-none!">
             {titles && <SectionTitle id="work-label" variant={titles} delay={0.38}>Case studies</SectionTitle>}
             <SelectedWorkCards
-              layout={onGrid ? "horizontal" : isV18Up ? "zoom" : "stacked"}
+              layout={wideCards ? "wide-zoom" : onGrid ? "horizontal" : isV18Up ? "zoom" : "stacked"}
               morph={!onGrid && !isTransition}
               // So the pop-up can be reviewed; live, it's once every 12 hours
               alwaysAsk={isV18Up && CAN_SWITCH}
@@ -401,19 +344,19 @@ export default function Home() {
               middle 4 in version 10 once they're wide enough for a row. Before that the rows highlight
               and open a modal, and in version 2 their own 12px padding doesn't count towards the
               section gap. */}
-          <section id="experience" tabIndex={-1} {...sectionName("experience", "Experience")} className={cn("relative scroll-mt-20 outline-none!", titles && "mt-3", titles === "margin" && "lg:mt-0", onGrid && "md:grid md:grid-cols-12 md:gap-x-6")}>
+          <section id="experience" tabIndex={-1} {...sectionName("experience", "Experience")} className={cn("relative scroll-mt-20 outline-none!", titles && !wideCards && "mt-3", titles === "margin" && "lg:mt-0", wideCards && textColumn, gridBody && "md:grid md:grid-cols-12 md:gap-x-6")}>
           {titles && <SectionTitle id="experience-label" variant={titles} delay={0.44} className="lg:mt-3.5">Experience</SectionTitle>}
           <motion.div
             {...block(0.44, prefersReducedMotion)}
             className={cn(
               "flex flex-col",
-              !onGrid && !isTransition && "-mx-2 sm:-mx-3",
+              !gridBody && !isTransition && "-mx-2 sm:-mx-3",
               version === 2 && "-my-3",
-              onGrid && "max-md:mx-auto max-md:w-full max-md:max-w-[588px] md:col-span-6 md:col-start-4",
+              gridBody && "max-md:mx-auto max-md:w-full max-md:max-w-[588px] md:col-span-6 md:col-start-4",
               version === 10 && "min-[70rem]:col-span-4 min-[70rem]:col-start-5"
             )}
           >
-            {onGrid ? (
+            {gridBody ? (
               <>
                 <h2 className="pb-8 text-base font-medium leading-[1.3] text-[var(--color-fg)]">Experience</h2>
                 <ul className="flex flex-col gap-6">
@@ -428,7 +371,7 @@ export default function Home() {
               // Under a title, the first row's own padding would push it away
               <ul className={cn("flex flex-col", titles && "-mt-3", titles === "margin" && "lg:mt-0")}>
                 {experience.map((exp) => (
-                  <li key={exp.company} className="flex items-center justify-between gap-1 py-3">
+                  <li key={exp.company} className={cn("flex items-center justify-between gap-1 py-3", wideCards && "last:pb-0")}>
                     <ExperienceRowContent exp={exp} hug logoSize={isV18Up ? 44 : undefined} />
                   </li>
                 ))}
@@ -476,14 +419,14 @@ export default function Home() {
             {titles && <SectionTitle id="testimonials-label" variant={titles} delay={0.52} className="lg:mt-1">Testimonials</SectionTitle>}
             <motion.div {...block(0.52, prefersReducedMotion)}>
               {/* Remounts because it measures its height for the column it's in */}
-              <Testimonials key={onGrid ? "grid" : "column"} align={titles === "caps" ? "left" : "center"} />
+              <Testimonials key={gridBody ? "grid" : "column"} align={titles === "caps" ? "left" : "center"} />
             </motion.div>
           </section>
 
-          {/* Social links. Only version 21 gives them a title. */}
+          {/* Social links */}
           <section
             aria-labelledby={titles === "caps" ? "connect-label" : undefined}
-            className={cn((version === 1 || isTransition) && "mt-2", titles === "caps" && "mt-3", textColumn)}
+            className={cn(!wideCards && (version === 1 || isTransition) && "mt-2", !wideCards && titles === "caps" && "mt-3", textColumn)}
           >
             {titles === "caps" && <SectionTitle id="connect-label" variant={titles} delay={0.56}>Connect</SectionTitle>}
             <motion.div {...block(0.56, prefersReducedMotion)} className="flex flex-wrap justify-between gap-2 sm:gap-x-6">
@@ -539,7 +482,7 @@ export default function Home() {
         {(surfPeeking || surfOpen) && (
           <div
             ref={constraintsRef}
-            className={`fixed inset-y-0 left-0 right-[var(--scrollbar-gap,0px)] pointer-events-none ${modalClosing ? 'z-[10002]' : 'z-[60]'}`}
+            className={`fixed inset-y-0 left-0 right-[var(--scrollbar-gap,0px)] pointer-events-none ${modalClosing || previews.closing ? 'z-[10002]' : 'z-[60]'}`}
           >
             {isTouch && surfOpen && (
               <div className="absolute inset-0 pointer-events-auto" onClick={closeSurf} />
@@ -570,141 +513,7 @@ export default function Home() {
           </div>
         )}
       </AnimatePresence>
-      {/* Shared video preview card */}
-      <motion.div
-        className="fixed z-[9999]"
-        style={{ left: 0, top: 0, pointerEvents: activeProject ? 'auto' : 'none', x: cardX, y: cardY }}
-      >
-        <motion.div
-          ref={cardRef}
-          className="group w-64 rounded-lg shadow-md overflow-hidden cursor-pointer"
-          animate={prefersReducedMotion ? {
-            y: 0, scale: 1, filter: 'blur(0px)',
-            opacity: cardSnappedHidden ? 0 : (activeProject ? 1 : 0),
-          } : {
-            y: activeProject ? 0 : 20,
-            opacity: cardSnappedHidden ? 0 : (activeProject ? 1 : 0),
-            scale: activeProject ? 1 : 0.98,
-            filter: activeProject ? 'blur(0px)' : 'blur(4px)',
-          }}
-          initial={prefersReducedMotion ? { opacity: 0 } : { y: 20, opacity: 0, scale: 0.98, filter: 'blur(4px)' }}
-          whileTap={{ scale: 0.97 }}
-          transition={
-            cardSnappedHidden
-              ? { duration: 0 }
-              : prefersReducedMotion
-                ? { duration: activeProject ? 0.2 : 0.12, ease: [0.23, 1, 0.32, 1] }
-                : activeProject
-                  ? { duration: 0.25, ease: [0.23, 1, 0.32, 1], scale: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }
-                  : { duration: 0.12, ease: [0.23, 1, 0.32, 1], scale: { duration: 0.12, ease: [0.23, 1, 0.32, 1] } }
-          }
-          onMouseEnter={() => clearTimeout(hideTimer.current)}
-          onMouseLeave={startHideTimer}
-          onClick={() => {
-            const rect = cardRef.current?.getBoundingClientRect();
-            const src = activeProject === 'shaders' ? SHADERS_VIDEO_SRC : TOOLS_VIDEO_SRC;
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            const modalWidth = Math.min(720, vw * 0.9);
-            const scale = rect ? rect.width / modalWidth : 0.97;
-            const offsetX = rect ? (rect.left + rect.width / 2) - vw / 2 : 0;
-            const offsetY = rect ? (rect.top + rect.height / 2) - vh / 2 : 0;
-            clearTimeout(hideTimer.current);
-            const videoEl = activeProject === 'shaders' ? shadersVideoRef.current : toolsVideoRef.current;
-            let frameDataUrl: string | null = null;
-            if (videoEl && videoEl.readyState >= 2) {
-              try {
-                const canvas = document.createElement('canvas');
-                canvas.width  = videoEl.videoWidth  || videoEl.clientWidth;
-                canvas.height = videoEl.videoHeight || videoEl.clientHeight;
-                const ctx = canvas.getContext('2d');
-                if (ctx) {
-                  ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-                  frameDataUrl = canvas.toDataURL('image/jpeg', 0.92);
-                }
-              } catch {
-                frameDataUrl = null;
-              }
-            }
-            setCardSnappedHidden(true);
-            setActiveProject(null);
-            setVideoModal({ src, scale, offsetX, offsetY, frameDataUrl });
-          }}
-        >
-          <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-            <motion.video
-              ref={shadersVideoRef}
-              autoPlay muted loop playsInline crossOrigin="anonymous"
-              className="absolute inset-0 w-full h-full object-cover block"
-              src={previewsWanted ? SHADERS_VIDEO_SRC : undefined}
-              poster={previewsWanted ? previewPoster(SHADERS_VIDEO_SRC) : undefined}
-              animate={{ opacity: activeProject === 'shaders' ? 1 : 0 }}
-              transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-            />
-            <motion.video
-              ref={toolsVideoRef}
-              autoPlay muted loop playsInline crossOrigin="anonymous"
-              className="absolute inset-0 w-full h-full object-cover block"
-              src={previewsWanted ? TOOLS_VIDEO_SRC : undefined}
-              poster={previewsWanted ? previewPoster(TOOLS_VIDEO_SRC) : undefined}
-              animate={{ opacity: activeProject === 'tools' ? 1 : 0 }}
-              transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-            />
-            {/* Play overlay */}
-            <div className="absolute inset-0 bg-black/30 flex items-center justify-center pointer-events-none">
-              <div className="flex items-center gap-1 bg-black/40 group-hover:bg-black/60 backdrop-blur-md rounded-[8px] pl-1.5 pr-2 py-1.5 transition-colors duration-150 overflow-hidden">
-                <Play className="w-3.5 h-3.5 text-white" />
-                <span className="text-white text-sm font-medium leading-none">Play</span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      <AnimatePresence onExitComplete={() => setModalClosing(false)}>
-        {videoModal && (
-          <>
-            <motion.div
-              key="video-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed left-0 top-0 z-[9999] h-full w-full bg-black/60 backdrop-blur-sm"
-              onClick={closeModal}
-            />
-            <div className="fixed left-0 top-0 z-[10000] flex h-screen w-screen items-center justify-center pointer-events-none">
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 0 } : { scale: videoModal.scale, x: videoModal.offsetX, y: videoModal.offsetY, borderRadius: "8px" }}
-              animate={prefersReducedMotion ? { opacity: 1 } : { scale: 1, x: 0, y: 0, borderRadius: "0px" }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, filter: "blur(8px)" }}
-              transition={prefersReducedMotion ? { duration: 0.2, ease: [0.23, 1, 0.32, 1] } : {
-                scale:        { duration: 0.4, ease: [0.23, 1, 0.32, 1] },
-                x:            { duration: 0.4, ease: [0.23, 1, 0.32, 1] },
-                y:            { duration: 0.4, ease: [0.23, 1, 0.32, 1] },
-                borderRadius: { duration: 0.4, ease: [0.23, 1, 0.32, 1] },
-                opacity:      { duration: 0.2, ease: [0.23, 1, 0.32, 1] },
-                filter:       { duration: 0.2, ease: [0.23, 1, 0.32, 1] },
-              }}
-              className="pointer-events-auto relative aspect-video w-[min(720px,90vw)] overflow-hidden"
-            >
-              <VideoPlayer src={videoModal.src} onClose={closeModal} />
-              {videoModal.frameDataUrl && (
-                <motion.img
-                  src={videoModal.frameDataUrl}
-                  alt=""
-                  aria-hidden="true"
-                  initial={{ opacity: 1 }}
-                  animate={{ opacity: 0 }}
-                  transition={{ delay: 0.35, duration: 0.15, ease: "easeOut" }}
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-                />
-              )}
-            </motion.div>
-            </div>
-          </>
-        )}
-      </AnimatePresence>
+      {previews.overlay}
       <JobExperienceModal
         experience={selectedExperience}
         originRects={originRectsRef.current}
@@ -712,8 +521,8 @@ export default function Home() {
         onClose={() => { setSelectedExperience(null); originRectsRef.current = null; }}
         onExitComplete={() => setModalClosing(false)}
       />
-      {version === 21 && <RevealSwitcher {...reveal} />}
-      <HomeVersionSwitcher version={version} onChange={setVersion} />
+      {reveal.showControls && <RevealSwitcher {...reveal} />}
+      <HomeVersionSwitcher />
     </main>
   );
 }

@@ -5,7 +5,7 @@ import { isOnGrid, useHomeVersion } from "@/components/home-version-switcher";
 
 // The light/dark toggle, on every page. On the grid there is none: home is always light.
 export function ThemeControl() {
-  const [version] = useHomeVersion();
+  const version = useHomeVersion();
   if (isOnGrid(version)) return null;
 
   return (
