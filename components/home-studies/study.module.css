@@ -418,7 +418,7 @@
 }
 .page[data-typography][data-study="30"] {
   & .hero h1, & .byline, & .rail { animation: none; }
-  & .hero { min-height: 77svh; }
+  & .hero { min-height: 85svh; }
   & .byline {
     font: var(--type-body-l);
     font-weight: var(--type-medium);
