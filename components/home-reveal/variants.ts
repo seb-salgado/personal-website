@@ -228,8 +228,9 @@ function quickFade(root: HTMLElement, animate: Stage["animate"], reduced: boolea
   blocks.push(root.querySelector("[data-home=carousel]"), root.querySelector("[data-reveal-rest]"));
   blocks.forEach((el, i) => {
     if (!el) return;
-    // No end keyframe, so each one lands on its own opacity
-    animate(el, [reduced ? { opacity: 0 } : { opacity: 0, filter: "blur(8px)" }], {
+    // No end keyframe, so each one lands on its own opacity. The offset makes this one the
+    // start: a single keyframe is the end otherwise.
+    animate(el, [{ offset: 0, opacity: 0, ...(!reduced && { filter: "blur(8px)" }) }], {
       delay: i * 80,
       duration: reduced ? 200 : 300,
       easing: "cubic-bezier(0.23, 1, 0.32, 1)",
