@@ -1,4 +1,4 @@
-# Work section exploration (V36–V47)
+# Work section exploration (V36–V48)
 
 Handoff notes. Started 2026-12-21 on `feat/home-redesign`. Keep the status list at the bottom current.
 
@@ -42,18 +42,19 @@ All are V35 with only the work section replaced. The cover's height is capped at
 | V45 | `titles` | V43 with both titles always visible. The next title waits at the cover's bottom edge, rises with the scroll carrying its cover's edge, and docks under the first, which turns gray. |
 | V46 | `sides` | V43 where the cover crosses from the right 8 columns to the left 8, over Leti's text and off Tipple's, wiping to the next cover on the way. Timed (900ms), not tied to the scroll. |
 | V47 | `under` | V44 (Seb's pick) with the text right under "Work", 24px like About. The next cover is a card with a barely visible shadow (Seb found a stronger one too aggressive) over the last one, which blurs (14px) and grows 6%. The text uses the hero's Rise: 1000ms expo-out, 70ms per line, 10ms per word. |
+| V48 | `under-short` | V47 pinned for 80% of a screen instead of 140%: still for 12% before and after the change instead of 42%. The change keeps its 56%. |
 
 ## Where things are
 
 - `components/home-studies/work/`: `beside.tsx`, `between.tsx`, `list.tsx`, shared `work.module.css`,
   `media.tsx` (covers), `projects.ts` (V41's six) and `use-pinned-cover.ts` (scroll and playback).
 - `components/home-studies/work/first/`: V36–V38, with their own styles, media and scroll hook.
-- `components/home-studies/work/motion/`: V44–V47. `use-steps.ts` writes the scroll position to `--pos` (0 = first
+- `components/home-studies/work/motion/`: V44–V48. `use-steps.ts` writes the scroll position to `--pos` (0 = first
   project, 1 = second); `motion.module.css` does the rest from it.
 - `components/home-version-switcher.tsx` maps preview numbers to designs (`work` field).
 - `components/home-studies/index.tsx` picks the work section.
 - `components/selected-work-section.tsx` exports `useCaseStudyGate`, the password flow shared by all.
-- View: http://localhost:3000/?v=36 (up to 47). Check port 3000 before starting a dev server.
+- View: http://localhost:3000/?v=36 (up to 48). Check port 3000 before starting a dev server.
 
 ## Rules to keep
 
@@ -69,6 +70,7 @@ All are V35 with only the work section replaced. The cover's height is capped at
 - [x] Build V42 and V43 from Seb's notes on V36. He finds "title left, content right" in every section too predictable.
 - [x] Build V44–V46: three takes on alignment and transitions. Text styles and colors are not to change.
 - [x] Seb picks a direction: V44, taken further in V47
-- [ ] Seb approves V47
+- [x] Build V48 after finding that 60% of V47's pinned scroll showed no change
+- [x] Seb picks V48; V49 adds the side-project video previews on top
 - [ ] If V41: Seb confirms the labels for HYBRD, Padmé and the side projects ("Website", "Article", "Side project")
-- [x] Commit (V36–V47)
+- [x] Commit (V36–V49)

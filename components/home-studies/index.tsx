@@ -16,7 +16,7 @@ import { BetweenWork } from "./work/between";
 import { ListWork } from "./work/list";
 import { StickyWork } from "./work/first/sticky";
 import { StickyPlainWork } from "./work/first/sticky-plain";
-import { BottomWork, SidesWork, TitlesWork, UnderWork } from "./work/motion";
+import { BottomWork, SidesWork, TitlesWork, UnderShortWork, UnderWork } from "./work/motion";
 import { StageWork } from "./work/first/stage";
 import { IndexWork } from "./work/first/project-index";
 import { SurfPair } from "./surf-pair";
@@ -77,7 +77,7 @@ interface HomeStudyProps {
 const workSections = {
   sticky: StickyWork, "sticky-plain": StickyPlainWork, stage: StageWork, index: IndexWork,
   beside: BesideWork, between: BetweenWork, list: ListWork,
-  bottom: BottomWork, titles: TitlesWork, sides: SidesWork, under: UnderWork,
+  bottom: BottomWork, titles: TitlesWork, sides: SidesWork, under: UnderWork, "under-short": UnderShortWork,
 };
 
 export default function HomeStudy({ study, surfPeek, typography, footer, work, sections }: HomeStudyProps) {

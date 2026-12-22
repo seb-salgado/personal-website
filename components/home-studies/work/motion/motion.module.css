@@ -1,4 +1,4 @@
-/* The work section of V44 to V47 (docs/work-section-exploration.md) */
+/* The work section of V44 to V48 (docs/work-section-exploration.md) */
 .section {
   --gap: 24px;
   --move: cubic-bezier(.77, 0, .18, 1);
@@ -90,7 +90,8 @@
   .sides .layer[data-place="next"] { clip-path: inset(0 0 0 100%); }
   .sides .layer:not([data-place="next"]) { clip-path: inset(0); }
 
-  /* V47 */
+  /* V47, and V48 with `short` */
+  .short .track { --step: 40svh; }
   .under > h2 { position: absolute; clip-path: inset(50%); }
   .under .texts { top: -7px; display: grid; align-content: start; gap: 24px; }
   .under .text { grid-area: 2 / 1; }

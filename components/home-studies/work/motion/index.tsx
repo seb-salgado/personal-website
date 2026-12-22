@@ -5,7 +5,7 @@ import { Cover } from "../media";
 import { useSteps } from "./use-steps";
 import s from "./motion.module.css";
 
-// V44 to V47: V43's work section with its text and cover arranged and changed in different ways.
+// V44 to V48: V43's work section with its text and cover arranged and changed in different ways.
 // Same text styles and colors. Below 900px they are the same stacked cards.
 interface WorkProps {
   onModalStateChange: (state: PasswordModalState) => void;
@@ -169,8 +169,19 @@ function numberWords(text: Element) {
 // as a card, with a shadow on the last one, which goes out of focus. The text changes with the
 // hero's reveal (Rise, in home-reveal/variants.ts).
 export function UnderWork(props: WorkProps) {
+  return <Under {...props} look={s.under} share={0.8} />;
+}
+
+// V48: V47 with about 12% of a screen of stillness before and after the change instead of 42%.
+// The change itself takes the same 56%. A share above 1 only works with two projects: with
+// more, the changes would overlap.
+export function UnderShortWork(props: WorkProps) {
+  return <Under {...props} look={`${s.under} ${s.short}`} share={1.4} />;
+}
+
+function Under({ look, share, ...props }: WorkProps & { look: string; share: number }) {
   const links = useLinks(props);
-  const { track, pin, active, isPlaying, show } = useSteps(studies.length, 0.8);
+  const { track, pin, active, isPlaying, show } = useSteps(studies.length, share);
   const texts = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const column = texts.current;
@@ -180,7 +191,7 @@ export function UnderWork(props: WorkProps) {
     return () => observer.disconnect();
   }, []);
   return (
-    <Frame look={s.under} links={links} track={track} pin={pin}>
+    <Frame look={look} links={links} track={track} pin={pin}>
       <div className={s.texts} ref={texts}>
         <span className="study-heading" aria-hidden>Work</span>
         {studies.map((study, i) => (
