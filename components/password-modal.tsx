@@ -53,7 +53,8 @@ function ModalContent({ onClose, onSuccess }: Omit<PasswordModalProps, "isOpen">
       document.body.style.width = "";
       html.style.removeProperty("--scrollbar-gap");
       if (shouldRestoreScrollRef.current) {
-        window.scrollTo(0, scrollY);
+        // Instant: the page sets smooth scrolling, which would animate this down from the top.
+        window.scrollTo({ top: scrollY, behavior: "instant" });
       }
     };
   }, []);

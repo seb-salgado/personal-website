@@ -191,7 +191,8 @@ function ModalContent({ experience, originRects, onClose, onCloseStart }: ModalC
       document.body.style.top = prevTop;
       document.body.style.width = prevWidth;
       html.style.removeProperty('--scrollbar-gap');
-      window.scrollTo(0, scrollY);
+      // Instant: the page sets smooth scrolling, which would animate this down from the top.
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
     };
   }, []);
 

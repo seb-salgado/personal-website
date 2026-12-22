@@ -187,7 +187,8 @@ export function CaseStudyPasswordModal({ study, morph = true, origin, onClose, o
       main?.removeAttribute("inert");
       // After unlocking, the case study is what's on screen: leave its scroll alone.
       if (unlockedRef.current) return;
-      window.scrollTo(0, scrollY);
+      // Instant: the page sets smooth scrolling, which would animate this down from the top.
+      window.scrollTo({ top: scrollY, behavior: "instant" });
       origin.focus({ preventScroll: true });
     };
   }, []);
