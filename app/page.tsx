@@ -79,6 +79,7 @@ export default function Home() {
       footer={design.footer}
       work={design.work}
       sections={design.sections}
+      previews={design.previews}
     />
   );
   return <OriginalHome {...design} />;

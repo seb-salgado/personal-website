@@ -12,6 +12,8 @@ import {
 } from "@vidstack/react";
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { motion } from "motion/react";
+import { cn } from "@/lib/utils";
+import { videoControl, videoControlSurface } from "./video-control";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
@@ -79,12 +81,37 @@ function ControlsBar({ visible }: { visible: boolean }) {
   );
 }
 
+// Browsers block sound until the visitor clicks, so a video that opened by itself starts muted.
+function SoundButton({ controlsDelay }: { controlsDelay: number }) {
+  const muted = useMediaState("muted");
+  const [used, setUsed] = useState(false);
+  if (!muted || used) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: controlsDelay, duration: 0.15, ease: EASE }}
+      className="absolute left-4 top-4 z-10"
+    >
+      <MuteButton
+        aria-label="Turn on sound"
+        onClick={() => setUsed(true)}
+        className={cn(videoControl, videoControlSurface, "cursor-pointer gap-1.5 pl-2 pr-2.5")}
+      >
+        <VolumeX size={16} strokeWidth={1.75} aria-hidden />
+        Turn on sound
+      </MuteButton>
+    </motion.div>
+  );
+}
+
 interface CloseButtonProps {
   onClose: () => void;
   controlsDelay: number;
+  wide: boolean;
 }
 
-function CloseButton({ onClose, controlsDelay }: CloseButtonProps) {
+function CloseButton({ onClose, controlsDelay, wide }: CloseButtonProps) {
   const fullscreen = useMediaState("fullscreen");
   if (fullscreen) return null;
   return (
@@ -93,10 +120,12 @@ function CloseButton({ onClose, controlsDelay }: CloseButtonProps) {
       animate={{ opacity: 1 }}
       transition={{ delay: controlsDelay, duration: 0.15, ease: EASE }}
       onClick={onClose}
-      className="absolute top-3 right-3 z-10 rounded-full p-1.5 bg-black/40 hover:bg-black/60 backdrop-blur-md text-white active:scale-[0.97] transition-[transform,background-color] duration-150"
+      className={wide
+        ? cn(videoControl, videoControlSurface, "absolute right-4 top-4 z-10 w-8 cursor-pointer rounded-full")
+        : "absolute top-3 right-3 z-10 rounded-full p-1.5 bg-black/40 hover:bg-black/60 backdrop-blur-md text-white active:scale-[0.97] transition-[transform,background-color] duration-150"}
       aria-label="Close"
     >
-      <X size={16} />
+      <X size={16} strokeWidth={wide ? 1.75 : 2} />
     </motion.button>
   );
 }
@@ -105,9 +134,13 @@ interface VideoPlayerProps {
   src: string;
   onClose: () => void;
   controlsDelay?: number;
+  /** Starts without sound, with a button to turn it on. */
+  startMuted?: boolean;
+  /** The page-wide player: buttons that match, and full screen shows the whole video. */
+  wide?: boolean;
 }
 
-export function VideoPlayer({ src, onClose, controlsDelay = 0.35 }: VideoPlayerProps) {
+export function VideoPlayer({ src, onClose, controlsDelay = 0.35, startMuted = false, wide = false }: VideoPlayerProps) {
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isPausedRef = useRef(false);
@@ -131,6 +164,7 @@ export function VideoPlayer({ src, onClose, controlsDelay = 0.35 }: VideoPlayerP
     <MediaPlayer
       src={src}
       autoPlay
+      muted={startMuted}
       className="relative w-full h-full"
       onMouseMove={showControls}
       onMouseEnter={showControls}
@@ -150,9 +184,11 @@ export function VideoPlayer({ src, onClose, controlsDelay = 0.35 }: VideoPlayerP
         }
       }}
     >
-      <MediaProvider className="w-full h-full [&_video]:w-full [&_video]:h-full [&_video]:object-cover" />
+      <MediaProvider className={`w-full h-full [&_video]:w-full [&_video]:h-full ${wide ? "[&_video]:object-contain" : "[&_video]:object-cover"}`} />
 
-      <CloseButton onClose={onClose} controlsDelay={controlsDelay} />
+      {startMuted && <SoundButton controlsDelay={controlsDelay} />}
+
+      <CloseButton onClose={onClose} controlsDelay={controlsDelay} wide={wide} />
 
       {/* Controls wrapper — one-shot fade-in after morph settles, then hover show/hide inside */}
       <motion.div

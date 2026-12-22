@@ -72,6 +72,8 @@ interface HomeStudyProps {
   work?: WorkLayout;
   /** Titles above the text in About and Testimonials, on 6 columns. */
   sections?: "stacked";
+  /** Hovering a side project for two seconds opens its video. */
+  previews?: "hold";
 }
 
 const workSections = {
@@ -80,11 +82,11 @@ const workSections = {
   bottom: BottomWork, titles: TitlesWork, sides: SidesWork, under: UnderWork, "under-short": UnderShortWork,
 };
 
-export default function HomeStudy({ study, surfPeek, typography, footer, work, sections }: HomeStudyProps) {
+export default function HomeStudy({ study, surfPeek, typography, footer, work, sections, previews: previewStyle }: HomeStudyProps) {
   const [blocked, setBlocked] = useState(false);
   const onModal = useCallback((state: PasswordModalState) => setBlocked(state !== "closed"), []);
   const minimal = study === 30;
-  const previews = useProjectPreviews("underlined");
+  const previews = useProjectPreviews("underlined", previewStyle === "hold");
   const base = minimal ? 15 : study;
   const WorkSection = work && workSections[work];
   const sideDevice = !surfPeek && (base === 16 || base === 18);
