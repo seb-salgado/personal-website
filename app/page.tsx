@@ -80,6 +80,9 @@ export default function Home() {
       work={design.work}
       sections={design.sections}
       previews={design.previews}
+      jobs={design.jobs}
+      button={design.button}
+      header={design.header}
     />
   );
   return <OriginalHome {...design} />;

@@ -36,7 +36,7 @@ const LIVE_VERSION: HomeVersion = 21;
 // This branch kept V1–V9. Its V10 uses the layout shipped as V21 on main.
 // Keep preview numbers separate from the layout IDs used by the page and theme.
 // V20–V24 were retired. Their links fall through to the latest preview.
-const PREVIEWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49] as const;
+const PREVIEWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50] as const;
 type Preview = (typeof PREVIEWS)[number];
 const LATEST = PREVIEWS[PREVIEWS.length - 1];
 export const CAN_SWITCH =
@@ -77,6 +77,9 @@ type HomeDesign = {
   work?: WorkLayout;
   sections?: "stacked";
   previews?: "hold";
+  jobs?: "plain";
+  button?: "rounded" | "rounded-small";
+  header?: "reveal";
 };
 // Keep the source layouts selectable alongside their Montréal counterparts.
 const montreal = { version: 23, surfPeek: true, typography: "montreal" } as const;
@@ -129,7 +132,10 @@ const designs: Partial<Record<Preview, HomeDesign>> = {
   // V47 pinned for 80% of a screen instead of 140%, so the page answers almost as soon as it pins
   48: { ...montreal, study: 30, footer: "paired-still", work: "under-short", sections: "stacked" },
   // V48 where hovering a side project for two seconds opens its video, in a player as wide as the page
-  49: { ...montreal, study: 30, footer: "paired-still", work: "under-short", sections: "stacked", previews: "hold" },
+  49: { ...montreal, study: 30, footer: "paired-still", work: "under-short", sections: "stacked", previews: "hold", button: "rounded" },
+  // V49 with a plain experience list: one text size, nothing to open, and one image card that glides between rows.
+  // The header rises in with the hero, with a smaller button
+  50: { ...montreal, study: 30, footer: "paired-still", work: "under-short", sections: "stacked", previews: "hold", button: "rounded-small", header: "reveal", jobs: "plain" },
 };
 
 export function useHomeDesign(): HomeDesign {

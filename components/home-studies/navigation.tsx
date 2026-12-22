@@ -91,9 +91,9 @@ function Tabs({ study }: { study: Study }) {
   );
 }
 
-export function Navigation({ study, minimal }: { study: Study; minimal: boolean }) {
+export function Navigation({ study, minimal, button, reveal }: { study: Study; minimal: boolean; button?: "rounded" | "rounded-small"; reveal?: boolean }) {
   return (
-    <header className={s.header} data-menu={study}>
+    <header className={s.header} data-menu={study} data-button={button} data-reveal-header={reveal || undefined}>
       <nav className={`study-width ${s.nav}`} aria-label="Main">
         <a className={s.brand} href="#top" aria-label="Sebastião Salgado, back to top">
           <Monogram />

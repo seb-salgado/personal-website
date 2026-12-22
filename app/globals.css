@@ -72,17 +72,28 @@ body:has([data-font="neue-montreal"]) [role="dialog"] {
 }
 
 /* The home hero until its reveal starts (components/home-reveal) */
-[data-reveal] :is([data-reveal-word], [data-reveal-rest], [data-home="carousel"] li) {
+[data-reveal] :is([data-reveal-word], [data-reveal-rest], [data-reveal-header], [data-home="carousel"] li) {
   visibility: hidden;
 }
 
 /* How the page arrives. If the scripts never load, everything shows after 4 seconds anyway. */
-[data-reveal="pending"] :is([data-reveal-word], [data-reveal-rest], [data-home="carousel"] li) {
+[data-reveal="pending"] :is([data-reveal-word], [data-reveal-rest], [data-reveal-header], [data-home="carousel"] li) {
   animation: reveal-fallback 1ms 4s forwards;
 }
 
 @keyframes reveal-fallback {
   to { visibility: visible; }
+}
+
+/* With reduced motion there is no reveal, so the header only fades in once it shows */
+@media (prefers-reduced-motion: reduce) {
+  :not([data-reveal]) > [data-reveal-header] {
+    animation: header-fade 200ms ease;
+  }
+}
+
+@keyframes header-fade {
+  from { opacity: 0; }
 }
 
 @custom-variant dark (&:is(.dark *));

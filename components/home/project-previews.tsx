@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, animate, type AnimationPlaybackControls } from "motion/react";
 import { Play } from "lucide-react";
 import { PlayPill } from "./play-pill";
 import { DirectionalUnderline } from "@/components/ui/directional-underline";
 import { VideoPlayer } from "@/components/ui/video-player";
-import { useMotionPreference } from "@/hooks/use-motion-preference";
+import { cardMotion, cardSwap, useHoverCard } from "@/hooks/use-hover-card";
 
 const projects = {
   tools: { name: "UI Sound Lab", href: "https://ui-sound-lab.sebsalgado.com/" },
@@ -44,22 +44,17 @@ function cardPosition(rect: DOMRect, cardH = CARD_H) {
 // the page.
 export function useProjectPreviews(linkStyle: "directional" | "underlined" = "directional", hold = false) {
   const cardH = hold ? HOLD_CARD_H : CARD_H;
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const showRaf = useRef<number | undefined>(undefined);
+  const card = useHoverCard<ProjectId>(useCallback((el: HTMLElement) => cardPosition(el.getBoundingClientRect(), cardH), [cardH]));
+  const { active: activeProject, reduced: prefersReducedMotion, x: cardX, y: cardY, jump, reset } = card;
   const cardRef = useRef<HTMLButtonElement>(null);
   const activeCard = useRef<ProjectId | null>(null);
   const shadersVideoRef = useRef<HTMLVideoElement>(null);
   const toolsVideoRef = useRef<HTMLVideoElement>(null);
   const [videoModal, setVideoModal] = useState<{ src: string; scale: number; offsetX: number; offsetY: number; frameDataUrl: string | null; muted: boolean } | null>(null);
-  const [activeProject, setActiveProject] = useState<'shaders' | 'tools' | null>(null);
   // The hover previews are 15 MB, so they only load once the pointer reaches the bio
   const [previewsWanted, setPreviewsWanted] = useState(false);
   const [cardSnappedHidden, setCardSnappedHidden] = useState(false);
   const [modalClosing, setModalClosing] = useState(false);
-  const cardX = useMotionValue(0);
-  const cardY = useMotionValue(0);
-  const cardSpringsRef = useRef<{ x: AnimationPlaybackControls | null; y: AnimationPlaybackControls | null }>({ x: null, y: null });
-  const prefersReducedMotion = useMotionPreference();
   const progress = useMotionValue(0);
   const sweep = useRef<{ project: ProjectId; controls: AnimationPlaybackControls } | null>(null);
   // After closing the player, the pointer has to leave before the sweep can run again
@@ -156,8 +151,7 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const modalWidth = hold ? playerWidth() : Math.min(720, vw * 0.9);
-    clearTimeout(hideTimer.current);
-    cancelAnimationFrame(showRaf.current!);
+    card.cancel();
     const videoEl = rect && (project === 'shaders' ? shadersVideoRef.current : toolsVideoRef.current);
     let frameDataUrl: string | null = null;
     if (videoEl && videoEl.readyState >= 2) {
@@ -178,7 +172,7 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
     sweep.current = null;
     openedAt.current = muted ? performance.now() : 0;
     setCardSnappedHidden(true);
-    setActiveProject(null);
+    card.clear();
     setVideoModal({
       src: project === 'shaders' ? SHADERS_VIDEO_SRC : TOOLS_VIDEO_SRC,
       scale: rect ? rect.width / modalWidth : 0.97,
@@ -193,59 +187,19 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
     if (hold && mustLeave.current) return;
     anchor.current = e.currentTarget as HTMLElement;
     pointerAway.current = false;
-    clearTimeout(hideTimer.current);
-    cancelAnimationFrame(showRaf.current!);
-    const el = e.currentTarget as HTMLElement;
-    const rect = el.getBoundingClientRect();
-    const { x: newX, y: newY } = cardPosition(rect, cardH);
-    if (activeProject === null) {
-      // Stop any lingering spring animations so .set() has uncontested ownership.
-      cardSpringsRef.current.x?.stop();
-      cardSpringsRef.current.y?.stop();
-      cardSpringsRef.current = { x: null, y: null };
-      // Pre-position using current rect so the card is never at (0,0).
-      cardX.set(newX);
-      cardY.set(newY);
-      // Re-measure inside RAF: by this point any font-load layout shift that
-      // happened since mouseenter has already settled, giving the correct position.
-      showRaf.current = requestAnimationFrame(() => {
-        const freshRect = el.getBoundingClientRect();
-        const { x, y } = cardPosition(freshRect, cardH);
-        cardX.set(x);
-        cardY.set(y);
-        setActiveProject(project);
-      });
-    } else {
-      // Spring between positions when card is already visible
-      if (prefersReducedMotion) {
-        cardX.set(newX);
-        cardY.set(newY);
-      } else {
-        cardSpringsRef.current.x = animate(cardX, newX, { type: 'spring', stiffness: 400, damping: 35 });
-        cardSpringsRef.current.y = animate(cardY, newY, { type: 'spring', stiffness: 400, damping: 35 });
-      }
-      setActiveProject(project);
-    }
+    card.show(project, e.currentTarget as HTMLElement);
   };
 
   const startHideTimer = () => {
     pointerAway.current = true;
-    clearTimeout(hideTimer.current);
-    cancelAnimationFrame(showRaf.current!);
-    cardSpringsRef.current.x?.stop();
-    cardSpringsRef.current.y?.stop();
-    cardSpringsRef.current = { x: null, y: null };
     // Pauses for as long as it takes to get from the name to the card, then starts over
     sweep.current?.controls.pause();
-    hideTimer.current = setTimeout(() => {
-      resetSweep();
-      setActiveProject(null);
-    }, 200);
+    card.hide(resetSweep);
   };
 
   const stayOnCard = () => {
     pointerAway.current = false;
-    clearTimeout(hideTimer.current);
+    card.stay();
   };
 
   const closeModal = () => {
@@ -287,11 +241,7 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
     let settled: ReturnType<typeof setTimeout> | undefined;
     const follow = () => {
       if (!anchor.current) return;
-      const { x, y } = cardPosition(anchor.current.getBoundingClientRect(), HOLD_CARD_H);
-      cardSpringsRef.current.x?.stop();
-      cardSpringsRef.current.y?.stop();
-      cardX.set(x);
-      cardY.set(y);
+      jump(cardPosition(anchor.current.getBoundingClientRect(), HOLD_CARD_H));
       const running = sweep.current?.controls;
       if (!running) return;
       running.pause();
@@ -307,7 +257,7 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
       window.removeEventListener("scroll", follow);
       clearTimeout(settled);
     };
-  }, [hold, activeProject, progress, cardX, cardY]);
+  }, [hold, activeProject, progress, jump]);
 
   // Only the video on show plays, so nothing is decoded behind the page or the player
   useEffect(() => {
@@ -348,24 +298,11 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
       // bfcache restore: Framer Motion's RAF loop restarts and can replay stale
       // animation state from the previous session. Reset everything so the next
       // hover starts clean.
-      cancelAnimationFrame(showRaf.current!);
-      clearTimeout(hideTimer.current);
-      cardSpringsRef.current.x?.stop();
-      cardSpringsRef.current.y?.stop();
-      cardSpringsRef.current = { x: null, y: null };
-      cardX.set(0);
-      cardY.set(0);
-      setActiveProject(null);
+      reset();
     };
     window.addEventListener('pageshow', handlePageShow);
-    return () => {
-      window.removeEventListener('pageshow', handlePageShow);
-      cancelAnimationFrame(showRaf.current!);
-      clearTimeout(hideTimer.current);
-      cardSpringsRef.current.x?.stop();
-      cardSpringsRef.current.y?.stop();
-    };
-  }, [cardX, cardY, previewsWanted]);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, [reset, previewsWanted]);
 
   const overlay = (previewsWanted || videoModal || modalClosing) && (
     <>
@@ -385,26 +322,8 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
           aria-label={activeProject ? `Play ${projects[activeProject].name} walkthrough` : undefined}
           ref={cardRef}
           className="group block w-64 rounded-lg shadow-md overflow-hidden cursor-pointer"
-          animate={prefersReducedMotion ? {
-            y: 0, scale: 1, filter: 'blur(0px)',
-            opacity: cardSnappedHidden ? 0 : (activeProject ? 1 : 0),
-          } : {
-            y: activeProject ? 0 : 20,
-            opacity: cardSnappedHidden ? 0 : (activeProject ? 1 : 0),
-            scale: activeProject ? 1 : 0.98,
-            filter: activeProject ? 'blur(0px)' : 'blur(4px)',
-          }}
-          initial={prefersReducedMotion ? { opacity: 0 } : { y: 20, opacity: 0, scale: 0.98, filter: 'blur(4px)' }}
+          {...cardMotion(Boolean(activeProject), prefersReducedMotion, cardSnappedHidden)}
           whileTap={{ scale: 0.97 }}
-          transition={
-            cardSnappedHidden
-              ? { duration: 0 }
-              : prefersReducedMotion
-                ? { duration: activeProject ? 0.2 : 0.12, ease: [0.23, 1, 0.32, 1] }
-                : activeProject
-                  ? { duration: 0.25, ease: [0.23, 1, 0.32, 1], scale: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }
-                  : { duration: 0.12, ease: [0.23, 1, 0.32, 1], scale: { duration: 0.12, ease: [0.23, 1, 0.32, 1] } }
-          }
           {...(hold ? {} : { onMouseEnter: stayOnCard, onMouseLeave: startHideTimer })}
           onClick={() => { if (activeProject) openVideo(activeProject); }}
         >
@@ -416,7 +335,7 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
               src={previewsWanted ? SHADERS_VIDEO_SRC : undefined}
               poster={previewsWanted ? previewPoster(SHADERS_VIDEO_SRC) : undefined}
               animate={{ opacity: activeProject === 'shaders' ? 1 : 0 }}
-              transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+              transition={cardSwap}
             />
             <motion.video
               ref={toolsVideoRef}
@@ -425,7 +344,7 @@ export function useProjectPreviews(linkStyle: "directional" | "underlined" = "di
               src={previewsWanted ? TOOLS_VIDEO_SRC : undefined}
               poster={previewsWanted ? previewPoster(TOOLS_VIDEO_SRC) : undefined}
               animate={{ opacity: activeProject === 'tools' ? 1 : 0 }}
-              transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+              transition={cardSwap}
             />
             {/* Play overlay */}
             <div className="absolute inset-0 bg-black/30 flex items-center justify-center pointer-events-none">

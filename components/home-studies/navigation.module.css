@@ -54,6 +54,11 @@
   background: var(--ink);
 }
 
+/* 36px tall, or 32px when small, inside the 44px tap area */
+.header[data-button] .contact { padding-inline: 12px; }
+.header[data-button] .contact::before { inset: 4px 0; border-radius: 8px; }
+.header[data-button="rounded-small"] .contact::before { inset-block: 6px; }
+
 .highlight { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .header[data-menu="15"] .tabs { position: absolute; left: 50%; transform: translateX(-50%); }
 

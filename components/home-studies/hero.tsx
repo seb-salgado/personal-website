@@ -1,3 +1,4 @@
+import type { ReactNode, RefObject } from "react";
 import { ArrowDown } from "lucide-react";
 import { ScreensCarousel } from "@/components/screens-carousel";
 import { useHomeReveal } from "@/components/home-reveal/use-home-reveal";
@@ -48,13 +49,15 @@ const scales = { 15: 0.85, 16: 0.8, 17: 1, 18: 0.88, 19: 0.9 };
 
 // The homepage timeline measures every marked word inside its root. Keep the
 // testimonial timeline outside this boundary so it can play independently.
-export function RiseHero() {
+export function RiseHero({ header }: { header?: ReactNode }) {
   const reduced = useMotionPreference();
   const reveal = useHomeReveal(reduced ? null : "v30");
   return (
-    <section ref={reveal.root} data-reveal={reveal.id ? "pending" : undefined}>
+    // Not a section, which would stop the header from being the page's banner
+    <div ref={reveal.root as RefObject<HTMLDivElement | null>} data-reveal={reveal.id ? "pending" : undefined}>
+      {header}
       <Hero study={16} reveal={reveal} />
-    </section>
+    </div>
   );
 }
 

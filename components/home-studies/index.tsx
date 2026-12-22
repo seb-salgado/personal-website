@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { preload } from "react-dom";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { HomeVersionSwitcher } from "@/components/home-version-switcher";
 import { useProjectPreviews } from "@/components/home/project-previews";
@@ -8,6 +9,7 @@ import { SelectedWorkCards, type PasswordModalState } from "@/components/selecte
 import { socials } from "@/lib/home-content";
 import { Navigation } from "./navigation";
 import { Hero, RiseHero } from "./hero";
+import { ExperienceList } from "./experience";
 import { Experience, Quotes } from "./people";
 import { Surf } from "./surf";
 import type { FooterReveal, StudyLayout, WorkLayout } from "./types";
@@ -74,6 +76,12 @@ interface HomeStudyProps {
   sections?: "stacked";
   /** Hovering a side project for two seconds opens its video. */
   previews?: "hold";
+  /** Plain rows that share one image card on hover. */
+  jobs?: "plain";
+  /** A header button with 8px corners instead of the pill: 36px tall, or 32px when small. */
+  button?: "rounded" | "rounded-small";
+  /** The header arrives with the hero, once the font is ready. */
+  header?: "reveal";
 }
 
 const workSections = {
@@ -82,7 +90,7 @@ const workSections = {
   bottom: BottomWork, titles: TitlesWork, sides: SidesWork, under: UnderWork, "under-short": UnderShortWork,
 };
 
-export default function HomeStudy({ study, surfPeek, typography, footer, work, sections, previews: previewStyle }: HomeStudyProps) {
+export default function HomeStudy({ study, surfPeek, typography, footer, work, sections, previews: previewStyle, jobs, button, header }: HomeStudyProps) {
   const [blocked, setBlocked] = useState(false);
   const onModal = useCallback((state: PasswordModalState) => setBlocked(state !== "closed"), []);
   const minimal = study === 30;
@@ -90,10 +98,17 @@ export default function HomeStudy({ study, surfPeek, typography, footer, work, s
   const base = minimal ? 15 : study;
   const WorkSection = work && workSections[work];
   const sideDevice = !surfPeek && (base === 16 || base === 18);
+  const headerReveals = minimal && header === "reveal";
+  if (headerReveals) {
+    for (const weight of ["Regular", "Medium"]) {
+      preload(`/fonts/pp-neue-montreal/PPNeueMontreal-${weight}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+    }
+  }
+  const navigation = <Navigation study={base} minimal={minimal} button={button} reveal={headerReveals} />;
   const content = (
     <>
-      <Navigation study={base} minimal={minimal} />
-      {minimal ? <RiseHero /> : <Hero study={base} />}
+      {!headerReveals && navigation}
+      {minimal ? <RiseHero header={headerReveals && navigation} /> : <Hero study={base} />}
       <div className={s.sections}>
         {WorkSection ? <WorkSection onModalStateChange={onModal} /> : (
           <section id="work" tabIndex={-1} className={`study-width ${s.work}`}>
@@ -105,7 +120,7 @@ export default function HomeStudy({ study, surfPeek, typography, footer, work, s
           <Bio sideDevice={sideDevice} previews={minimal ? previews : undefined} />
           {sideDevice && <Surf study={base} blocked={blocked} />}
         </section>
-        <Experience study={base} />
+        {jobs === "plain" ? <ExperienceList /> : <Experience study={base} />}
         <Quotes study={base} plain={minimal} />
         {!footer && <Contact backToTop={!minimal} />}
       </div>

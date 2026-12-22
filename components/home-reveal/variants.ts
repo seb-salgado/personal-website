@@ -305,10 +305,19 @@ export function playReveal(root: HTMLElement, id: Exclude<RevealId, 0>, { reduce
     vh,
   };
   const rest = root.querySelectorAll("[data-reveal-rest]");
+  const header = root.querySelector("[data-reveal-header]");
 
   let result: Result = { rest: 0 };
   if (fades) quickFade(root, animate, reduced);
   else result = timelines[id](stage);
+  // Rises like the rest, but quieter than the headline and in one piece, so the menu can be used right away
+  if (header) {
+    // Only a start, like the quick fade
+    animate(header, [{ offset: 0, opacity: 0, ...(!fades && { transform: "translateY(8px)" }) }], {
+      duration: reduced ? 200 : quick ? 300 : 600,
+      easing: OUT,
+    });
+  }
 
   const clean = () => {
     dropWords?.();
