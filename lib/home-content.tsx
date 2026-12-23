@@ -4,7 +4,7 @@ import type { ExperienceItem } from "@/components/job-experience-modal";
 // The homepage's copy, shared by every version of it.
 export const experience: ExperienceItem[] = [
   {
-    company: "Stealth AI Startup",
+    company: "Stealth Startup",
     role: "Founding Designer",
     period: "2025 – Current",
     logo: "/assets/stealth-startup.svg",

@@ -57,6 +57,12 @@ export function useHoverCard<Id extends string>(place: (trigger: HTMLElement) =>
       cancel,
       /** Hide it now. */
       clear,
+      /** Start the exit where the card is, even mid-glide or before the first frame. */
+      dismiss() {
+        cancel();
+        stop();
+        clear();
+      },
       /** Hide it unless the pointer reaches another trigger first. */
       hide(onHide?: () => void) {
         cancel();

@@ -75,7 +75,7 @@ function ExperienceRow({ exp, staticRow }: { exp: ExperienceItem; staticRow: boo
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={exp.logo} alt="" width={logoSize} height={logoSize} className="h-full w-full object-contain" />
         </span>
-        {staticRow && exp.company === "Stealth AI Startup" ? "Stealth Startup" : exp.company}
+        {exp.company}
       </span>
       {staticRow && role}
       <span className={cn("flex items-center gap-4", staticRow ? "justify-end text-right" : "justify-between")}>

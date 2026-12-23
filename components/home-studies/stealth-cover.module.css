@@ -1,0 +1,202 @@
+.surface {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #f4f5f6;
+  color: #242529;
+}
+.label {
+  position: relative;
+  z-index: 1;
+  font: var(--type-body-m);
+  font-weight: 500;
+  font-size: min(5cqw, 1rem);
+}
+.frost {
+  background: #c5c9d0;
+}
+.screens {
+  position: absolute;
+  width: 100%;
+  filter: blur(2.5cqw);
+  transform: scale(1.2);
+  animation: drift 5s ease-in-out -1.5s infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate(-2%, 4%) scale(1.2); }
+  to { transform: translate(2%, -5%) scale(1.2); }
+}
+.frost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #ffffffad, #ffffff30 72%);
+}
+
+/* Stationary grain gives both light surfaces a little texture. */
+.frost::before, .satin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.32' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+  background-size: 112px 112px;
+  opacity: .48;
+  pointer-events: none;
+}
+.satin {
+  background: linear-gradient(125deg, #cccdd1, #f3f2ef 33%, #d2d3d5 66%, #ebeae7);
+}
+.satin::before {
+  content: "";
+  position: absolute;
+  inset: 0 -45%;
+  background: linear-gradient(115deg, transparent 26%, #adb1b64d 38%, #fff 49%, #ffffff96 54%, transparent 68%);
+  animation: shine 5s linear -1.15s infinite;
+}
+@keyframes shine {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(50%); }
+}
+
+.dots {
+  --paper: #1d1e21;
+  --ink-spots: #dbdce2;
+  color: #f5f5f6;
+}
+.drift {
+  --paper: #f7f8fa;
+  --ink-spots: #555d6b;
+}
+.soft {
+  --pitch: 8px;
+  --radius: 1.55px;
+}
+.soft .label {
+  font: var(--type-body-m);
+}
+.chalk {
+  --paper: #fafafa;
+  --ink-spots: #b6b7ba;
+  color: #747579;
+}
+.mist {
+  --paper: #f2f6fa;
+  --ink-spots: #9eb4cf;
+  color: #687889;
+}
+.linen {
+  --paper: #faf7f1;
+  --ink-spots: #c4b39d;
+  color: #807567;
+}
+.waves { --paper: #faf8f4; }
+.ripple { --paper: #f3f6fa; }
+.dots, .drift, .soft, .waves, .ripple {
+  background: var(--paper);
+}
+/* Keep the dots fixed. Only the shading underneath the screen moves. */
+.dots::after, .drift::after, .soft::after, .waves::after, .ripple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 44% 34% at center, var(--paper) 18%, transparent),
+    radial-gradient(circle, transparent var(--radius, .65px), var(--paper) calc(var(--radius, .65px) + .75px)) center / var(--pitch, 5px) var(--pitch, 5px);
+}
+.dots::before, .drift::before, .soft::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 52% 38% at 29% 26%, var(--ink-spots), transparent 76%),
+    radial-gradient(ellipse 53% 37% at 76% 74%, var(--ink-spots), transparent 76%);
+  opacity: .63;
+  animation: tide 5.5s ease-in-out -1.4s infinite alternate;
+}
+@keyframes tide {
+  from { transform: translate(-10%, 6%) rotate(-12deg); }
+  to { transform: translate(10%, -6%) rotate(9deg); }
+}
+
+.waves {
+  --pitch: 4px;
+  --radius: .52px;
+}
+.bands {
+  position: absolute;
+  width: 150%;
+  max-width: none;
+  stroke: #826f59;
+  filter: blur(3.2cqw);
+  opacity: .63;
+  animation: swell 6s ease-in-out -1.75s infinite alternate;
+}
+@keyframes swell {
+  from { transform: translate(-12%, 1%) rotate(-3deg); }
+  to { transform: translate(12%, -1%) rotate(3deg); }
+}
+
+.ripple {
+  --pitch: 6px;
+  --radius: 1.1px;
+}
+.ripple::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background: radial-gradient(ellipse closest-side,
+    transparent 24%, #516a923d 41%, transparent 52%,
+    #516a927d 70%, transparent 88%, #516a924d 106%, transparent 124%);
+  animation: ripple 4.8s ease-in-out -1.4s infinite alternate;
+}
+@keyframes ripple {
+  from { transform: scale(.79); }
+  to { transform: scale(1.05); }
+}
+
+/* Move a cover over the characters so the first letter stays put while typing and deleting. */
+.type .label {
+  font-family: var(--font-mono);
+  font-size: min(4.4cqw, .875rem);
+  font-weight: 400;
+  white-space: pre;
+}
+.type .label::after {
+  content: "";
+  position: absolute;
+  inset: 0 -3px 0 0;
+  background: linear-gradient(#515459 0 0) left center / 1px 1.15em no-repeat #f4f5f6;
+  animation: typing 5s steps(11) infinite;
+}
+@keyframes typing {
+  0%, 3% { transform: translateX(0); }
+  17%, 90% { transform: translateX(11ch); }
+  97%, 100% { transform: translateX(0); }
+}
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  box-shadow: var(--shadow-4);
+  white-space: nowrap;
+  font: var(--type-body-s);
+  color: #343538;
+  background: white;
+}
+
+.surface[data-active="false"]::before,
+.surface[data-active="false"] .screens,
+.surface[data-active="false"] .bands,
+.type[data-active="false"] .label::after {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface::before, .screens, .bands, .type .label::after { animation: none; }
+  .type .label::after { display: none; }
+}
