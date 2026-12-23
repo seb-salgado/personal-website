@@ -19,7 +19,7 @@ export function Comparison({ group }: { group: keyof typeof groups }) {
   const [pinned, setPinned] = useState(true);
 
   return (
-    <main className={`${study.page} ${s.page}`} data-study="30" data-footer="paired-still" data-typography="montreal" data-font="neue-montreal">
+    <main className={`${study.page} ${s.page}`} data-study="30" data-footer="paired-still" data-typography="montreal" data-font="neue-montreal" data-sections="stacked">
       <div className={s.example}>
         <ExperienceList treatment={selected} pinned={!!selected && pinned} />
       </div>
