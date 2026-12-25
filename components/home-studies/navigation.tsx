@@ -23,7 +23,7 @@ function Monogram() {
   );
 }
 
-function Menu({ items }: { items: string[] }) {
+function Menu({ items, home }: { items: string[]; home: string }) {
   const panelId = "home-menu";
   const menu = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -56,7 +56,7 @@ function Menu({ items }: { items: string[] }) {
         aria-controls={panelId} aria-expanded={open} onClick={() => setOpen(!open)} />
       <div id={panelId} className={s.panel} inert={!open} onClick={() => setOpen(false)}>
         {items.map((label, i) => (
-          <a key={label} href={`#${label.toLowerCase()}`}>
+          <a key={label} href={`${home}#${label.toLowerCase()}`}>
             <small aria-hidden="true">0{i + 1}</small>
             {label}
             <ArrowDownRight aria-hidden="true" />
@@ -93,11 +93,20 @@ function Tabs({ study }: { study: Study }) {
   );
 }
 
-export function Navigation({ study, minimal, button, reveal }: { study: Study; minimal: boolean; button?: "rounded" | "rounded-small"; reveal?: boolean }) {
+interface NavigationProps {
+  study: Study;
+  minimal: boolean;
+  button?: "rounded" | "rounded-small";
+  reveal?: boolean;
+  /** "/" on other pages, whose links go to the home page's sections. */
+  home?: string;
+}
+
+export function Navigation({ study, minimal, button, reveal, home = "" }: NavigationProps) {
   return (
     <header className={s.header} data-menu={study} data-button={button} data-reveal-header={reveal || undefined}>
       <nav className={`study-width ${s.nav}`} aria-label="Main">
-        <a className={s.brand} href="#top" aria-label="Sebastião Salgado, back to top">
+        <a className={s.brand} href={home || "#top"} aria-label={`Sebastião Salgado, ${home ? "home" : "back to top"}`}>
           <Monogram />
           {!minimal && study !== 16 && study !== 19 && "Sebastião Salgado"}
         </a>
@@ -106,7 +115,7 @@ export function Navigation({ study, minimal, button, reveal }: { study: Study; m
             {minimal ? (
               <div className={s.tabs}>
                 {sections.map(label => (
-                  <a key={label} href={`#${label.toLowerCase()}`}>{label}</a>
+                  <a key={label} href={`${home}#${label.toLowerCase()}`}>{label}</a>
                 ))}
               </div>
             ) : <Tabs study={study} />}
@@ -115,7 +124,7 @@ export function Navigation({ study, minimal, button, reveal }: { study: Study; m
             </a>
           </>
         )}
-        {study !== 19 && <Menu key={study} items={minimal ? sections : index} />}
+        {study !== 19 && <Menu key={study} items={minimal ? sections : index} home={home} />}
       </nav>
     </header>
   );

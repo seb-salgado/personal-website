@@ -1,0 +1,117 @@
+/* V6 to V8, on top of study.module.css. */
+.page.page {
+  /* The cover's own gray, so the boards carry it on */
+  --color-surface: #f6f7f6;
+  --floor: #f4f5f6;
+  --medium: 792px;
+  display: block;
+  padding-top: 0;
+}
+/* Covers the home footer, which stays behind it until the end of the scroll */
+.sheet {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space);
+  padding-block: 88px var(--space);
+  background: var(--color-bg);
+}
+/* The surf device can be dragged, which would select its text */
+.page.page footer :is(div, span) { user-select: none; }
+
+/* The gray the video plays in, so it has no visible edge when it's narrower than the cover */
+.cover { position: relative; overflow: hidden; border-radius: var(--corner); background: #f8f8f8; }
+.cover[data-fit="natural"] video { aspect-ratio: 4 / 3; }
+.cover:not([data-fit="natural"]) video { height: clamp(440px, 100svh - 248px, 900px); object-fit: contain; }
+.cover[data-fit="bleed"] { border-radius: 0; }
+
+.stack { display: grid; gap: 20px; }
+.chapter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; margin-top: calc(48px - var(--space)); }
+.facts.facts { gap: 16px 40px; }
+.halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+.halves .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 20px 24px; padding-top: 8px; }
+
+.outcomes { border-bottom: 1px solid var(--color-border); }
+.outcomes > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 24px;
+  align-items: center;
+  padding-block: 28px;
+  border-top: 1px solid var(--color-border);
+}
+.outcomesMedium { width: min(100%, var(--medium)); margin-inline: auto; }
+.outcomesColumn { width: min(100%, 600px); margin-inline: auto; }
+.outcomesColumn > div { grid-template-columns: minmax(0, 1fr); }
+
+/* Media */
+.media { width: 100%; margin-inline: auto; }
+.page[data-media="medium"] .media { max-width: var(--medium); }
+.panel { --phone: min(74%, 380px); padding-block: 56px; }
+.panel[data-beside] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; justify-items: center; padding-inline: 24px; }
+.panel[data-beside] .results { align-content: center; padding-right: 48px; }
+.panel[data-beside] .results dl { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.panel[data-beside] .results > p { max-width: 420px; }
+
+/* Numbers */
+.results { display: grid; gap: 24px; width: 100%; padding-block: 8px; }
+.results dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+.results dl > div { display: grid; align-content: start; gap: 2px; }
+.results dd { order: -1; font: var(--type-headline-l); letter-spacing: var(--tracking-headline-l); font-variant-numeric: lining-nums; white-space: nowrap; }
+.results dt { max-width: 260px; font: var(--type-body-m); color: var(--color-fg-muted); text-wrap: pretty; }
+
+.results dl[data-look="lead"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.results dl[data-look="lead"] > div:first-child { grid-column: 1 / -1; }
+.results dl[data-look="lead"] > div:not(:first-child) dd { font: var(--type-headline-m); letter-spacing: var(--tracking-headline-m); }
+.results dl[data-look="rows"] { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--color-border); }
+.results dl[data-look="rows"] > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: center; padding-block: 16px; border-top: 1px solid var(--color-border); }
+
+.loopList { display: grid; }
+.loopList > div { display: grid; gap: 4px; padding-block: 20px; border-top: 1px solid var(--color-border); }
+.loopList > div:last-child { border-bottom: 1px solid var(--color-border); }
+.loopList dt { display: flex; justify-content: space-between; gap: 16px; font: var(--type-body-m); font-weight: var(--type-medium); }
+.loopList dt span { font-weight: 400; color: var(--color-fg-tertiary); }
+.loopList dd { font: var(--type-body-m); color: var(--color-fg-muted); text-wrap: pretty; }
+
+.table { width: min(100%, var(--medium)); margin-inline: auto; }
+.stages { width: 100%; border-collapse: collapse; font: var(--type-body-m); font-variant-numeric: lining-nums; }
+.stages :is(th, td) { padding: 14px 16px 14px 0; text-align: left; font-weight: 400; }
+.stages :is(th, td):last-child { padding-right: 0; }
+.stages thead th { font: var(--type-body-s); color: var(--color-fg-tertiary); vertical-align: bottom; }
+.stages tbody th { width: 26%; font-weight: var(--type-medium); }
+.stages tbody tr { border-top: 1px solid var(--color-border); }
+
+.stages[data-flip] { table-layout: fixed; }
+.stages[data-flip] tbody th { width: auto; }
+
+.takeaways { display: grid; gap: 32px; }
+.takeaways > div { display: grid; gap: 6px; }
+
+/* Divider, then the next case study */
+.next { display: grid; gap: 24px; padding-top: 64px; border-top: 1px solid var(--color-border); }
+.next > :last-child { width: min(100%, var(--medium)); }
+.page[data-media="medium"] .next { width: min(100%, var(--medium)); margin-inline: auto; }
+.next [data-card-media] { border-radius: var(--corner); }
+
+@media (max-width: 860px) {
+  .halves { grid-template-columns: minmax(0, 1fr); }
+  .panel[data-beside] { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .panel[data-beside] .results { padding-right: 0; }
+  .panel[data-beside] .results dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .sheet { padding-top: 72px; }
+  .top { gap: 48px; margin-top: calc(32px - var(--space)); }
+  .chapter { gap: 36px; }
+  .cover[data-fit] video { height: auto; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .outcomes > div { grid-template-columns: minmax(0, 1fr); padding-block: 24px; }
+  .panel { padding-block: 40px; }
+  .results dd { font: var(--type-headline-m); letter-spacing: var(--tracking-headline-m); }
+  .results dl[data-look="lead"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .results dl[data-look="lead"] > div:first-child dd { font: var(--type-headline-l); letter-spacing: var(--tracking-headline-l); }
+  .stages :is(th, td) { padding-right: 8px; }
+  .stages tbody th { font: var(--type-body-s); font-weight: var(--type-medium); }
+  .next { padding-top: 48px; }
+}

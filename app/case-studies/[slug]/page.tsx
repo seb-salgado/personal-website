@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type React from "react"
 import { LetiCaseStudy } from "@/components/leti-case-study";
-import { TippleCaseStudy } from "@/components/tipple-case-study";
+import { TippleStudies } from "@/components/tipple-redesign";
 import { CASE_STUDIES_COOKIE, verifyToken } from "@/lib/auth";
 
 async function verifyAccess() {
@@ -11,15 +11,17 @@ async function verifyAccess() {
   return token ? verifyToken(token) : false;
 }
 
-const CASE_STUDY_COMPONENTS: Record<string, React.ComponentType> = {
+const CASE_STUDY_COMPONENTS: Record<string, React.ComponentType<{ version?: string }>> = {
   "leti": LetiCaseStudy,
-  "tipple": TippleCaseStudy,
+  "tipple": TippleStudies,
 }
 
 export default async function CaseStudyPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ design?: string }>;
 }) {
   if (!(await verifyAccess())) {
     redirect("/");
@@ -29,5 +31,5 @@ export default async function CaseStudyPage({
   const Component = CASE_STUDY_COMPONENTS[slug]
   if (!Component) notFound()
 
-  return <Component />
+  return <Component version={(await searchParams).design} />
 }
