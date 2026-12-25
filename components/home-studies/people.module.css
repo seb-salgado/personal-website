@@ -89,29 +89,21 @@ summary.row:focus-visible::before { opacity: 1; }
   font: 500 clamp(24px, 2.4vw, 36px)/1.24 var(--display);
   text-wrap: pretty;
   letter-spacing: -.03em;
+  /* Hangs the opening quote mark, so the text lines up with its own left edge */
+  text-indent: -.32em;
 }
+/* The reveal turns words into inline blocks, which would each be indented too */
+.quotes blockquote [data-reveal-word] { text-indent: 0; }
 
-.credit { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; line-height: 1.3; letter-spacing: -.01em; }
+.credit { display: block; color: var(--muted); font-size: 15px; line-height: 1.3; letter-spacing: -.01em; }
 .credit strong { display: block; font-size: 17px; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
-.initials {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -.02em;
-  color: var(--ink);
-  background: color-mix(in srgb, currentColor 8%, transparent);
-}
 
-.slides { display: grid; touch-action: pan-y pinch-zoom; cursor: grab; }
+.slides { display: grid; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .slides:active { cursor: grabbing; }
 .slides figure { grid-area: 1 / 1; display: flex; flex-direction: column-reverse; gap: 24px; justify-content: flex-end; }
 .quotes[data-plain] .slides figure { flex-direction: column; justify-content: flex-start; }
-.slides figure[aria-hidden="true"] { visibility: hidden; }
+/* Not visibility: it's inherited, and Chrome can leave a just-animated caption stuck on hidden */
+.slides figure[aria-hidden="true"] { opacity: 0; pointer-events: none; }
 .controls { margin-top: 28px; display: flex; align-items: center; justify-content: center; }
 .round { display: grid; place-items: center; height: 44px; width: 44px; position: relative; }
 .round::before {
@@ -130,24 +122,20 @@ summary.row:focus-visible::before { opacity: 1; }
 .marker + .round { margin-left: auto; }
 .marker > span { display: block; height: 3px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .marker > span > span { height: 3px; display: block; background: var(--ink); transform-origin: left; }
-.marker[aria-pressed="true"] > span { background: color-mix(in srgb, var(--ink) 45%, transparent); }
 @keyframes progress { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
 
 .quotes[data-look="16"] { text-align: center; }
 .quotes[data-look="16"] .slider { width: min(100%, 880px); margin-inline: auto; }
 .quotes[data-look="16"] figure { flex-direction: column; justify-content: space-between; gap: 36px; }
-.quotes[data-look="16"] blockquote { font-size: clamp(26px, 3.1vw, 46px); font-weight: 400; line-height: 1.12; text-wrap: balance; }
-.quotes[data-look="16"] .credit { justify-content: center; }
+.quotes[data-look="16"] blockquote { text-indent: 0; font-size: clamp(26px, 3.1vw, 46px); font-weight: 400; line-height: 1.12; text-wrap: balance; }
 .counter { margin-inline: 16px; font-variant-numeric: tabular-nums; color: var(--muted); }
 
 .quotes[data-look="18"] .slider { display: grid; gap: 40px; grid-template-columns: 1fr 2fr; }
 .authors { display: flex; flex-direction: column; align-items: start; gap: 8px; }
 .authors button { text-align: left; padding-block: 8px; }
-.authors button[aria-pressed="true"] .initials { color: var(--paper); background: var(--accent); }
 .authors button[aria-pressed="true"] strong { color: var(--accent); }
 .quotes[data-look="18"] figcaption { display: none; }
 
-.quotes:is([data-look="16"],[data-look="17"],[data-look="19"]) .initials { display: none; }
 .quotes[data-look="17"] .collection { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 16px 8px; }
 .quotes[data-look="17"] figure {
   display: flex;
@@ -174,11 +162,6 @@ summary.row:focus-visible::before { opacity: 1; }
 @media (max-width: 899px) {
   .quotes[data-look="17"] .collection { grid-template-columns: 1fr; max-width: 580px; margin-inline: auto; }
   .quotes[data-look="18"] .slider { grid-template-columns: 1fr; gap: 24px; }
-  .authors { flex-direction: row; }
-  .authors button { padding: 0; }
-  .authors .credit span:last-child { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
-  .quotes[data-look="18"] figcaption { display: block; }
-  .quotes[data-look="18"] figcaption .initials { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -203,7 +186,7 @@ summary.row:focus-visible::before { opacity: 1; }
 @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
 @media (hover: hover) and (pointer: fine) {
   .round:hover::before { border-color: var(--ink); }
-  .authors button:hover .initials { box-shadow: inset 0 0 0 1px var(--accent); }
+  .authors button:hover strong { color: var(--accent); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .quotes[data-look="17"] figure:hover { transform: translateY(-8px); }
@@ -237,7 +220,7 @@ summary.row:focus-visible::before { opacity: 1; }
     font: var(--type-body-l);
     letter-spacing: var(--tracking-body-l);
   }
-  & .credit, & .counter, & .initials {
+  & .credit, & .counter {
     font: var(--type-body-s);
     letter-spacing: normal;
   }
@@ -246,9 +229,10 @@ summary.row:focus-visible::before { opacity: 1; }
   & .credit strong {
     font: var(--type-body-m);
     font-weight: var(--type-medium);
-    margin-bottom: 4px;
+    line-height: 1.25rem;
+    margin-bottom: 2px;
   }
-  & .slides figure { gap: 20px; }
+  & .slides figure { gap: 12px; }
   & .controls { margin-top: 24px; }
 }
 /* Keep the byline legible on the colored testimonial cards. */

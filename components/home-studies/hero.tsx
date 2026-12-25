@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from "react";
+import Image from "next/image";
 import { ArrowDown } from "lucide-react";
 import { ScreensCarousel } from "@/components/screens-carousel";
 import { useHomeReveal } from "@/components/home-reveal/use-home-reveal";
@@ -8,30 +9,11 @@ import { Swell } from "./swell";
 import type { Study } from "./types";
 import s from "./study.module.css";
 
-// Small stand-ins for a future portrait. The illustration links the byline to the surf reel.
-function Byline({ etching, revealing }: { etching: boolean; revealing: boolean }) {
+function Byline({ revealing }: { revealing: boolean }) {
   return (
     <a className={s.byline} href="#about" data-home={revealing ? "byline" : undefined}>
-      <svg data-reveal-word={revealing || undefined} viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
-        <g>
-          <circle cx="24" cy="24" r="24" fill={etching ? "#e4dcca" : "#c3deef"} />
-          {etching ? (
-            <g stroke="currentColor" fill="none" strokeWidth="1.25">
-              <circle cx="17" cy="17" r="6" fill="currentColor" />
-              {Array.from({ length: 10 }, (_, i) => (
-                <path key={i} d={`M-2 ${29+i*2.7} Q17 ${34+i*2.6} 29 ${21+i*3} T53 ${15+i*3.4}`} />
-              ))}
-            </g>
-          ) : (
-            <g stroke="#192634" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 51q1-11 13-13h12q11 3 12 13" fill="#192634" />
-              <path d="M17 37v-6c-7 0-7-10-2-9l2-10 17 2 1 11q4 11-7 11v3q-7 3-11-2Z" fill="#fffdf5" />
-              <path d="M15 24Q4 19 11 15Q6 10 16 10Q15 4 22 8Q28 1 31 8Q40 6 36 13Q39 18 32 17L23 14Q23 19 18 18v6Z" fill="#192634" />
-              <path d="M25 21v2m7-3v2m-3 0 1 4h-2m-4 2q2 4 6 2" fill="none" />
-            </g>
-          )}
-        </g>
-      </svg>
+      <Image data-reveal-word={revealing || undefined} src="/assets/about/sebastiao-salgado-portrait.webp" alt=""
+        width={38} height={38} loading="eager" />
       <span><Words on={revealing}>Sebastião Salgado</Words></span>
     </a>
   );
@@ -67,7 +49,7 @@ export function Hero({ study, reveal }: { study: Study; reveal?: ReturnType<type
   return (
     <>
       <div className={`study-width ${s.hero}`}>
-        {centered && <Byline etching={study === 16} revealing={revealing} />}
+        {centered && <Byline revealing={revealing} />}
         <h1>
           <span>
             <Words on={revealing}>Building products</Words>{" "}

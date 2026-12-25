@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { useInView } from "motion/react";
 import { testimonials } from "@/components/testimonials";
 import { playReveal } from "@/components/home-reveal/variants";
@@ -61,21 +61,20 @@ export function Experience({ study }: Props) {
 
 function Credit({ person }: { person: (typeof testimonials)[number] }) {
   const { name, company, role } = person;
-  const words = name.split(" ");
   return (
     <span className={styles.credit}>
-      <span className={styles.initials} aria-hidden>{words[0][0]}{words[words.length - 1][0]}</span>
-      <span>
-        <strong>{name}</strong>
-        {role} · {company.replace(/^@ /, "")}
-      </span>
+      <strong>{name}</strong>
+      {role} {company.replace(/^@ /, "@")}
     </span>
   );
 }
 
 function QuoteSlider({ study, rise }: Props & { rise: boolean }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // Holding the quote pauses it. So does keyboard focus, which can't press and hold.
+  const [held, setHeld] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = held || focused;
   const stage = useRef<HTMLDivElement>(null);
   const visible = useInView(stage, { amount: 0.5 });
   const reduced = useMotionPreference();
@@ -93,13 +92,15 @@ function QuoteSlider({ study, rise }: Props & { rise: boolean }) {
   }, [active, rise, reduced]);
   const count = testimonials.length;
   const start = useRef<number | null>(null);
-  const choose = (index: number) => {
-    setPaused(true);
-    setActive((index + count) % count);
-  };
+  const choose = (index: number) => setActive((index + count) % count);
 
   return (
-    <div className={styles.slider} ref={stage}>
+    <div
+      className={styles.slider}
+      ref={stage}
+      onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
+      onBlur={() => setFocused(false)}
+    >
       {study === 18 && (
         <div className={styles.authors}>
           {testimonials.map((person, i) => (
@@ -118,7 +119,9 @@ function QuoteSlider({ study, rise }: Props & { rise: boolean }) {
           if (event.button !== 0) return;
           start.current = event.clientX;
           event.currentTarget.setPointerCapture(event.pointerId);
+          setHeld(true);
         }}
+        onLostPointerCapture={() => setHeld(false)}
         onPointerCancel={() => { start.current = null; }}
         onPointerUp={(event) => {
           const delta = event.clientX - (start.current ?? event.clientX);
@@ -128,9 +131,8 @@ function QuoteSlider({ study, rise }: Props & { rise: boolean }) {
       >
         {testimonials.map((person, i) => (
           <figure key={person.name} aria-hidden={i !== active} ref={i === active ? current : undefined}>
-            {rise && <figcaption data-reveal-word><Credit person={person} /></figcaption>}
             <blockquote><Words on={rise}>{`“${person.quote}”`}</Words></blockquote>
-            {!rise && <figcaption><Credit person={person} /></figcaption>}
+            <figcaption data-reveal-word={rise || undefined}><Credit person={person} /></figcaption>
           </figure>
         ))}
       </div>
@@ -144,7 +146,6 @@ function QuoteSlider({ study, rise }: Props & { rise: boolean }) {
               aria-label={`Show testimonial from ${name}`}
               className={styles.marker}
               onClick={() => choose(i)}
-              onFocus={(event) => { if (event.target.matches(":focus-visible")) setPaused(true); }}
             >
               <span>
                 {i === active && (
@@ -156,11 +157,6 @@ function QuoteSlider({ study, rise }: Props & { rise: boolean }) {
               </span>
             </button>
           ))}
-          {timed && (
-            <button type="button" className={styles.round} aria-label={paused ? "Play testimonials" : "Pause testimonials"} onClick={() => setPaused(!paused)}>
-              {paused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
-            </button>
-          )}
           <button type="button" className={styles.round} aria-label="Previous testimonial" onClick={() => choose(active - 1)}>
             <ArrowLeft size={18} strokeWidth={1.5} />
           </button>

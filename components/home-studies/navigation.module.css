@@ -177,7 +177,7 @@
 }
 
 .header[data-menu="19"] .brand { padding-right: 8px; }
-.header[data-menu="19"] .brand svg { width: 29px; }
+.header[data-menu="19"] .brand svg { width: 40px; }
 .header[data-menu="19"] .tabs a { padding-inline: 12px; }
 .header[data-menu="19"] .contact { margin-left: 4px; }
 
@@ -195,7 +195,7 @@
 
 @media (width < 420px) {
   .brand { gap: 8px; font-size: 16px; }
-  .brand svg { width: 30px; }
+  .header:not([data-button]) .brand svg { width: 42px; }
   .contact svg { display: none; }
   .contact { padding-inline: 12px; }
 }
