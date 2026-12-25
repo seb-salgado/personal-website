@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useInView } from "motion/react";
 import { testimonials } from "@/components/testimonials";
 import { playReveal } from "@/components/home-reveal/variants";
@@ -158,11 +158,11 @@ function QuoteSlider({ study, rise }: Props & { rise: boolean }) {
             </button>
           ))}
           <button type="button" className={styles.round} aria-label="Previous testimonial" onClick={() => choose(active - 1)}>
-            <ArrowLeft size={18} strokeWidth={1.5} />
+            <ChevronLeft size={18} strokeWidth={1.5} />
           </button>
           {study === 16 && <span className={styles.counter}>{active + 1} / {count}</span>}
           <button type="button" className={styles.round} aria-label="Next testimonial" onClick={() => choose(active + 1)}>
-            <ArrowRight size={18} strokeWidth={1.5} />
+            <ChevronRight size={18} strokeWidth={1.5} />
           </button>
         </div>
       )}
